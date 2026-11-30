@@ -1,5 +1,6 @@
 import { createDb, type Db } from '../db/client.ts';
-import { loadConfig, loadPublicConfig, type PublicConfig } from './config.ts';
+import { createAuth, type Auth } from './auth.ts';
+import { loadAuthConfig, loadConfig, loadPublicConfig, type AuthConfig, type PublicConfig } from './config.ts';
 import { createRateLimiter } from './rate-limit.ts';
 
 // Eine Datenbankverbindung je Prozess (ADR 0004: eine Instanz), erst beim ersten Bedarf angelegt.
@@ -31,4 +32,16 @@ export function getRateLimiter(kind: LinkKind) {
     limiters.set(kind, limiter);
   }
   return limiter;
+}
+
+let auth: Auth | undefined;
+
+export function getAuthConfig(): AuthConfig {
+  return loadAuthConfig(process.env);
+}
+
+// Better Auth je Prozess einmal (ADR 0002).
+export function getAuth(): Auth {
+  auth ??= createAuth(getDb(), getAuthConfig());
+  return auth;
 }

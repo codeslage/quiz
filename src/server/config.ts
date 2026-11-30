@@ -48,3 +48,39 @@ export function loadPublicConfig(env: Record<string, string | undefined>): Publi
     trustProxy: parsed.data.TRUST_PROXY === 'true',
   };
 }
+
+// Admin-Login (ADR 0002, AK-13). Getrennt von den übrigen Einstellungen, damit Tests ohne Login sie nicht brauchen.
+const AuthEnvSchema = z.object({
+  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
+  GOOGLE_CLIENT_ID: z.string().min(1),
+  GOOGLE_CLIENT_SECRET: z.string().min(1),
+  ADMIN_EMAILS: z
+    .string()
+    .transform((value) => value.split(',').map((email) => email.trim().toLowerCase()))
+    .pipe(z.array(z.email()).min(1)),
+});
+
+export interface AuthConfig {
+  secret: string;
+  baseUrl: string;
+  googleClientId: string;
+  googleClientSecret: string;
+  adminEmails: string[];
+}
+
+export function loadAuthConfig(env: Record<string, string | undefined>): AuthConfig {
+  const parsed = AuthEnvSchema.safeParse(env);
+  if (!parsed.success) {
+    const names = [...new Set(parsed.error.issues.map((issue) => String(issue.path[0])))];
+    throw new Error(`Ungültige oder fehlende Einstellung: ${names.join(', ')} (siehe .env.example)`);
+  }
+  const data = parsed.data;
+  return {
+    secret: data.BETTER_AUTH_SECRET,
+    baseUrl: data.BETTER_AUTH_URL,
+    googleClientId: data.GOOGLE_CLIENT_ID,
+    googleClientSecret: data.GOOGLE_CLIENT_SECRET,
+    adminEmails: data.ADMIN_EMAILS,
+  };
+}
