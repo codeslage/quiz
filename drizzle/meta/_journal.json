@@ -8,6 +8,13 @@
       "when": 1796029265927,
       "tag": "0000_skinny_squirrel_girl",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796048306561,
+      "tag": "0001_seed_ki_kompetenz_quest",
+      "breakpoints": true
     }
   ]
 }

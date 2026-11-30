@@ -1,7 +1,9 @@
+Bezahlabo
 Checklistenpunkt
 Codeslage
 Coolify
 Echtdaten
+Fragenindex
 Fragenwechsel
 GITHUB
 Hotfixes
@@ -17,6 +19,8 @@ Zugriffslogs
 claude
 codeslage
 committest
+daten
+datname
 depcruise
 deployen
 deployt
@@ -30,8 +34,10 @@ gemergten
 github
 gitignorierten
 gitleaks
+grund
 healthcheck
 isready
+kompetenz
 konten
 mergebar
 mergen
@@ -43,9 +49,11 @@ postgresql
 protokolle
 prozess
 releasefähig
+serie
 taggen
 tflint
 tsconfigs
 versioniert
+weitergebbar
 werkstatt
 zeiten
