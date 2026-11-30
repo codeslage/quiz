@@ -44,6 +44,7 @@ Methode:
 | T-02    | Arbeit    | 2026-11-30 09:58 | 2026-11-30 10:03 | 0:05  | Compose, `.env.example`, Migration, Integrationstests; Knip-Nachzug im CWK (werkstatt #93, Klasse M)                                                                |
 | T-03    | Arbeit    | 2026-11-30 10:03 | 2026-11-30 10:11 | 0:08  | Vitest-Projekte, Playwright gegen Compose, CI-Jobs, Runbook, README, Plan und Tasks nachgezogen                                                                     |
 | T-03    | Arbeit    | 2026-11-30 10:11 | 2026-11-30 10:20 | 0:09  | CWK-Sync gestartet, PR #11, Review-Agent, Befunde 2–9 umgesetzt, manueller Test nach Runbook                                                                        |
+| T-03    | Arbeit    | 2026-11-30 10:39 | 2026-11-30 10:43 | 0:04  | Sync #9 übernommen, CI, 2. Review, Befunde 1 und 3, Merge                                                                                                           |
 
 ## Summen
 
@@ -56,4 +57,4 @@ Methode:
 | Analyze | 0:01   | 0:00      | 0:01   |
 | T-01    | 0:07   | 0:01      | 0:08   |
 | T-02    | 0:05   | 0:00      | 0:05   |
-| T-03    | 0:17   | 0:00      | 0:17   |
+| T-03    | 0:21   | 0:00      | 0:21   |

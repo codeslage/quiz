@@ -94,7 +94,7 @@ Festes Stundenfenster je IP-Adresse: **10 Einsendungen über öffentliche Links,
 
 ### Einstellungen (`.env.example`, nur Namen)
 
-`DATABASE_URL`, `PORT`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAILS`, `PRIVACY_URL`, `RATE_LIMIT_PUBLIC`, `RATE_LIMIT_GROUP`, `TRUST_PROXY`. Alle werden beim Start per Zod geprüft; fehlt etwas, startet die App nicht und nennt die Variable.
+`DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAILS`, `PRIVACY_URL`, `RATE_LIMIT_PUBLIC`, `RATE_LIMIT_GROUP`, `TRUST_PROXY`. `HOST` und `PORT` liest der Node-Adapter von Astro selbst; sie stehen in Dockerfile und `compose.yaml`. Alle übrigen werden beim Start per Zod geprüft, jeweils mit der Task, die sie braucht; fehlt etwas, startet die App nicht und nennt die Variable.
 
 ### Neue Abhängigkeiten (Begründung im jeweiligen PR, Artikel XI)
 
