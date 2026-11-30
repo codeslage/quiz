@@ -15,10 +15,20 @@ export function getPublicConfig(): PublicConfig {
 }
 
 const HOUR_MS = 60 * 60 * 1000;
-let limiter: ReturnType<typeof createRateLimiter> | undefined;
+type LinkKind = 'public' | 'group';
+const limiters = new Map<LinkKind, ReturnType<typeof createRateLimiter>>();
 
-// Ein Rate-Limit je Prozess für Einsendungen über öffentliche Links (AK-20, ADR 0004).
-export function getRateLimiter() {
-  limiter ??= createRateLimiter({ limit: getPublicConfig().rateLimitPublic, windowMs: HOUR_MS });
+// Je Prozess ein Rate-Limit für öffentliche Links und eines mit höherer Grenze für Gruppen-Links, damit ein
+// Workshop hinter einer gemeinsamen Firmen-IP nicht abgewiesen wird (AK-20, ADR 0004).
+export function getRateLimiter(kind: LinkKind) {
+  let limiter = limiters.get(kind);
+  if (!limiter) {
+    const config = getPublicConfig();
+    limiter = createRateLimiter({
+      limit: kind === 'group' ? config.rateLimitGroup : config.rateLimitPublic,
+      windowMs: HOUR_MS,
+    });
+    limiters.set(kind, limiter);
+  }
   return limiter;
 }

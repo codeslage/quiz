@@ -11,6 +11,7 @@ type Question = QuizContent['questions'][number];
 interface Game {
   quiz: QuizContent;
   versionId: string;
+  playCode: string | undefined;
   root: HTMLElement;
   index: number;
   answers: Answers;
@@ -139,14 +140,18 @@ function showQuestion(game: Game): void {
 // gerechnete Ergebnis mit dem Hinweis, dass nichts gespeichert wurde.
 async function showResult(game: Game): Promise<void> {
   game.root.replaceChildren(el('p', { attrs: { role: 'status' } }, ['Auswertung wird gespeichert …']));
-  const submitted = await submitRun(game.versionId, game.answers);
-  const result = submitted.saved ? submitted.result : scoreRun(game.quiz, game.answers);
-  const notice = submitted.saved ? undefined : submitted.message;
-  renderResult(game.root, game.quiz, result, () => start(game.root, game.quiz, game.versionId), notice);
+  const submitted = await submitRun(game.versionId, game.answers, game.playCode);
+  const restart = () => start(game.root, game.quiz, game.versionId, game.playCode);
+  if (submitted.saved) {
+    const scope = game.playCode ? 'group' : 'public';
+    renderResult(game.root, game.quiz, submitted.result, restart, { comparison: submitted.comparison, scope });
+  } else {
+    renderResult(game.root, game.quiz, scoreRun(game.quiz, game.answers), restart, { notice: submitted.message });
+  }
 }
 
-function start(root: HTMLElement, quiz: QuizContent, versionId: string): void {
-  showQuestion({ quiz, versionId, root, index: 0, answers: {}, streak: initialStreakState });
+function start(root: HTMLElement, quiz: QuizContent, versionId: string, playCode: string | undefined): void {
+  showQuestion({ quiz, versionId, playCode, root, index: 0, answers: {}, streak: initialStreakState });
 }
 
 const root = document.querySelector<HTMLElement>('[data-quiz]');
@@ -154,5 +159,6 @@ const startButton = document.querySelector<HTMLButtonElement>('[data-start]');
 if (root?.dataset.quiz && root.dataset.version && startButton) {
   const quiz = JSON.parse(root.dataset.quiz) as QuizContent;
   const versionId = root.dataset.version;
-  startButton.addEventListener('click', () => start(root, quiz, versionId));
+  const playCode = root.dataset.playCode;
+  startButton.addEventListener('click', () => start(root, quiz, versionId, playCode));
 }

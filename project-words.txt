@@ -3,6 +3,7 @@ Bezahlabo
 Checklistenpunkt
 Codeslage
 Coolify
+EGRUPPE
 Echtdaten
 Fragenindex
 Fragenwechsel
@@ -55,6 +56,7 @@ taggen
 tflint
 tsconfigs
 valuenow
+vergleich
 versioniert
 weitergebbar
 werkstatt

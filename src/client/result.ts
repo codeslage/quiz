@@ -1,3 +1,4 @@
+import type { Comparison } from '../domain/aggregate.ts';
 import type { QuizContent } from '../domain/content.ts';
 import type { RunResult } from '../domain/scoring.ts';
 import { el } from './dom.ts';
@@ -46,13 +47,42 @@ function tips(result: RunResult) {
   ];
 }
 
+// Vergleich mit dem Durchschnitt (AK-9): gesamt und je Bereich, unter 5 anderen nur der Hinweis.
+function comparisonBlock(result: RunResult, comparison: Comparison, scope: 'group' | 'public') {
+  const who = scope === 'group' ? 'deiner Gruppe' : 'aller Spielenden';
+  const { average } = comparison;
+  if (!average) {
+    return el('div', { class: 'card compare', attrs: { 'data-compare': '' } }, [
+      el('h2', {}, ['Im Vergleich']),
+      el('p', {}, [`Noch zu wenige Teilnahmen, um dich mit dem Durchschnitt ${who} zu vergleichen.`]),
+    ]);
+  }
+  return el('div', { class: 'card compare', attrs: { 'data-compare': '' } }, [
+    el('h2', {}, ['Im Vergleich']),
+    el('p', {}, [`Durchschnitt ${who}: ${average.percent} % · du: ${result.percent} %`]),
+    ...average.areas.map((area) => {
+      const own = result.areas.find((a) => a.id === area.id)?.percent ?? 0;
+      return el('div', { class: 'row' }, [
+        el('b', {}, [el('span', {}, [area.name]), el('span', {}, [`du ${own} % · Ø ${area.percent} %`])]),
+      ]);
+    }),
+  ]);
+}
+
+interface Extras {
+  notice?: string;
+  comparison?: Comparison;
+  scope?: 'group' | 'public';
+}
+
 export function renderResult(
   root: HTMLElement,
   quiz: QuizContent,
   result: RunResult,
   restart: () => void,
-  notice?: string,
+  extras: Extras = {},
 ): void {
+  const { notice, comparison, scope = 'public' } = extras;
   const heading = el('div', { class: 'rank', attrs: { tabindex: '-1', 'data-rank': '' } }, [result.rank.name]);
   const again = el('button', { class: 'btn', attrs: { type: 'button' } }, ['Noch einmal spielen']);
   again.addEventListener('click', restart);
@@ -65,6 +95,7 @@ export function renderResult(
       radar(result.areas),
       ...meters(result),
     ]),
+    ...(comparison ? [comparisonBlock(result, comparison, scope)] : []),
     ...badges(result),
     ...tips(result),
     el('p', { class: 'mut' }, [quiz.disclaimer]),
