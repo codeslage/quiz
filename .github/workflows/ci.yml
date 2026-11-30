@@ -45,4 +45,45 @@ jobs:
       - rules
       - code
       # cwk:project:start
+      - integration
+      - e2e
+
+  # Projekt-Jobs des Quiz (Plan 01, Schritt 1, T-03): Tests gegen eine echte Postgres und E2E gegen Compose.
+  integration:
+    name: Integration (Postgres)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine@sha256:a77aa70e641402a21411b92b721c58d10f23b50ae5fdd2333efd22d166e1e5f7
+        env:
+          POSTGRES_USER: quiz
+          POSTGRES_DB: quiz
+          # Nur für diesen kurzlebigen Container der CI, kein Secret.
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U quiz -d quiz" --health-interval 2s --health-timeout 3s --health-retries 15
+    env:
+      DATABASE_URL: postgres://quiz:ci-only@127.0.0.1:5433/quiz
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/setup
+
+      - name: Integrationstests
+        run: pnpm test:integration
+
+  e2e:
+    name: E2E (Compose)
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/setup
+
+      - name: E2E gegen die mit Compose gestartete Plattform
+        run: pnpm test:e2e
       # cwk:project:end

@@ -1,0 +1,15 @@
+import { runMigrations } from './db/migrate.ts';
+import { loadConfig } from './server/config.ts';
+import { log } from './server/log.ts';
+
+// Start im Container: Einstellungen prüfen, Migrationen anwenden, dann den Astro-Server laden.
+try {
+  const config = loadConfig(process.env);
+  await runMigrations(config.databaseUrl);
+  log.info('migrations applied');
+} catch (error) {
+  log.error('start aborted', { error: error instanceof Error ? error.message : String(error) });
+  process.exit(1);
+}
+// Erst zur Laufzeit vorhanden (Ergebnis von `pnpm build`), deshalb kein statischer Import.
+await import(new URL('../dist/server/entry.mjs', import.meta.url).href);

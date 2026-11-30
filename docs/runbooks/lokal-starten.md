@@ -1,0 +1,44 @@
+# Runbook: Quiz lokal starten
+
+> Stand: 2026-11-30 · Bezug: `specs/01-quiz/plan.md` (Schritt 1, AK-25), ADR 0001, ADR 0003; in `codeslage/werkstatt`: ADR 0009 (dev = lokal), ADR 0010 (Docker Desktop)
+> Wer: der Inhaber oder eine Claude-Sitzung, im Checkout von `codeslage/quiz`
+
+## 1. Voraussetzungen
+
+- Node 24 und pnpm (über Corepack), Docker Desktop läuft.
+- `pnpm install` ist gelaufen.
+- `.env` aus `.env.example` angelegt, `POSTGRES_PASSWORD` auf einen eigenen Wert gesetzt (in `DATABASE_URL` denselben Wert eintragen). `.env` kommt nie ins Repo (Constitution VI).
+
+## 2. Starten und stoppen
+
+```bash
+pnpm up
+```
+
+Baut das Image, startet Postgres und die App und wartet, bis beide gesund sind. Beim Start legt die App fehlende Tabellen an (Migrationen aus `drizzle/`). Die App läuft unter <http://127.0.0.1:3100>, die Datenbank unter `127.0.0.1:5433`; beide sind nur lokal erreichbar.
+
+```bash
+pnpm down
+```
+
+Stoppt alles. Die Daten bleiben im Volume `quiz_db-data` erhalten. Endgültig löschen ginge nur mit `docker compose down -v`; das ist eine zerstörerische Aktion und braucht die ausdrückliche Freigabe des Inhabers (Constitution V).
+
+## 3. Prüfen
+
+- <http://127.0.0.1:3100/health> antwortet mit `{"status":"ok"}`.
+- `pnpm test` (Unit, ohne Dienste), `pnpm test:integration` (braucht die Datenbank, `.env` geladen: `set -a; . ./.env; set +a`), `pnpm test:e2e` (startet Compose selbst; vorher `pnpm down`, sonst bricht der Lauf wegen des belegten Ports ab).
+
+## 4. Schema ändern
+
+Nach einer Änderung an `src/db/schema.ts`:
+
+```bash
+pnpm db:generate
+```
+
+Die neue Migration in `drizzle/` kommt in denselben PR. Migrationen, die Daten löschen, sind im PR zu markieren und brauchen die Freigabe des Inhabers.
+
+## 5. Wenn etwas schiefgeht
+
+- **App startet nicht, Log nennt eine Einstellung:** `.env` prüfen; die Meldung nennt nur den Namen, nie den Wert.
+- **Port belegt:** `lsof -i :3100` bzw. `:5433` zeigt, wer ihn nutzt. Andere Sitzungen oder Projekte nicht einfach stoppen, sondern nachfragen.

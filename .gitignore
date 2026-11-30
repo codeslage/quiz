@@ -9,3 +9,9 @@ coverage/
 
 .DS_Store
 .local/
+
+# Build und Testausgaben (Astro, Playwright)
+dist/
+.astro/
+playwright-report/
+test-results/
