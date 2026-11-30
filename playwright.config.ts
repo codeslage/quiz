@@ -19,7 +19,7 @@ export default defineConfig({
   workers: 1,
   webServer: {
     // Eigenes Compose-Projekt: E2E schreibt nie in die lokal gepflegten Daten (eigenes Volume).
-    command: 'docker compose -p quiz-e2e up --build',
+    command: 'RATE_LIMIT_PUBLIC=1000 docker compose -p quiz-e2e up --build',
     url: `http://127.0.0.1:${PORT}/health`,
     reuseExistingServer: false,
     timeout: 300_000,

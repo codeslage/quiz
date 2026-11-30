@@ -46,11 +46,18 @@ function tips(result: RunResult) {
   ];
 }
 
-export function renderResult(root: HTMLElement, quiz: QuizContent, result: RunResult, restart: () => void): void {
+export function renderResult(
+  root: HTMLElement,
+  quiz: QuizContent,
+  result: RunResult,
+  restart: () => void,
+  notice?: string,
+): void {
   const heading = el('div', { class: 'rank', attrs: { tabindex: '-1', 'data-rank': '' } }, [result.rank.name]);
   const again = el('button', { class: 'btn', attrs: { type: 'button' } }, ['Noch einmal spielen']);
   again.addEventListener('click', restart);
   root.replaceChildren(
+    ...(notice ? [el('p', { class: 'card notice warn', attrs: { role: 'alert' } }, [notice])] : []),
     el('div', { class: 'card' }, [
       heading,
       el('div', { class: 'xp' }, [summary(result)]),

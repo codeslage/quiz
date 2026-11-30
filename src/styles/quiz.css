@@ -335,3 +335,7 @@ h2[tabindex='-1']:focus,
 .bd.off b {
   color: var(--mut);
 }
+.notice.warn {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}

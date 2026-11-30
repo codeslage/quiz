@@ -1,6 +1,6 @@
 # ADR 0004 – Ein Prozess: Rate-Limit im Speicher, Löschlauf in der App
 
-> Status: **Angenommen** am 2026-11-27 (Freigabe des Inhabers mit dem Plan) · Stand: 2026-11-27
+> Status: **Angenommen** am 2026-11-27 (Freigabe des Inhabers mit dem Plan) · Stand: 2026-11-30 (Folgen: Hinweis für Phase S)
 > Bezug: `specs/01-quiz/spec.md` (AK-6, AK-19, AK-20), `specs/01-quiz/plan.md`; Constitution VIII, XI, XVI
 
 ## Kontext
@@ -22,5 +22,6 @@ Einsendungen werden je IP-Adresse begrenzt, die IP darf nur flüchtig verwendet 
 ## Folgen
 
 - Ein Neustart setzt die Zähler zurück; das ist bei einem Richtwert hinnehmbar.
+- Vor dem öffentlichen Betrieb (Phase S) prüfen: IPv6-Adressen auf das /64-Präfix zusammenfassen, damit wechselnde Adressen eines Anschlusses das Limit nicht umgehen, und abgelaufene Einträge periodisch statt bei jeder Anfrage aufräumen (Review PR-4).
 - Laufen später mehrere Instanzen, wird dieses ADR ersetzt (z. B. Zähler in Postgres ohne IP, nur mit gekürztem Hash).
 - Fällt der Löschlauf aus, protokolliert die App einen Fehler; die Benachrichtigung kommt mit dem Betrieb ab Phase S.

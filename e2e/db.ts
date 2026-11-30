@@ -30,3 +30,10 @@ export function insertQuiz(slug: string, content: QuizContent | null, title = `T
     }
   });
 }
+
+export function countRuns(): Promise<number> {
+  return withSql(async (sql) => {
+    const [row] = await sql<{ n: number }[]>`select count(*)::int as n from runs`;
+    return row?.n ?? 0;
+  });
+}

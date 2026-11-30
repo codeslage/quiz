@@ -29,7 +29,11 @@ Stoppt alles. Die Daten bleiben im Volume `quiz_db-data` erhalten. Endgültig l�
 - Erstes Quiz vorhanden: `docker compose exec db psql -U quiz -d quiz -c "select slug, title from quizzes"` zeigt `ki-kompetenz-quest`. Spielen lässt es sich unter <http://127.0.0.1:3100/q/ki-kompetenz-quest>.
 - `pnpm test` (Unit, ohne Dienste), `pnpm test:integration` (braucht die laufende Datenbank, `.env` geladen: `set -a; . ./.env; set +a`; die Tests arbeiten in einer eigenen Datenbank `quiz_test` und lassen die lokalen Daten in Ruhe), `pnpm test:e2e` (braucht einmalig den Browser: `pnpm exec playwright install chromium`; startet ein eigenes Compose-Projekt `quiz-e2e` mit eigenem Volume, die lokalen Daten bleiben unberührt; vorher `pnpm dev:down`, sonst bricht der Lauf wegen der belegten Ports ab).
 
-## 4. Schema ändern
+## 4. Einstellungen
+
+Alle Einstellungen stehen mit Erklärung in `.env.example`. Beim Start prüft die App sie und bricht mit dem Namen der fehlerhaften Variable ab. Für das Rate-Limit gilt `RATE_LIMIT_PUBLIC` (Standard 10 Einsendungen je IP und Stunde). Gezählt wird nur im Arbeitsspeicher, ein Neustart setzt die Zähler zurück (ADR 0004). Wer lokal oft hintereinander spielt, stößt deshalb an die Grenze: dann `RATE_LIMIT_PUBLIC` in `.env` erhöhen und `pnpm dev:up` neu ausführen.
+
+## 5. Schema ändern
 
 Nach einer Änderung an `src/db/schema.ts`:
 
@@ -39,7 +43,7 @@ pnpm db:generate
 
 Die neue Migration in `drizzle/` kommt in denselben PR. Migrationen, die Daten löschen, sind im PR zu markieren und brauchen die Freigabe des Inhabers.
 
-## 5. Wenn etwas schiefgeht
+## 6. Wenn etwas schiefgeht
 
 - **App startet nicht, Log nennt eine Einstellung:** `.env` prüfen; die Meldung nennt nur den Namen, nie den Wert.
 - **Port belegt:** `lsof -i :3100` bzw. `:5433` zeigt, wer ihn nutzt. Andere Sitzungen oder Projekte nicht einfach stoppen, sondern nachfragen.

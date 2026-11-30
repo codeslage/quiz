@@ -1,7 +1,7 @@
 # 01 – Quiz-Plattform: Plan
 
 > Status: **Freigegeben** am 2026-11-27
-> Stand: 2026-11-30 (PR-3: Struktur um `layouts/` und `styles/` ergänzt, Ergebnis und Netzdiagramm als Browser-Skript, `pages` dürfen Browser-Skripte einbinden); 2026-11-30 (PR-1: Import-Richtungen per ESLint statt dependency-cruiser, Integrationstests als `*.int.test.ts`, Start über `src/start.ts`; Details ohne Einfluss auf AKs); 2026-11-27 (Freigabe durch den Inhaber; Review-Befunde umgesetzt, `reviews/plan-1.md`); 2026-11-27 (Stufe 3; Editor mit Formularen nach Entscheidung des Inhabers)
+> Stand: 2026-11-30 (PR-4: Gruppen-Grenze des Rate-Limits mit T-15, X-Forwarded-For letzter Eintrag); 2026-11-30 (PR-3: Struktur um `layouts/` und `styles/` ergänzt, Ergebnis und Netzdiagramm als Browser-Skript, `pages` dürfen Browser-Skripte einbinden); 2026-11-30 (PR-1: Import-Richtungen per ESLint statt dependency-cruiser, Integrationstests als `*.int.test.ts`, Start über `src/start.ts`; Details ohne Einfluss auf AKs); 2026-11-27 (Freigabe durch den Inhaber; Review-Befunde umgesetzt, `reviews/plan-1.md`); 2026-11-27 (Stufe 3; Editor mit Formularen nach Entscheidung des Inhabers)
 > Bezug: `spec.md` (Status: Geklärt am 2026-11-27, freigegeben am 2026-11-26), `CONSTITUTION.md` (v1.1.0), ADR 0001–0004 in `docs/adr/`; in `codeslage/werkstatt`: `specs/02-architektur.md` (A1, A2), ADR 0009, ADR 0014
 > SDD-Stufe: 3 Plan abgeschlossen · Stand des Vorhabens: 6 Implement (`tasks.md`)
 
@@ -86,7 +86,7 @@ Antworten von `POST /api/runs`: `201` mit Ergebnis, `400` mit Grund bei ungülti
 
 ### Rate-Limit (AK-20)
 
-Festes Stundenfenster je IP-Adresse: **10 Einsendungen über öffentliche Links, 60 über Gruppen-Links** (Workshop hinter einer Firmen-IP). Werte sind Einstellung (`RATE_LIMIT_PUBLIC`, `RATE_LIMIT_GROUP`). Die IP kommt aus der Verbindung; einem `X-Forwarded-For` wird nur vertraut, wenn `TRUST_PROXY` gesetzt ist (ab Phase S).
+Festes Stundenfenster je IP-Adresse: **10 Einsendungen über öffentliche Links, 60 über Gruppen-Links** (Workshop hinter einer Firmen-IP). Werte sind Einstellung (`RATE_LIMIT_PUBLIC`, `RATE_LIMIT_GROUP`). Die IP kommt aus der Verbindung; einem `X-Forwarded-For` wird nur vertraut, wenn `TRUST_PROXY` gesetzt ist (ab Phase S), und dann zählt sein letzter Eintrag, den der Proxy angehängt hat.
 
 ### Vergleich und Mindestzahl (AK-9, AK-11)
 
@@ -188,7 +188,7 @@ Drei Ebenen: **Unit** (Vitest, alles ohne Dienste, `*.test.ts`), **Integration**
 | AK-17 | E2E                         | `e2e/admin-groups.spec.ts`                                                                                       |
 | AK-18 | E2E                         | `e2e/admin-report.spec.ts`: je Version, Gruppe, öffentlich                                                       |
 | AK-19 | Integration                 | `src/server/retention.test.ts`: 24 Monate + 1 Tag weg, 24 Monate − 1 Tag bleibt, Log-Anzahl                      |
-| AK-20 | Integration                 | `src/server/rate-limit.test.ts`: 11. öffentlich → 429, Gruppe bis 60, Fenster, Log                               |
+| AK-20 | Integration                 | `src/server/rate-limit.test.ts`: 11. öffentlich → 429, Fenster, Log; Gruppen-Grenze mit T-15                     |
 | AK-21 | Integration                 | je Systemgrenze ein Test mit ungültiger Eingabe → abgelehnt, nichts gespeichert                                  |
 | AK-22 | E2E                         | Quiz mit `<script>`/`<img onerror>` in allen Textfeldern; nichts wird ausgeführt                                 |
 | AK-23 | Integration                 | Seed: Quest vorhanden, veröffentlicht, Bereiche/Fragen/Ränge/Abzeichen vollständig                               |
