@@ -19,11 +19,29 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
   return { databaseUrl: parsed.data.DATABASE_URL };
 }
 
-// Einstellungen für öffentliche Seiten; getrennt, damit Werkzeuge ohne Seiten (Tests, Migrationen) sie nicht brauchen.
-const PublicEnvSchema = z.object({ PRIVACY_URL: z.url({ protocol: /^https?$/ }) });
+// Einstellungen für öffentliche Seiten und Einsendungen; getrennt, damit Werkzeuge ohne Seiten (Tests, Migrationen)
+// sie nicht brauchen. Grenze des Rate-Limits als Richtwert mit Standard 10 je Stunde (Spec, Frage 6).
+const PublicEnvSchema = z.object({
+  PRIVACY_URL: z.url({ protocol: /^https?$/ }),
+  RATE_LIMIT_PUBLIC: z.coerce.number().int().min(1).max(100_000).default(10),
+  TRUST_PROXY: z.enum(['true', 'false']).default('false'),
+});
 
-export function loadPublicConfig(env: Record<string, string | undefined>): { privacyUrl: string } {
+export interface PublicConfig {
+  privacyUrl: string;
+  rateLimitPublic: number;
+  trustProxy: boolean;
+}
+
+export function loadPublicConfig(env: Record<string, string | undefined>): PublicConfig {
   const parsed = PublicEnvSchema.safeParse(env);
-  if (!parsed.success) throw new Error('Ungültige oder fehlende Einstellung: PRIVACY_URL (siehe .env.example)');
-  return { privacyUrl: parsed.data.PRIVACY_URL };
+  if (!parsed.success) {
+    const names = [...new Set(parsed.error.issues.map((issue) => issue.path.join('.')))];
+    throw new Error(`Ungültige oder fehlende Einstellung: ${names.join(', ')} (siehe .env.example)`);
+  }
+  return {
+    privacyUrl: parsed.data.PRIVACY_URL,
+    rateLimitPublic: parsed.data.RATE_LIMIT_PUBLIC,
+    trustProxy: parsed.data.TRUST_PROXY === 'true',
+  };
 }

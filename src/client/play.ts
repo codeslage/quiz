@@ -2,6 +2,7 @@ import type { QuizContent } from '../domain/content.ts';
 import { applyAnswer, initialStreakState, scoreRun, type Answers, type StreakState } from '../domain/scoring.ts';
 import { el, srOnly } from './dom.ts';
 import { renderResult } from './result.ts';
+import { submitRun } from './submit.ts';
 
 // Spielablauf im Browser (AK-1, AK-2, AK-24). Nichts wird gespeichert, solange der Durchgang läuft; Texte
 // gelangen nur als Text ins DOM (AK-22).
@@ -9,6 +10,7 @@ type Question = QuizContent['questions'][number];
 
 interface Game {
   quiz: QuizContent;
+  versionId: string;
   root: HTMLElement;
   index: number;
   answers: Answers;
@@ -99,7 +101,10 @@ interface QuestionParts {
 
 function showQuestion(game: Game): void {
   const question = game.quiz.questions[game.index];
-  if (!question) return showResult(game);
+  if (!question) {
+    void showResult(game);
+    return;
+  }
   const area = game.quiz.areas.find((a) => a.id === question.areaId);
   const last = game.index === game.quiz.questions.length - 1;
   const title = el('h2', { attrs: { tabindex: '-1' } }, [question.text]);
@@ -130,17 +135,24 @@ function showQuestion(game: Game): void {
   title.focus();
 }
 
-function showResult(game: Game): void {
-  renderResult(game.root, game.quiz, scoreRun(game.quiz, game.answers), () => start(game.root, game.quiz));
+// Das Ergebnis kommt vom Server, der beim Speichern selbst rechnet. Lehnt er ab, zeigt die Seite das lokal
+// gerechnete Ergebnis mit dem Hinweis, dass nichts gespeichert wurde.
+async function showResult(game: Game): Promise<void> {
+  game.root.replaceChildren(el('p', { attrs: { role: 'status' } }, ['Auswertung wird gespeichert …']));
+  const submitted = await submitRun(game.versionId, game.answers);
+  const result = submitted.saved ? submitted.result : scoreRun(game.quiz, game.answers);
+  const notice = submitted.saved ? undefined : submitted.message;
+  renderResult(game.root, game.quiz, result, () => start(game.root, game.quiz, game.versionId), notice);
 }
 
-function start(root: HTMLElement, quiz: QuizContent): void {
-  showQuestion({ quiz, root, index: 0, answers: {}, streak: initialStreakState });
+function start(root: HTMLElement, quiz: QuizContent, versionId: string): void {
+  showQuestion({ quiz, versionId, root, index: 0, answers: {}, streak: initialStreakState });
 }
 
 const root = document.querySelector<HTMLElement>('[data-quiz]');
 const startButton = document.querySelector<HTMLButtonElement>('[data-start]');
-if (root?.dataset.quiz && startButton) {
+if (root?.dataset.quiz && root.dataset.version && startButton) {
   const quiz = JSON.parse(root.dataset.quiz) as QuizContent;
-  startButton.addEventListener('click', () => start(root, quiz));
+  const versionId = root.dataset.version;
+  startButton.addEventListener('click', () => start(root, quiz, versionId));
 }

@@ -26,6 +26,9 @@ services:
       DATABASE_URL: postgres://quiz:${POSTGRES_PASSWORD}@db:5432/quiz
       # Öffentlich bekannte Adresse, kein Geheimnis; per .env überschreibbar.
       PRIVACY_URL: ${PRIVACY_URL:-https://codeslage.de/datenschutz/}
+      # Einsendungen je IP und Stunde (AK-20); E2E setzt einen hohen Wert, weil alle Tests von einer IP kommen.
+      RATE_LIMIT_PUBLIC: ${RATE_LIMIT_PUBLIC:-10}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
       HOST: 0.0.0.0
       PORT: 3100
     ports:

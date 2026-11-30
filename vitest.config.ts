@@ -15,7 +15,11 @@ export default defineConfig({
           include: ['src/**/*.int.test.ts'],
           globalSetup: ['src/server/test-setup.ts'],
           fileParallelism: false,
-          env: databaseUrl ? { DATABASE_URL: testDatabaseUrl(databaseUrl) } : {},
+          // Seiten-Einstellungen für Tests der API-Routen; öffentlich bekannte Adresse, kein Geheimnis.
+          env: {
+            PRIVACY_URL: 'https://codeslage.de/datenschutz/',
+            ...(databaseUrl ? { DATABASE_URL: testDatabaseUrl(databaseUrl) } : {}),
+          },
         },
       },
     ],

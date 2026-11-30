@@ -12,7 +12,7 @@ if (!quiz) Astro.response.status = 404;
 
 <Quiz title={quiz ? quiz.title : 'Quiz nicht gefunden'}>
   {quiz ? (
-    <div data-quiz={JSON.stringify(quiz.content)}>
+    <div data-quiz={JSON.stringify(quiz.content)} data-version={quiz.versionId}>
       <h1>{quiz.title}</h1>
       <p class="mut">{quiz.content.intro}</p>
       <div class="card notice" data-privacy>

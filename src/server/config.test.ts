@@ -27,11 +27,29 @@ describe('loadPublicConfig', () => {
   it('liest die Adresse der Datenschutzerklärung', () => {
     expect(loadPublicConfig({ PRIVACY_URL: 'https://codeslage.de/datenschutz/' })).toEqual({
       privacyUrl: 'https://codeslage.de/datenschutz/',
+      rateLimitPublic: 10,
+      trustProxy: false,
     });
   });
 
   it('lehnt fehlende oder unsichere Adressen ab', () => {
     expect(() => loadPublicConfig({})).toThrow(/PRIVACY_URL/);
     expect(() => loadPublicConfig({ PRIVACY_URL: 'javascript:alert(1)' })).toThrow(/PRIVACY_URL/);
+  });
+});
+
+describe('loadPublicConfig: Rate-Limit', () => {
+  const base = { PRIVACY_URL: 'https://codeslage.de/datenschutz/' };
+
+  it('liest Grenze und Proxy-Schalter', () => {
+    expect(loadPublicConfig({ ...base, RATE_LIMIT_PUBLIC: '25', TRUST_PROXY: 'true' })).toMatchObject({
+      rateLimitPublic: 25,
+      trustProxy: true,
+    });
+  });
+
+  it('nennt ungültige Werte mit Namen', () => {
+    expect(() => loadPublicConfig({ ...base, RATE_LIMIT_PUBLIC: 'abc' })).toThrow(/RATE_LIMIT_PUBLIC/);
+    expect(() => loadPublicConfig({ ...base, TRUST_PROXY: 'ja' })).toThrow(/TRUST_PROXY/);
   });
 });
