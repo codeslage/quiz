@@ -51,7 +51,11 @@ describe('submitRun: Speichern und Prüfen', () => {
     expect(saved?.groupId).toBeNull();
     expect(saved?.answers).toEqual(best);
     expect(saved?.result).toEqual(scoreRun(quest!.content, best));
-    expect(outcome.body).toEqual({ result: saved?.result });
+    // Seit T-17 enthält die Antwort zusätzlich den Vergleich mit dem Durchschnitt (AK-9).
+    expect(outcome.body).toEqual({
+      result: saved?.result,
+      comparison: expect.objectContaining({ count: expect.any(Number) }),
+    });
   });
 
   it.each([

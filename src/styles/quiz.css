@@ -339,3 +339,6 @@ h2[tabindex='-1']:focus,
   border-color: var(--bad);
   background: var(--bad-soft);
 }
+.compare {
+  margin-top: 18px;
+}

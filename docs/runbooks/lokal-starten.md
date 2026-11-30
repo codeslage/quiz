@@ -31,7 +31,7 @@ Stoppt alles. Die Daten bleiben im Volume `quiz_db-data` erhalten. Endgültig l�
 
 ## 4. Einstellungen
 
-Alle Einstellungen stehen mit Erklärung in `.env.example`. Beim Start prüft die App sie und bricht mit dem Namen der fehlerhaften Variable ab. Für das Rate-Limit gilt `RATE_LIMIT_PUBLIC` (Standard 10 Einsendungen je IP und Stunde). Gezählt wird nur im Arbeitsspeicher, ein Neustart setzt die Zähler zurück (ADR 0004). Wer lokal oft hintereinander spielt, stößt deshalb an die Grenze: dann `RATE_LIMIT_PUBLIC` in `.env` erhöhen und `pnpm dev:up` neu ausführen.
+Alle Einstellungen stehen mit Erklärung in `.env.example`. Beim Start prüft die App sie und bricht mit dem Namen der fehlerhaften Variable ab. Für das Rate-Limit gelten `RATE_LIMIT_PUBLIC` (Standard 10 Einsendungen je IP und Stunde) und `RATE_LIMIT_GROUP` für Gruppen-Links (Standard 60, damit ein Workshop hinter einer Firmen-IP durchkommt). Gezählt wird nur im Arbeitsspeicher, ein Neustart setzt die Zähler zurück (ADR 0004). Wer lokal oft hintereinander spielt, stößt deshalb an die Grenze: dann `RATE_LIMIT_PUBLIC` in `.env` erhöhen und `pnpm dev:up` neu ausführen.
 
 ## 5. Schema ändern
 

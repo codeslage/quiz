@@ -28,6 +28,7 @@ describe('loadPublicConfig', () => {
     expect(loadPublicConfig({ PRIVACY_URL: 'https://codeslage.de/datenschutz/' })).toEqual({
       privacyUrl: 'https://codeslage.de/datenschutz/',
       rateLimitPublic: 10,
+      rateLimitGroup: 60,
       trustProxy: false,
     });
   });

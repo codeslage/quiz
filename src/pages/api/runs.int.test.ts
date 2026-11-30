@@ -2,6 +2,7 @@ import type { APIContext } from 'astro';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getPlayableQuiz } from '../../server/quizzes.ts';
 import { getDb } from '../../server/runtime.ts';
+import { insertGroup } from '../../server/test-groups.ts';
 import { POST } from './runs.ts';
 
 // AK-20 (Rate-Limit sichtbar und protokolliert), AK-6 (IP nie im Log), AK-21 (kaputtes JSON → 400).
@@ -43,5 +44,15 @@ describe('POST /api/runs', () => {
     expect(await limited.json()).toEqual({ error: 'Zu viele Einsendungen. Bitte später noch einmal versuchen.' });
     expect(lines.some((line) => line.includes('"reason":"rate limit"'))).toBe(true);
     expect(lines.join('\n')).not.toContain(IP);
+  });
+
+  it('erlaubt über Gruppen-Links mehr Einsendungen je Quelle (Workshop hinter einer Firmen-IP)', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    await insertGroup(getDb(), 'ki-kompetenz-quest', 'WORKSHOP23');
+    const payload = JSON.stringify({ ...JSON.parse(await body()), playCode: 'WORKSHOP23' });
+    const statuses = [];
+    for (let i = 0; i < 61; i++) statuses.push((await post(payload, '198.51.100.60')).status);
+    expect(statuses.slice(0, 60).every((s) => s === 201)).toBe(true);
+    expect(statuses[60]).toBe(429);
   });
 });

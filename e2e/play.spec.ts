@@ -47,11 +47,12 @@ test('alles beste Antworten ergibt Meister mit allen Abzeichen', async ({ page }
   await playThrough(page, best);
   await expect(page.locator('[data-rank]')).toHaveText('Meister');
   await expect(page.locator('.xp')).toHaveText('700 XP · 100 % der möglichen Punkte · längste Serie 15×');
-  await expect(page.locator('.row')).toHaveCount(5);
+  await expect(page.locator('.card').first().locator('.row')).toHaveCount(5);
   await expect(page.getByRole('heading', { name: 'Abzeichen: 6 von 6' })).toBeVisible();
   await expect(page.locator('.tip')).toHaveText(/Alle Bereiche liegen bei mindestens 80 Prozent/);
   await expect(page.getByRole('img', { name: 'Netzdiagramm der Bereiche' })).toBeVisible();
   await expect(page.locator('main')).toContainText('Das ist eine Selbsteinschätzung zur Orientierung');
+  await expect(page.locator('[data-compare]')).toContainText('aller Spielenden');
 });
 
 // AK-3: Referenzfall „gemischt“ mit Tipps für die zwei schwächsten Bereiche.

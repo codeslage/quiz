@@ -28,6 +28,7 @@ services:
       PRIVACY_URL: ${PRIVACY_URL:-https://codeslage.de/datenschutz/}
       # Einsendungen je IP und Stunde (AK-20); E2E setzt einen hohen Wert, weil alle Tests von einer IP kommen.
       RATE_LIMIT_PUBLIC: ${RATE_LIMIT_PUBLIC:-10}
+      RATE_LIMIT_GROUP: ${RATE_LIMIT_GROUP:-60}
       TRUST_PROXY: ${TRUST_PROXY:-false}
       HOST: 0.0.0.0
       PORT: 3100
