@@ -1,4 +1,9 @@
-import { defineConfig } from '@playwright/test';
+import { existsSync } from 'node:fs';
+import { defineConfig, devices } from '@playwright/test';
+
+// Lokal kommen POSTGRES_PASSWORD und PRIVACY_URL aus .env (Compose liest sie selbst, die Tests brauchen sie für
+// direkte Testdaten in der E2E-Datenbank). In der CI stehen sie in der Umgebung.
+if (existsSync('.env')) process.loadEnvFile('.env');
 
 // E2E gegen die mit Compose gestartete Plattform (Plan 01, Teststrategie). Kein reuseExistingServer: Läuft auf
 // dem Port schon etwas, bricht der Lauf ab, statt einen fremden Server zu testen (Retro der Webseite).
@@ -9,6 +14,9 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: `http://127.0.0.1:${PORT}` },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  fullyParallel: false,
+  workers: 1,
   webServer: {
     // Eigenes Compose-Projekt: E2E schreibt nie in die lokal gepflegten Daten (eigenes Volume).
     command: 'docker compose -p quiz-e2e up --build',

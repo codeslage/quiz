@@ -25,19 +25,37 @@ function chosenPoints(question: Question, answers: Answers): number {
 
 const topPoints = (question: Question) => Math.max(...question.answers.map((a) => a.points));
 
-function streaks(quiz: QuizContent, points: number[]): { xp: number; longest: number } {
+export interface StreakState {
+  xp: number;
+  streak: number;
+  longest: number;
+}
+
+export interface AnswerStep {
+  state: StreakState;
+  points: number;
+  gain: number;
+  hit: boolean;
+}
+
+// Eine Antwort: Punkte, XP-Gewinn und Serie, wie in der Quest (`answer()`). Der Browser nutzt das für die
+// Rückmeldung nach jeder Frage, scoreRun für das Ergebnis.
+export function applyAnswer(quiz: QuizContent, question: Question, answerId: string, state: StreakState): AnswerStep {
+  const points = chosenPoints(question, { [question.id]: answerId });
   const { perPoint, streakBonus, streakMax } = quiz.rules.xp;
-  let streak = 0;
-  let longest = 0;
-  let xp = 0;
-  quiz.questions.forEach((question, i) => {
-    const p = points[i] ?? 0;
-    const hit = p === topPoints(question);
-    streak = hit ? streak + 1 : 0;
-    longest = Math.max(longest, streak);
-    xp += p * perPoint + (hit ? Math.min(streak - 1, streakMax) * streakBonus : 0);
-  });
-  return { xp, longest };
+  const hit = points === topPoints(question);
+  const streak = hit ? state.streak + 1 : 0;
+  const gain = points * perPoint + (hit ? Math.min(streak - 1, streakMax) * streakBonus : 0);
+  return { points, gain, hit, state: { xp: state.xp + gain, streak, longest: Math.max(state.longest, streak) } };
+}
+
+export const initialStreakState: StreakState = { xp: 0, streak: 0, longest: 0 };
+
+function streaks(quiz: QuizContent, answers: Answers): StreakState {
+  return quiz.questions.reduce(
+    (state, question) => applyAnswer(quiz, question, answers[question.id] ?? '', state).state,
+    initialStreakState,
+  );
 }
 
 function areaRatios(quiz: QuizContent, points: number[]) {
@@ -61,7 +79,7 @@ export function scoreRun(quiz: QuizContent, answers: Answers): RunResult {
   const ratios = areaRatios(quiz, points);
   const totalMax = ratios.reduce((s, r) => s + r.max, 0);
   const percent = totalMax === 0 ? 0 : Math.round((ratios.reduce((s, r) => s + r.sum, 0) / totalMax) * 100);
-  const { xp, longest } = streaks(quiz, points);
+  const { xp, longest } = streaks(quiz, answers);
   const { rules } = quiz;
 
   const badges = ratios.map(({ area, ratio }) => ({

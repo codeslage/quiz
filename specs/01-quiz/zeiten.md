@@ -51,6 +51,12 @@ Methode:
 | T-06    | Arbeit    | 2026-11-30 15:17 | 2026-11-30 15:18 | 0:01  | `content.json`, `reference-cases.json`, README, Quest-Test mit Gegenprobe                                                                                           |
 | T-07    | Arbeit    | 2026-11-30 15:18 | 2026-11-30 15:19 | 0:01  | Tests zuerst, Seed-Migration, Checks, E2E                                                                                                                           |
 | T-07    | Arbeit    | 2026-11-30 15:20 | 2026-11-30 15:24 | 0:04  | PR #12, Review-Agent, eigene Test-Datenbank, Runbook, Review abgelegt                                                                                               |
+| T-08    | Arbeit    | 2026-11-30 15:55 | 2026-11-30 15:57 | 0:02  | Quest-Layout gelesen, CSS, `getPlayableQuiz` mit Integrationstests, `PRIVACY_URL`, Startseite                                                                       |
+| T-09    | Arbeit    | 2026-11-30 15:57 | 2026-11-30 15:58 | 0:01  | `applyAnswer`, Spielablauf `play.ts`, Lint-Verbote für HTML aus Strings mit Tests                                                                                   |
+| T-10    | Arbeit    | 2026-11-30 15:58 | 2026-11-30 15:59 | 0:01  | Ergebnisanzeige, Netzdiagramm, Build-Fehler (HTML-Reste in CSS), Durchlauf im Browser                                                                               |
+| T-11    | Arbeit    | 2026-11-30 15:59 | 2026-11-30 16:02 | 0:03  | E2E Spielen, Schadcode, Barrierefreiheit; Kontrast-Befunde behoben; Protokoll Barrierefreiheitsbaum                                                                 |
+| T-11    | Arbeit    | 2026-11-30 16:02 | 2026-11-30 16:07 | 0:05  | PR #13, CI (Rechtschreibung), Review-Agent, Befunde 1–5 und 7, Review abgelegt                                                                                      |
+| T-11    | Arbeit    | 2026-11-30 16:07 | 2026-11-30 16:12 | 0:05  | 2. Review, Befunde 1–3, Review abgelegt, Merge                                                                                                                      |
 
 ## Summen
 
@@ -68,3 +74,7 @@ Methode:
 | T-05    | 0:01   | 0:00      | 0:01   |
 | T-06    | 0:02   | 0:00      | 0:02   |
 | T-07    | 0:05   | 0:00      | 0:05   |
+| T-08    | 0:02   | 0:00      | 0:02   |
+| T-09    | 0:01   | 0:00      | 0:01   |
+| T-10    | 0:01   | 0:00      | 0:01   |
+| T-11    | 0:13   | 0:00      | 0:13   |

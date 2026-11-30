@@ -1,0 +1,32 @@
+import postgres from 'postgres';
+import type { QuizContent } from '../src/domain/content.ts';
+
+// Testdaten direkt in der E2E-Datenbank (Compose-Projekt quiz-e2e, Port aus compose.yaml). Nie gegen die
+// lokale Arbeitsdatenbank: Playwright startet ein eigenes Compose-Projekt mit eigenem Volume.
+// Je Aufruf eine eigene Verbindung, damit sich Testdateien nicht gegenseitig die Verbindung schließen.
+async function withSql<T>(work: (sql: postgres.Sql) => Promise<T>): Promise<T> {
+  const password = process.env.POSTGRES_PASSWORD ?? '';
+  const sql = postgres(`postgres://quiz:${password}@127.0.0.1:5433/quiz`, { onnotice: () => undefined });
+  try {
+    return await work(sql);
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
+
+export function removeQuiz(slug: string): Promise<void> {
+  return withSql(async (sql) => {
+    await sql`delete from quizzes where slug = ${slug}`;
+  });
+}
+
+export function insertQuiz(slug: string, content: QuizContent | null, title = `Test ${slug}`): Promise<void> {
+  return withSql(async (sql) => {
+    await sql`delete from quizzes where slug = ${slug}`;
+    const [quiz] = await sql<{ id: string }[]>`
+      insert into quizzes (slug, title, draft) values (${slug}, ${title}, ${sql.json(content ?? {})}) returning id`;
+    if (content && quiz) {
+      await sql`insert into quiz_versions (quiz_id, number, content) values (${quiz.id}, 1, ${sql.json(content)})`;
+    }
+  });
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from './config.ts';
+import { loadConfig, loadPublicConfig } from './config.ts';
 
 describe('loadConfig', () => {
   it('liest eine gültige Umgebung', () => {
@@ -20,5 +20,18 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ DATABASE_URL: 'mysql://quiz:geheim@localhost/quiz' })).toThrow(
       expect.objectContaining({ message: expect.not.stringContaining('geheim') }),
     );
+  });
+});
+
+describe('loadPublicConfig', () => {
+  it('liest die Adresse der Datenschutzerklärung', () => {
+    expect(loadPublicConfig({ PRIVACY_URL: 'https://codeslage.de/datenschutz/' })).toEqual({
+      privacyUrl: 'https://codeslage.de/datenschutz/',
+    });
+  });
+
+  it('lehnt fehlende oder unsichere Adressen ab', () => {
+    expect(() => loadPublicConfig({})).toThrow(/PRIVACY_URL/);
+    expect(() => loadPublicConfig({ PRIVACY_URL: 'javascript:alert(1)' })).toThrow(/PRIVACY_URL/);
   });
 });

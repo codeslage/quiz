@@ -22,5 +22,19 @@ export default [
   { files: ['src/components/**'], rules: forbid('server', 'db', 'pages', 'client') },
   { files: ['src/db/**'], rules: forbid('server', 'pages', 'components', 'client') },
   { files: ['src/server/**'], rules: forbid('pages', 'components', 'client') },
-  { files: ['src/pages/**'], rules: forbid('db', 'client') },
+  { files: ['src/pages/**'], rules: forbid('db') },
+  // AK-22: Inhalte nie als HTML ausgeben. `no-restricted-syntax` ist im CWK belegt, deshalb Eigenschaften.
+  {
+    files: ['src/**/*.ts', 'src/**/*.astro'],
+    rules: {
+      'astro/no-set-html-directive': 'error',
+      'no-restricted-properties': [
+        'error',
+        ...['innerHTML', 'outerHTML', 'insertAdjacentHTML'].map((property) => ({
+          property,
+          message: 'Kein HTML aus Strings (AK-22): el() aus src/client/dom.ts oder textContent nutzen.',
+        })),
+      ],
+    },
+  },
 ];

@@ -1,7 +1,7 @@
 # 01 – Quiz-Plattform: Plan
 
 > Status: **Freigegeben** am 2026-11-27
-> Stand: 2026-11-30 (PR-1: Import-Richtungen per ESLint statt dependency-cruiser, Integrationstests als `*.int.test.ts`, Start über `src/start.ts`; Details ohne Einfluss auf AKs); 2026-11-27 (Freigabe durch den Inhaber; Review-Befunde umgesetzt, `reviews/plan-1.md`); 2026-11-27 (Stufe 3; Editor mit Formularen nach Entscheidung des Inhabers)
+> Stand: 2026-11-30 (PR-3: Struktur um `layouts/` und `styles/` ergänzt, Ergebnis und Netzdiagramm als Browser-Skript, `pages` dürfen Browser-Skripte einbinden); 2026-11-30 (PR-1: Import-Richtungen per ESLint statt dependency-cruiser, Integrationstests als `*.int.test.ts`, Start über `src/start.ts`; Details ohne Einfluss auf AKs); 2026-11-27 (Freigabe durch den Inhaber; Review-Befunde umgesetzt, `reviews/plan-1.md`); 2026-11-27 (Stufe 3; Editor mit Formularen nach Entscheidung des Inhabers)
 > Bezug: `spec.md` (Status: Geklärt am 2026-11-27, freigegeben am 2026-11-26), `CONSTITUTION.md` (v1.1.0), ADR 0001–0004 in `docs/adr/`; in `codeslage/werkstatt`: `specs/02-architektur.md` (A1, A2), ADR 0009, ADR 0014
 > SDD-Stufe: 3 Plan abgeschlossen · Stand des Vorhabens: 6 Implement (`tasks.md`)
 
@@ -27,15 +27,17 @@ src/
 ├─ db/            # Drizzle-Schema, Migrationen, Zugriff (nur hier SQL)
 ├─ server/        # Anwendungslogik mit I/O: runs, groups, quizzes, auth, rate-limit, retention, log
 ├─ pages/         # Astro-Seiten und API-Routen (dünn: prüfen, Server aufrufen, antworten)
-├─ components/    # Astro-Komponenten (Ergebnis, Netzdiagramm, Formular-Teile)
-└─ client/        # Browser-Skripte: Spielablauf, Quiz-Editor
+├─ layouts/       # Seitenrahmen (Astro)
+├─ components/    # Astro-Komponenten (Formular-Teile des Editors)
+├─ styles/        # Gestaltung (aus der Quest)
+└─ client/        # Browser-Skripte: Spielablauf mit Ergebnis und Netzdiagramm, Quiz-Editor
 seed/
 └─ ki-kompetenz-quest/  # abgeleitete Inhalte + Referenzfälle, mit Herkunft und MIT-Hinweis (AK-4, AK-23)
 ```
 
 Erlaubte Richtungen (per ESLint `no-restricted-imports` in `eslint.project.js` geprüft, auch in `.astro`-Dateien; Zyklen prüft dependency-cruiser; Artikel XV):
 
-- `pages` → `server`, `components`, `domain`
+- `pages` → `server`, `components`, `domain`; `client` nur, um Browser-Skripte per `<script>` einzubinden
 - `components` → `domain`
 - `client` → `domain`
 - `server` → `db`, `domain`

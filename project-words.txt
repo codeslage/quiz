@@ -1,3 +1,4 @@
+Barrierefreiheitsbaum
 Bezahlabo
 Checklistenpunkt
 Codeslage
@@ -53,6 +54,7 @@ serie
 taggen
 tflint
 tsconfigs
+valuenow
 versioniert
 weitergebbar
 werkstatt

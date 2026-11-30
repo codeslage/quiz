@@ -1,10 +1,11 @@
 import { runMigrations } from './db/migrate.ts';
-import { loadConfig } from './server/config.ts';
+import { loadConfig, loadPublicConfig } from './server/config.ts';
 import { log } from './server/log.ts';
 
 // Start im Container: Einstellungen prüfen, Migrationen anwenden, dann den Astro-Server laden.
 try {
   const config = loadConfig(process.env);
+  loadPublicConfig(process.env);
   await runMigrations(config.databaseUrl);
   log.info('migrations applied');
 } catch (error) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scoreRun } from './scoring.ts';
+import { applyAnswer, initialStreakState, scoreRun } from './scoring.ts';
 import { sampleQuiz } from './test-quiz.ts';
 
 // AK-3 (Rang, Prozent, Bereiche, Abzeichen, Tipps nach den Regeln des Quiz) und AK-28 (XP und Serien abschaltbar).
@@ -65,5 +65,19 @@ describe('scoreRun: Tipps, Abschalten, Fehler', () => {
   it('lehnt fehlende oder unbekannte Antworten ab', () => {
     expect(() => scoreRun(sampleQuiz(), { q1: 'q1-1', q2: 'q2-1' })).toThrow(/q3/);
     expect(() => scoreRun(sampleQuiz(), { q1: 'q1-1', q2: 'q2-1', q3: 'q1-1' })).toThrow(/q3/);
+  });
+});
+
+// AK-2: Rückmeldung nach jeder Antwort (Punkte, XP-Gewinn, Serie) für die Spielseite.
+describe('applyAnswer', () => {
+  it('zählt Volltreffer als Serie mit Bonus und setzt sie bei einem Fehlgriff zurück', () => {
+    const quiz = sampleQuiz();
+    const [q1, q2, q3] = quiz.questions;
+    const first = applyAnswer(quiz, q1!, 'q1-1', initialStreakState);
+    const second = applyAnswer(quiz, q2!, 'q2-1', first.state);
+    const third = applyAnswer(quiz, q3!, 'q3-1', second.state);
+    expect([first.gain, second.gain, third.gain]).toEqual([30, 35, 0]);
+    expect([first.hit, second.hit, third.hit]).toEqual([true, true, false]);
+    expect(third.state).toEqual({ xp: 65, streak: 0, longest: 2 });
   });
 });
