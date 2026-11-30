@@ -1,4 +1,8 @@
 {
-  "extends": "./tsconfig.base.json",
-  "include": ["src"]
+  "extends": ["./tsconfig.base.json", "astro/tsconfigs/strict"],
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM"]
+  },
+  "include": [".astro/types.d.ts", "src", "e2e", "*.ts"],
+  "exclude": ["dist"]
 }

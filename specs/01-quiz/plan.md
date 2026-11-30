@@ -1,9 +1,9 @@
 # 01 – Quiz-Plattform: Plan
 
 > Status: **Freigegeben** am 2026-11-27
-> Stand: 2026-11-27 (Freigabe durch den Inhaber; Review-Befunde umgesetzt, `reviews/plan-1.md`); 2026-11-27 (Stufe 3; Editor mit Formularen nach Entscheidung des Inhabers)
+> Stand: 2026-11-30 (PR-1: Import-Richtungen per ESLint statt dependency-cruiser, Integrationstests als `*.int.test.ts`, Start über `src/start.ts`; Details ohne Einfluss auf AKs); 2026-11-27 (Freigabe durch den Inhaber; Review-Befunde umgesetzt, `reviews/plan-1.md`); 2026-11-27 (Stufe 3; Editor mit Formularen nach Entscheidung des Inhabers)
 > Bezug: `spec.md` (Status: Geklärt am 2026-11-27, freigegeben am 2026-11-26), `CONSTITUTION.md` (v1.1.0), ADR 0001–0004 in `docs/adr/`; in `codeslage/werkstatt`: `specs/02-architektur.md` (A1, A2), ADR 0009, ADR 0014
-> SDD-Stufe: 3 Plan abgeschlossen · Stand des Vorhabens: 4 Tasks / 5 Analyze (`tasks.md`)
+> SDD-Stufe: 3 Plan abgeschlossen · Stand des Vorhabens: 6 Implement (`tasks.md`)
 
 ## Technischer Ansatz
 
@@ -33,7 +33,7 @@ seed/
 └─ ki-kompetenz-quest/  # abgeleitete Inhalte + Referenzfälle, mit Herkunft und MIT-Hinweis (AK-4, AK-23)
 ```
 
-Erlaubte Richtungen (per dependency-cruiser geprüft, Artikel XV):
+Erlaubte Richtungen (per ESLint `no-restricted-imports` in `eslint.project.js` geprüft, auch in `.astro`-Dateien; Zyklen prüft dependency-cruiser; Artikel XV):
 
 - `pages` → `server`, `components`, `domain`
 - `components` → `domain`
@@ -94,7 +94,7 @@ Festes Stundenfenster je IP-Adresse: **10 Einsendungen über öffentliche Links,
 
 ### Einstellungen (`.env.example`, nur Namen)
 
-`DATABASE_URL`, `PORT`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAILS`, `PRIVACY_URL`, `RATE_LIMIT_PUBLIC`, `RATE_LIMIT_GROUP`, `TRUST_PROXY`. Alle werden beim Start per Zod geprüft; fehlt etwas, startet die App nicht und nennt die Variable.
+`DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAILS`, `PRIVACY_URL`, `RATE_LIMIT_PUBLIC`, `RATE_LIMIT_GROUP`, `TRUST_PROXY`. `HOST` und `PORT` liest der Node-Adapter von Astro selbst; sie stehen in Dockerfile und `compose.yaml`. Alle übrigen werden beim Start per Zod geprüft, jeweils mit der Task, die sie braucht; fehlt etwas, startet die App nicht und nennt die Variable.
 
 ### Neue Abhängigkeiten (Begründung im jeweiligen PR, Artikel XI)
 
@@ -115,7 +115,7 @@ Versionen fest im Lockfile, Updates über Dependabot.
 
 ### Schritt 1 – Grundgerüst
 
-Astro-App mit `/health`, Docker Compose (App + Postgres), Drizzle-Schema und erste Migration, Einstellungen per Zod, strukturiertes Logging. Checks für `.astro` (ESLint, Prettier, Knip, dependency-cruiser mit den Richtungen oben). CI-Jobs im Projektblock: `integration` (Vitest gegen Postgres als Service-Container) und `e2e` (Playwright gegen das gebaute Image). Runbook `docs/runbooks/lokal-starten.md`. Beispiel-App der Vorlage entfernen. → AK-25
+Astro-App mit `/health`, Docker Compose (App + Postgres), Drizzle-Schema und erste Migration, Einstellungen per Zod, strukturiertes Logging. Checks für `.astro` (ESLint, Prettier, Knip) und die Richtungen oben, ergänzt über `eslint.project.js` und `prettier.project.js` (CWK-Change `2026-11-27-cwk-projekt-ergaenzung` in `werkstatt`). Start im Container über `src/start.ts` (Einstellungen prüfen, Migrationen, dann Astro-Server). CI-Jobs im Projektblock: `integration` (Vitest gegen Postgres als Service-Container) und `e2e` (Playwright gegen das gebaute Image). Runbook `docs/runbooks/lokal-starten.md`. Beispiel-App der Vorlage entfernen. → AK-25
 
 ### Schritt 2 – Inhalt und Auswertung
 
@@ -163,7 +163,7 @@ Reihenfolge: 1 → 2 → 3 → 4 → 5; 6 kann nach 1 parallel laufen; 7 → 8 �
 
 ## Teststrategie
 
-Drei Ebenen: **Unit** (Vitest, `domain/`), **Integration** (Vitest gegen echte Postgres im Container, `server/` und API-Routen), **E2E** (Playwright gegen das gebaute Image mit Compose). Admin-E2E legen eine Sitzung direkt in der Datenbank an.
+Drei Ebenen: **Unit** (Vitest, alles ohne Dienste, `*.test.ts`), **Integration** (Vitest gegen echte Postgres im Container, `*.int.test.ts`), **E2E** (Playwright gegen das gebaute Image mit Compose). Admin-E2E legen eine Sitzung direkt in der Datenbank an.
 
 | AK    | Testart                     | Wo                                                                                                               |
 | ----- | --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -214,7 +214,7 @@ Drei Ebenen: **Unit** (Vitest, `domain/`), **Integration** (Vitest gegen echte P
 | XII Offen dokumentieren          | ✅        | ADR 0001–0004, Runbooks, Doku im selben PR                                                                                   |
 | XIII Wiederverwendbar            | ✅        | Quiz-Regeln und Admin-Konto sind Daten bzw. Einstellung; `domain/` ohne codeslage-Bezug                                      |
 | XIV Messen statt schätzen        | ✅        | Soll je Task in `tasks.md`, Ist in `zeiten.md`                                                                               |
-| XV Kein unnötiger Code           | ✅        | Modulrichtungen per dependency-cruiser, Knip, Beispiel-App der Vorlage wird entfernt                                         |
+| XV Kein unnötiger Code           | ✅        | Modulrichtungen per ESLint, Zyklen per dependency-cruiser, Knip, Beispiel-App der Vorlage wird entfernt                      |
 | XVI Fehler sind sichtbar         | ✅        | strukturierte Logs ohne IP und Inhalte; Ablehnungen und Löschläufe protokolliert; Start bricht bei fehlender Einstellung ab  |
 
 ## Risiken

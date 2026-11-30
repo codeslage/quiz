@@ -37,6 +37,14 @@ Methode:
 | Tasks   | Arbeit    | 2026-11-27 21:08 | 2026-11-27 21:10 | 0:02  | Vorlage, Retro der Webseite (Kalibrierung), `tasks.md` mit 29 Tasks                                                                                                 |
 | Analyze | Arbeit    | 2026-11-27 21:10 | 2026-11-27 21:11 | 0:01  | AK-Abdeckung maschinell geprüft, Analyse in `tasks.md`, Commit                                                                                                      |
 | Tasks   | Arbeit    | 2026-11-27 21:11 | 2026-11-27 21:15 | 0:04  | Review-Agent (Sitzung dazwischen neu gestartet), Befunde 1–10 umgesetzt, Review abgelegt                                                                            |
+| T-01    | Arbeit    | 2026-11-27 22:12 | 2026-11-27 22:13 | 0:01  | Regeln und CWK-Dateien gelesen: ESLint/Prettier im Projekt nicht erweiterbar                                                                                        |
+| T-01    | Wartezeit | 2026-11-27 22:13 | 2026-11-27 22:14 | 0:01  | Entscheidung „Projekt-Ergänzung im CWK“; die CWK-Änderung selbst steht mit ihren Zeiten in `werkstatt/changes/2026-11-27-cwk-projekt-ergaenzung.md`                 |
+| T-01    | Arbeit    | 2026-11-30 09:49 | 2026-11-30 09:51 | 0:02  | Pakete, Tests zuerst (Config, Log, Schema, Health)                                                                                                                  |
+| T-01    | Arbeit    | 2026-11-30 09:54 | 2026-11-30 09:58 | 0:04  | Astro, Projektdateien ESLint/Prettier, tsconfig, Dockerfile, Lint, Typecheck                                                                                        |
+| T-02    | Arbeit    | 2026-11-30 09:58 | 2026-11-30 10:03 | 0:05  | Compose, `.env.example`, Migration, Integrationstests; Knip-Nachzug im CWK (werkstatt #93, Klasse M)                                                                |
+| T-03    | Arbeit    | 2026-11-30 10:03 | 2026-11-30 10:11 | 0:08  | Vitest-Projekte, Playwright gegen Compose, CI-Jobs, Runbook, README, Plan und Tasks nachgezogen                                                                     |
+| T-03    | Arbeit    | 2026-11-30 10:11 | 2026-11-30 10:20 | 0:09  | CWK-Sync gestartet, PR #11, Review-Agent, Befunde 2–9 umgesetzt, manueller Test nach Runbook                                                                        |
+| T-03    | Arbeit    | 2026-11-30 10:39 | 2026-11-30 10:43 | 0:04  | Sync #9 übernommen, CI, 2. Review, Befunde 1 und 3, Merge                                                                                                           |
 
 ## Summen
 
@@ -47,3 +55,6 @@ Methode:
 | Plan    | 0:09   | 0:02      | 0:11   |
 | Tasks   | 0:06   | 0:00      | 0:06   |
 | Analyze | 0:01   | 0:00      | 0:01   |
+| T-01    | 0:07   | 0:01      | 0:08   |
+| T-02    | 0:05   | 0:00      | 0:05   |
+| T-03    | 0:21   | 0:00      | 0:21   |
