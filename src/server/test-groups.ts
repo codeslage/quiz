@@ -19,3 +19,7 @@ export async function insertGroup(db: Db, quizSlug: string, playCode: string, ar
     .returning();
   return group!;
 }
+
+export async function removeGroup(db: Db, playCode: string): Promise<void> {
+  await db.orm.delete(groups).where(eq(groups.playCode, playCode));
+}

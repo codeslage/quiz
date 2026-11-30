@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createDb } from '../db/client.ts';
-import { groups, runs } from '../db/schema.ts';
+import { groups, quizVersions, quizzes, runs } from '../db/schema.ts';
 import { loadConfig } from './config.ts';
 import { getPlayableGroup } from './groups.ts';
 import { getPlayableQuiz } from './quizzes.ts';
@@ -12,6 +12,8 @@ import { insertGroup } from './test-groups.ts';
 const db = createDb(loadConfig(process.env).databaseUrl);
 const OPEN = 'GRUPPE2OFF';
 const CLOSED = 'GRUPPE2ZU7';
+const FOREIGN = 'GRUPPE2FRE';
+const OTHER_QUIZ = 'gruppen-fremd';
 let versionId = '';
 let answers: Record<string, string> = {};
 
@@ -19,6 +21,10 @@ beforeAll(async () => {
   await insertGroup(db, 'ki-kompetenz-quest', OPEN);
   await insertGroup(db, 'ki-kompetenz-quest', CLOSED, true);
   const quest = await getPlayableQuiz(db, 'ki-kompetenz-quest');
+  await db.orm.delete(quizzes).where(eq(quizzes.slug, OTHER_QUIZ));
+  const [other] = await db.orm.insert(quizzes).values({ slug: OTHER_QUIZ, title: 'Fremd' }).returning();
+  await db.orm.insert(quizVersions).values({ quizId: other!.id, number: 1, content: quest!.content });
+  await insertGroup(db, OTHER_QUIZ, FOREIGN);
   versionId = quest!.versionId;
   answers = Object.fromEntries(quest!.content.questions.map((q) => [q.id, q.answers[0]!.id]));
 });
@@ -26,6 +32,7 @@ beforeAll(async () => {
 afterEach(() => vi.restoreAllMocks());
 afterAll(async () => {
   for (const code of [OPEN, CLOSED]) await db.orm.delete(groups).where(eq(groups.playCode, code));
+  await db.orm.delete(quizzes).where(eq(quizzes.slug, OTHER_QUIZ));
   await db.close();
 });
 
@@ -37,7 +44,8 @@ describe('Gruppen-Spiellinks', () => {
   it('findet keine unbekannte, archivierte oder fremde Gruppe', async () => {
     expect(await getPlayableGroup(db, 'ki-kompetenz-quest', 'UNBEKANNT2')).toBeNull();
     expect(await getPlayableGroup(db, 'ki-kompetenz-quest', CLOSED)).toBeNull();
-    expect(await getPlayableGroup(db, 'anderes-quiz', OPEN)).toBeNull();
+    expect(await getPlayableGroup(db, OTHER_QUIZ, OPEN)).toBeNull();
+    expect(await getPlayableGroup(db, 'ki-kompetenz-quest', FOREIGN)).toBeNull();
   });
 
   it('ordnet einen Durchgang mit Spiel-Code der Gruppe zu', async () => {
@@ -55,6 +63,11 @@ describe('Gruppen-Spiellinks', () => {
     expect((await submitRun(db, { versionId, answers, playCode: CLOSED })).status).toBe(404);
     expect(lines.filter((l) => l.includes('"reason":"unknown group"'))).toHaveLength(2);
     expect(lines.join('\n')).not.toMatch(/UNBEKANNT2|GRUPPE2ZU7/);
+  });
+
+  it('lehnt den Code einer Gruppe eines anderen Quiz ab', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    expect((await submitRun(db, { versionId, answers, playCode: FOREIGN })).status).toBe(404);
   });
 
   it('lehnt Codes im falschen Format ab', async () => {

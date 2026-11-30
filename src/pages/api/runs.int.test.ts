@@ -1,8 +1,8 @@
 import type { APIContext } from 'astro';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { getPlayableQuiz } from '../../server/quizzes.ts';
 import { getDb } from '../../server/runtime.ts';
-import { insertGroup } from '../../server/test-groups.ts';
+import { insertGroup, removeGroup } from '../../server/test-groups.ts';
 import { POST } from './runs.ts';
 
 // AK-20 (Rate-Limit sichtbar und protokolliert), AK-6 (IP nie im Log), AK-21 (kaputtes JSON → 400).
@@ -21,6 +21,7 @@ const post = (payload: string, ip = IP) =>
   } as unknown as APIContext) as Promise<Response>;
 
 afterEach(() => vi.restoreAllMocks());
+afterAll(() => removeGroup(getDb(), 'WORKSHOP23'));
 
 describe('POST /api/runs', () => {
   it('lehnt kaputtes JSON mit 400 ab und protokolliert es', async () => {
@@ -54,5 +55,18 @@ describe('POST /api/runs', () => {
     for (let i = 0; i < 61; i++) statuses.push((await post(payload, '198.51.100.60')).status);
     expect(statuses.slice(0, 60).every((s) => s === 201)).toBe(true);
     expect(statuses[60]).toBe(429);
+  });
+
+  it('lehnt zu große Einsendungen ab, ohne sie zu lesen', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    expect((await post('x'.repeat(70 * 1024), '198.51.100.70')).status).toBe(413);
+  });
+
+  it('zählt kaputtes JSON gegen die Grenze', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const statuses = [];
+    for (let i = 0; i < 11; i++) statuses.push((await post('{kaputt', '198.51.100.71')).status);
+    expect(statuses.slice(0, 10).every((s) => s === 400)).toBe(true);
+    expect(statuses[10]).toBe(429);
   });
 });

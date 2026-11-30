@@ -67,6 +67,7 @@ Methode:
 | T-16    | Arbeit    | 2026-11-30 21:27 | 2026-11-30 21:28 | 0:01  | Branch, Dateien gelesen, Tests zuerst, `aggregate.ts`                                                                                                                 |
 | T-15    | Arbeit    | 2026-11-30 21:28 | 2026-11-30 21:30 | 0:02  | Tests zuerst, Gruppen-Spiellink, Einsendung mit Gruppe, Grenze für Gruppen-Links, Seiten mit gemeinsamer Komponente                                                   |
 | T-17    | Arbeit    | 2026-11-30 21:30 | 2026-11-30 21:32 | 0:02  | Vergleichsmenge auf dem Server, Vergleich auf der Ergebnisseite, E2E Gruppen und Vergleich, Doku                                                                      |
+| T-17    | Arbeit    | 2026-11-30 21:32 | 2026-11-30 21:37 | 0:05  | PR #16, Review-Agent, Befunde 1–6, Review abgelegt, Merge                                                                                                             |
 
 ## Summen
 
@@ -93,4 +94,4 @@ Methode:
 | T-14    | 0:20   | 0:19      | 0:39   |
 | T-15    | 0:02   | 0:00      | 0:02   |
 | T-16    | 0:01   | 0:00      | 0:01   |
-| T-17    | 0:02   | 0:00      | 0:02   |
+| T-17    | 0:07   | 0:00      | 0:07   |

@@ -44,8 +44,8 @@ function answerDistribution(runs: RunRecord[]): Record<string, Record<string, nu
 }
 
 // Vergleich auf der Ergebnisseite: Durchschnitt gesamt und je Bereich, ohne Antwortverteilung (Spec, Frage 5).
-export function compare(others: RunResult[], minCount = MIN_RUNS): Comparison {
-  if (others.length < minCount || others.length === 0) return { count: others.length, average: null };
+export function compare(others: RunResult[]): Comparison {
+  if (others.length < MIN_RUNS) return { count: others.length, average: null };
   return {
     count: others.length,
     average: { percent: round5(mean(others.map((r) => r.percent))), areas: areaAverages(others) },
