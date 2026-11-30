@@ -61,9 +61,9 @@ Methode:
 | T-13    | Arbeit    | 2026-11-30 16:26 | 2026-11-30 16:27 | 0:01  | Tests zuerst, Rate-Limit im Speicher, `clientIp`, Einstellungen, 429 im Browser                                                                                       |
 | T-14    | Arbeit    | 2026-11-30 16:27 | 2026-11-30 16:28 | 0:01  | E2E Speichern, Abbruch, keine Cookies, Ablehnung sichtbar; Runbook, `.env.example`                                                                                    |
 | T-14    | Arbeit    | 2026-11-30 16:28 | 2026-11-30 16:33 | 0:05  | PR #14, Review-Agent, Befunde 1–7, Review abgelegt                                                                                                                    |
-| T-14    | Arbeit    | 2026-11-30 16:32 | 2026-11-30 16:41 | 0:09  | Befunde 1–7, zweites Review, Scan-Befund in der History analysiert, Befunde 2–3; Ende ohne Ablesung, geschätzt                                                        |
+| T-14    | Arbeit    | 2026-11-30 16:33 | 2026-11-30 16:41 | 0:08  | Befunde 1–7, zweites Review, Scan-Befund in der History analysiert, Befunde 2–3; Ende ohne Ablesung, geschätzt                                                        |
 | T-14    | Wartezeit | 2026-11-30 16:41 | 2026-11-30 17:00 | 0:19  | Freigabe des Force-Push (Art. V); Ende = erste Ablesung nach der Antwort                                                                                              |
-| T-14    | Arbeit    | 2026-11-30 17:00 | 2026-11-30 17:00 | 0:00  | Branch zu einem Commit zusammengefasst, Force-Push mit Lease, CI, Merge                                                                                               |
+| T-14    | Arbeit    | 2026-11-30 17:00 | 2026-11-30 17:06 | 0:06  | Branch zu einem Commit zusammengefasst, Force-Push mit Lease, CI, drittes Review, Merge                                                                               |
 
 ## Summen
 
@@ -87,4 +87,4 @@ Methode:
 | T-11    | 0:13   | 0:00      | 0:13   |
 | T-12    | 0:01   | 0:00      | 0:01   |
 | T-13    | 0:01   | 0:00      | 0:01   |
-| T-14    | 0:15   | 0:19      | 0:34   |
+| T-14    | 0:20   | 0:19      | 0:39   |

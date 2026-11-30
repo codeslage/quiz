@@ -167,36 +167,36 @@ Reihenfolge: 1 → 2 → 3 → 4 → 5; 6 kann nach 1 parallel laufen; 7 → 8 �
 
 Drei Ebenen: **Unit** (Vitest, alles ohne Dienste, `*.test.ts`), **Integration** (Vitest gegen echte Postgres im Container, `*.int.test.ts`), **E2E** (Playwright gegen das gebaute Image mit Compose). Admin-E2E legen eine Sitzung direkt in der Datenbank an.
 
-| AK    | Testart                     | Wo                                                                                                               |
-| ----- | --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| AK-1  | E2E                         | `e2e/play.spec.ts`: Quest von Start bis Ergebnis                                                                 |
-| AK-2  | E2E                         | `e2e/play.spec.ts`: Sperre, Markierung beste/gewählte Antwort, Erklärung                                         |
-| AK-3  | Unit + E2E                  | `src/domain/scoring.test.ts`; `e2e/play.spec.ts` (Ergebnisseite)                                                 |
-| AK-4  | Unit                        | `src/domain/scoring.quest.test.ts` mit den drei Referenzfällen aus `seed/`                                       |
-| AK-5  | Integration                 | `src/server/runs.test.ts`: gespeichert mit Version/Gruppe; ohne Einsendung nichts                                |
-| AK-6  | Integration + E2E           | Schema-Test (keine IP-/Geräte-Spalten), Log-Prüfung ohne IP; E2E: keine Cookies, kein Storage                    |
-| AK-7  | E2E                         | `e2e/play.spec.ts`: Hinweis und Link vor dem Start                                                               |
-| AK-8  | Integration + E2E           | `src/server/runs.test.ts` (Gruppe, unbekannter Code → 404); `e2e/group.spec.ts`                                  |
-| AK-9  | Unit + Integration + E2E    | `src/domain/aggregate.test.ts` (Schwelle, ohne eigenen, Rundung, ohne Gruppen); E2E 4 vs. 5                      |
-| AK-10 | E2E                         | `e2e/report.spec.ts`: Werte je Version, keine Einzeldurchgänge                                                   |
-| AK-11 | Integration + E2E           | `aggregate.test.ts` je Version; `e2e/report.spec.ts` mit 4 Durchgängen                                           |
-| AK-12 | Integration                 | `src/server/groups.test.ts`: Token-Länge, falscher Token = gleiche Antwort wie unbekannt                         |
-| AK-13 | Integration + E2E + manuell | ohne/fremde/erlaubte Sitzung je Admin-Weg; manueller Google-Login (Runbook)                                      |
-| AK-14 | E2E                         | `e2e/admin-editor.spec.ts`: anlegen, bearbeiten, Entwurf nicht öffentlich                                        |
-| AK-15 | Unit + Integration          | `content.test.ts` (jede Regel einzeln); API lehnt mit Grund ab                                                   |
-| AK-16 | Integration                 | `src/server/quizzes.test.ts`: neue Version, alte unverändert, alte Durchgänge alt ausgewertet                    |
-| AK-17 | E2E                         | `e2e/admin-groups.spec.ts`                                                                                       |
-| AK-18 | E2E                         | `e2e/admin-report.spec.ts`: je Version, Gruppe, öffentlich                                                       |
-| AK-19 | Integration                 | `src/server/retention.test.ts`: 24 Monate + 1 Tag weg, 24 Monate − 1 Tag bleibt, Log-Anzahl                      |
-| AK-20 | Integration                 | `src/server/rate-limit.test.ts`: 11. öffentlich → 429, Fenster, Log; Gruppen-Grenze mit T-15                     |
-| AK-21 | Integration                 | je Systemgrenze ein Test mit ungültiger Eingabe → abgelehnt, nichts gespeichert                                  |
-| AK-22 | E2E                         | Quiz mit `<script>`/`<img onerror>` in allen Textfeldern; nichts wird ausgeführt                                 |
-| AK-23 | Integration                 | Seed: Quest vorhanden, veröffentlicht, Bereiche/Fragen/Ränge/Abzeichen vollständig                               |
-| AK-24 | E2E + manuell               | Tastatur-Durchlauf, Fokus, `colorScheme`, `reducedMotion`, axe; manuell Bildschirmleser                          |
-| AK-25 | CI + manuell                | CI baut und startet Compose, `/health` grün; manuell laut Runbook                                                |
-| AK-26 | Integration + E2E           | neu erzeugen → alter Token 404, neuer zeigt Daten                                                                |
-| AK-27 | Integration + E2E           | archiviert nicht spielbar, Auswertung bleibt; Löschen nur mit Bestätigung; Versionen nur mit ihrem Quiz gelöscht |
-| AK-28 | Unit + E2E                  | `scoring.test.ts` mit XP/Serien aus; Editor schaltet um, Spielseite zeigt keine XP                               |
+| AK    | Testart                     | Wo                                                                                                                                               |
+| ----- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| AK-1  | E2E                         | `e2e/play.spec.ts`: Quest von Start bis Ergebnis                                                                                                 |
+| AK-2  | E2E                         | `e2e/play.spec.ts`: Sperre, Markierung beste/gewählte Antwort, Erklärung                                                                         |
+| AK-3  | Unit + E2E                  | `src/domain/scoring.test.ts`; `e2e/play.spec.ts` (Ergebnisseite)                                                                                 |
+| AK-4  | Unit                        | `src/domain/scoring.quest.test.ts` mit den drei Referenzfällen aus `seed/`                                                                       |
+| AK-5  | Integration                 | `src/server/runs.test.ts`: gespeichert mit Version/Gruppe; ohne Einsendung nichts                                                                |
+| AK-6  | Integration + E2E           | Schema-Test (keine IP-/Geräte-Spalten), Log-Prüfung ohne IP; E2E: keine Cookies, kein Storage                                                    |
+| AK-7  | E2E                         | `e2e/play.spec.ts`: Hinweis und Link vor dem Start                                                                                               |
+| AK-8  | Integration + E2E           | `src/server/runs.test.ts` (Gruppe, unbekannter Code → 404); `e2e/group.spec.ts`                                                                  |
+| AK-9  | Unit + Integration + E2E    | `src/domain/aggregate.test.ts` (Schwelle, ohne eigenen, Rundung, ohne Gruppen); E2E 4 vs. 5                                                      |
+| AK-10 | E2E                         | `e2e/report.spec.ts`: Werte je Version, keine Einzeldurchgänge                                                                                   |
+| AK-11 | Integration + E2E           | `aggregate.test.ts` je Version; `e2e/report.spec.ts` mit 4 Durchgängen                                                                           |
+| AK-12 | Integration                 | `src/server/groups.test.ts`: Token-Länge, falscher Token = gleiche Antwort wie unbekannt                                                         |
+| AK-13 | Integration + E2E + manuell | ohne/fremde/erlaubte Sitzung je Admin-Weg; manueller Google-Login (Runbook)                                                                      |
+| AK-14 | E2E                         | `e2e/admin-editor.spec.ts`: anlegen, bearbeiten, Entwurf nicht öffentlich                                                                        |
+| AK-15 | Unit + Integration          | `content.test.ts` (jede Regel einzeln); API lehnt mit Grund ab                                                                                   |
+| AK-16 | Integration                 | `src/server/quizzes.test.ts`: neue Version, alte unverändert, alte Durchgänge alt ausgewertet                                                    |
+| AK-17 | E2E                         | `e2e/admin-groups.spec.ts`                                                                                                                       |
+| AK-18 | E2E                         | `e2e/admin-report.spec.ts`: je Version, Gruppe, öffentlich                                                                                       |
+| AK-19 | Integration                 | `src/server/retention.test.ts`: 24 Monate + 1 Tag weg, 24 Monate − 1 Tag bleibt, Log-Anzahl                                                      |
+| AK-20 | Integration                 | `src/server/rate-limit.test.ts` (Grenze, Fenster); `src/pages/api/runs.int.test.ts` (11. öffentlich → 429, Log ohne IP); Gruppen-Grenze mit T-15 |
+| AK-21 | Integration                 | je Systemgrenze ein Test mit ungültiger Eingabe → abgelehnt, nichts gespeichert                                                                  |
+| AK-22 | E2E                         | Quiz mit `<script>`/`<img onerror>` in allen Textfeldern; nichts wird ausgeführt                                                                 |
+| AK-23 | Integration                 | Seed: Quest vorhanden, veröffentlicht, Bereiche/Fragen/Ränge/Abzeichen vollständig                                                               |
+| AK-24 | E2E + manuell               | Tastatur-Durchlauf, Fokus, `colorScheme`, `reducedMotion`, axe; manuell Bildschirmleser                                                          |
+| AK-25 | CI + manuell                | CI baut und startet Compose, `/health` grün; manuell laut Runbook                                                                                |
+| AK-26 | Integration + E2E           | neu erzeugen → alter Token 404, neuer zeigt Daten                                                                                                |
+| AK-27 | Integration + E2E           | archiviert nicht spielbar, Auswertung bleibt; Löschen nur mit Bestätigung; Versionen nur mit ihrem Quiz gelöscht                                 |
+| AK-28 | Unit + E2E                  | `scoring.test.ts` mit XP/Serien aus; Editor schaltet um, Spielseite zeigt keine XP                                                               |
 
 ## Constitution-Check
 
