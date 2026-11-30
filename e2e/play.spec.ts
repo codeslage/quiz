@@ -51,6 +51,7 @@ test('alles beste Antworten ergibt Meister mit allen Abzeichen', async ({ page }
   await expect(page.getByRole('heading', { name: 'Abzeichen: 6 von 6' })).toBeVisible();
   await expect(page.locator('.tip')).toHaveText(/Alle Bereiche liegen bei mindestens 80 Prozent/);
   await expect(page.getByRole('img', { name: 'Netzdiagramm der Bereiche' })).toBeVisible();
+  await expect(page.locator('main')).toContainText('Das ist eine Selbsteinschätzung zur Orientierung');
 });
 
 // AK-3: Referenzfall „gemischt“ mit Tipps für die zwei schwächsten Bereiche.

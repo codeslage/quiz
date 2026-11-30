@@ -56,6 +56,7 @@ Methode:
 | T-10    | Arbeit    | 2026-11-30 15:58 | 2026-11-30 15:59 | 0:01  | Ergebnisanzeige, Netzdiagramm, Build-Fehler (HTML-Reste in CSS), Durchlauf im Browser                                                                               |
 | T-11    | Arbeit    | 2026-11-30 15:59 | 2026-11-30 16:02 | 0:03  | E2E Spielen, Schadcode, Barrierefreiheit; Kontrast-Befunde behoben; Protokoll Barrierefreiheitsbaum                                                                 |
 | T-11    | Arbeit    | 2026-11-30 16:02 | 2026-11-30 16:07 | 0:05  | PR #13, CI (Rechtschreibung), Review-Agent, Befunde 1–5 und 7, Review abgelegt                                                                                      |
+| T-11    | Arbeit    | 2026-11-30 16:07 | 2026-11-30 16:12 | 0:05  | 2. Review, Befunde 1–3, Review abgelegt, Merge                                                                                                                      |
 
 ## Summen
 
@@ -76,4 +77,4 @@ Methode:
 | T-08    | 0:02   | 0:00      | 0:02   |
 | T-09    | 0:01   | 0:00      | 0:01   |
 | T-10    | 0:01   | 0:00      | 0:01   |
-| T-11    | 0:08   | 0:00      | 0:08   |
+| T-11    | 0:13   | 0:00      | 0:13   |

@@ -1,5 +1,5 @@
-import { eq } from 'drizzle-orm';
-import { afterAll, describe, expect, it } from 'vitest';
+import { eq, inArray } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDb } from '../db/client.ts';
 import { quizVersions, quizzes } from '../db/schema.ts';
 import { loadConfig } from './config.ts';
@@ -7,10 +7,13 @@ import { getPlayableQuiz } from './quizzes.ts';
 
 // AK-1, AK-14, AK-27: spielbar ist nur die neueste veröffentlichte Version eines nicht archivierten Quiz.
 const db = createDb(loadConfig(process.env).databaseUrl);
+const TEST_SLUGS = ['nur-entwurf', 'zwei-versionen'];
+
+// Reste eines abgebrochenen Laufs zuerst entfernen, damit der eindeutige Slug nicht stört.
+beforeAll(() => db.orm.delete(quizzes).where(inArray(quizzes.slug, TEST_SLUGS)));
 
 afterAll(async () => {
-  await db.orm.delete(quizzes).where(eq(quizzes.slug, 'nur-entwurf'));
-  await db.orm.delete(quizzes).where(eq(quizzes.slug, 'zwei-versionen'));
+  await db.orm.delete(quizzes).where(inArray(quizzes.slug, TEST_SLUGS));
   await db.orm.update(quizzes).set({ archivedAt: null }).where(eq(quizzes.slug, 'ki-kompetenz-quest'));
   await db.close();
 });
