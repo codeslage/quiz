@@ -24,6 +24,8 @@ services:
     build: .
     environment:
       DATABASE_URL: postgres://quiz:${POSTGRES_PASSWORD}@db:5432/quiz
+      # Öffentlich bekannte Adresse, kein Geheimnis; per .env überschreibbar.
+      PRIVACY_URL: ${PRIVACY_URL:-https://codeslage.de/datenschutz/}
       HOST: 0.0.0.0
       PORT: 3100
     ports:

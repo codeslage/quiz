@@ -35,7 +35,7 @@ seed/
 
 Erlaubte Richtungen (per ESLint `no-restricted-imports` in `eslint.project.js` geprüft, auch in `.astro`-Dateien; Zyklen prüft dependency-cruiser; Artikel XV):
 
-- `pages` → `server`, `components`, `domain`
+- `pages` → `server`, `components`, `domain`; `client` nur, um Browser-Skripte per `<script>` einzubinden
 - `components` → `domain`
 - `client` → `domain`
 - `server` → `db`, `domain`

@@ -1,0 +1,44 @@
+---
+import Quiz from '../../layouts/Quiz.astro';
+import { getPlayableQuiz } from '../../server/quizzes.ts';
+import { getDb, getPublicConfig } from '../../server/runtime.ts';
+
+// Startseite und Spiel eines veröffentlichten Quiz (AK-1, AK-7). Unbekannt, Entwurf oder archiviert → 404.
+const slug = Astro.params.slug ?? '';
+const quiz = /^[a-z0-9-]{1,64}$/.test(slug) ? await getPlayableQuiz(getDb(), slug) : null;
+const { privacyUrl } = getPublicConfig();
+if (!quiz) Astro.response.status = 404;
+---
+
+<Quiz title={quiz ? quiz.title : 'Quiz nicht gefunden'}>
+  {quiz ? (
+    <div data-quiz={JSON.stringify(quiz.content)}>
+      <h1>{quiz.title}</h1>
+      <p class="mut">{quiz.content.intro}</p>
+      <div class="card notice" data-privacy>
+        <p>
+          <b>Was gespeichert wird:</b> Wenn du das Quiz abschließt, speichern wir anonym deine gewählten Antworten und
+          dein Ergebnis, um Durchschnittswerte zu bilden. Keinen Namen, keine E-Mail-Adresse, keine IP-Adresse, keine
+          Cookies. Brichst du ab, wird nichts gespeichert.
+        </p>
+        <p>
+          Mehr dazu in der <a href={privacyUrl}>Datenschutzerklärung</a>.
+        </p>
+      </div>
+      <p class="start">
+        <button class="btn" type="button" data-start>
+          Quiz starten
+        </button>
+      </p>
+    </div>
+  ) : (
+    <>
+      <h1>Quiz nicht gefunden</h1>
+      <p>Dieses Quiz gibt es nicht oder es ist gerade nicht verfügbar.</p>
+    </>
+  )}
+</Quiz>
+
+<script>
+  import '../../client/play.ts';
+</script>
