@@ -35,6 +35,8 @@ describe('Seed der KI-Kompetenz-Quest', () => {
   });
 
   it('kommt nach endgültigem Löschen beim nächsten Start nicht zurück', async () => {
+    // Schutz: gelöscht wird nur in der Test-Datenbank.
+    expect(new URL(databaseUrl).pathname).toMatch(/_test$/);
     await db.orm.delete(quizzes).where(eq(quizzes.slug, 'ki-kompetenz-quest'));
     await runMigrations(databaseUrl);
     expect(await questVersions()).toEqual([]);

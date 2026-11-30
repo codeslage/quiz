@@ -1,7 +1,10 @@
 import { defineConfig } from 'vitest/config';
+import { testDatabaseUrl } from './src/server/test-database.ts';
 
-// „unit“ läuft überall ohne Dienste (auch im CWK-Job „Tests“), „integration“ braucht eine Postgres
-// unter DATABASE_URL (lokal per Compose, in der CI als Service-Container; Plan 01, Teststrategie).
+// „unit“ läuft überall ohne Dienste (auch im CWK-Job „Tests“), „integration“ braucht eine Postgres unter
+// DATABASE_URL und arbeitet dort in einer eigenen Datenbank „<name>_test“ (Plan 01, Teststrategie).
+const databaseUrl = process.env.DATABASE_URL;
+
 export default defineConfig({
   test: {
     projects: [
@@ -12,6 +15,7 @@ export default defineConfig({
           include: ['src/**/*.int.test.ts'],
           globalSetup: ['src/server/test-setup.ts'],
           fileParallelism: false,
+          env: databaseUrl ? { DATABASE_URL: testDatabaseUrl(databaseUrl) } : {},
         },
       },
     ],

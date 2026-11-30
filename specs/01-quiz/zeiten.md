@@ -50,6 +50,7 @@ Methode:
 | T-05    | Arbeit    | 2026-11-30 15:16 | 2026-11-30 15:17 | 0:01  | Tests zuerst, `scoring.ts`                                                                                                                                          |
 | T-06    | Arbeit    | 2026-11-30 15:17 | 2026-11-30 15:18 | 0:01  | `content.json`, `reference-cases.json`, README, Quest-Test mit Gegenprobe                                                                                           |
 | T-07    | Arbeit    | 2026-11-30 15:18 | 2026-11-30 15:19 | 0:01  | Tests zuerst, Seed-Migration, Checks, E2E                                                                                                                           |
+| T-07    | Arbeit    | 2026-11-30 15:20 | 2026-11-30 15:24 | 0:04  | PR #12, Review-Agent, eigene Test-Datenbank, Runbook, Review abgelegt                                                                                               |
 
 ## Summen
 
@@ -66,4 +67,4 @@ Methode:
 | T-04    | 0:01   | 0:00      | 0:01   |
 | T-05    | 0:01   | 0:00      | 0:01   |
 | T-06    | 0:02   | 0:00      | 0:02   |
-| T-07    | 0:01   | 0:00      | 0:01   |
+| T-07    | 0:05   | 0:00      | 0:05   |

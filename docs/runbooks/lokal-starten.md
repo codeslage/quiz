@@ -15,7 +15,7 @@
 pnpm dev:up
 ```
 
-Baut das Image, startet Postgres und die App und wartet, bis beide gesund sind. Beim Start legt die App fehlende Tabellen an (Migrationen aus `drizzle/`). Die App läuft unter <http://127.0.0.1:3100>, die Datenbank unter `127.0.0.1:5433`; beide sind nur lokal erreichbar.
+Baut das Image, startet Postgres und die App und wartet, bis beide gesund sind. Beim Start spielt die App fehlende Migrationen aus `drizzle/` ein. Beim allerersten Start legt das die Tabellen an und die **KI-Kompetenz-Quest** als erstes veröffentlichtes Quiz (Seed, AK-23). Der Seed läuft genau einmal: Ein später endgültig gelöschtes Quiz kommt bei einem Neustart nicht zurück. Die App läuft unter <http://127.0.0.1:3100>, die Datenbank unter `127.0.0.1:5433`; beide sind nur lokal erreichbar.
 
 ```bash
 pnpm dev:down
@@ -26,7 +26,8 @@ Stoppt alles. Die Daten bleiben im Volume `quiz_db-data` erhalten. Endgültig l�
 ## 3. Prüfen
 
 - <http://127.0.0.1:3100/health> antwortet mit `{"status":"ok"}`.
-- `pnpm test` (Unit, ohne Dienste), `pnpm test:integration` (braucht die Datenbank, `.env` geladen: `set -a; . ./.env; set +a`), `pnpm test:e2e` (startet ein eigenes Compose-Projekt `quiz-e2e` mit eigenem Volume, die lokalen Daten bleiben unberührt; vorher `pnpm dev:down`, sonst bricht der Lauf wegen der belegten Ports ab).
+- Erstes Quiz vorhanden: `docker compose exec db psql -U quiz -d quiz -c "select slug, title from quizzes"` zeigt `ki-kompetenz-quest`. (Ab PR-3 auch unter <http://127.0.0.1:3100/q/ki-kompetenz-quest>.)
+- `pnpm test` (Unit, ohne Dienste), `pnpm test:integration` (braucht die laufende Datenbank, `.env` geladen: `set -a; . ./.env; set +a`; die Tests arbeiten in einer eigenen Datenbank `quiz_test` und lassen die lokalen Daten in Ruhe), `pnpm test:e2e` (startet ein eigenes Compose-Projekt `quiz-e2e` mit eigenem Volume, die lokalen Daten bleiben unberührt; vorher `pnpm dev:down`, sonst bricht der Lauf wegen der belegten Ports ab).
 
 ## 4. Schema ändern
 
