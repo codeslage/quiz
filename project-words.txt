@@ -37,6 +37,7 @@ mergebar
 mergen
 nullable
 onnotice
+openssl
 postgres
 postgresql
 protokolle

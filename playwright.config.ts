@@ -10,7 +10,8 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: `http://127.0.0.1:${PORT}` },
   webServer: {
-    command: 'docker compose up --build',
+    // Eigenes Compose-Projekt: E2E schreibt nie in die lokal gepflegten Daten (eigenes Volume).
+    command: 'docker compose -p quiz-e2e up --build',
     url: `http://127.0.0.1:${PORT}/health`,
     reuseExistingServer: false,
     timeout: 300_000,

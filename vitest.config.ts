@@ -10,7 +10,7 @@ export default defineConfig({
         test: {
           name: 'integration',
           include: ['src/**/*.int.test.ts'],
-          globalSetup: ['src/db/test-setup.ts'],
+          globalSetup: ['src/server/test-setup.ts'],
           fileParallelism: false,
         },
       },

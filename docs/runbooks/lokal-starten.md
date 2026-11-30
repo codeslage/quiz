@@ -7,18 +7,18 @@
 
 - Node 24 und pnpm (über Corepack), Docker Desktop läuft.
 - `pnpm install` ist gelaufen.
-- `.env` aus `.env.example` angelegt, `POSTGRES_PASSWORD` auf einen eigenen Wert gesetzt (in `DATABASE_URL` denselben Wert eintragen). `.env` kommt nie ins Repo (Constitution VI).
+- `.env` aus `.env.example` angelegt, `POSTGRES_PASSWORD` auf einen eigenen Wert gesetzt (in `DATABASE_URL` denselben Wert eintragen). Nur Buchstaben und Ziffern verwenden: Das Passwort steht ohne Kodierung in der Verbindungsadresse, `#`, `/` oder `@` machen sie ungültig (z. B. `openssl rand -hex 16`). `.env` kommt nie ins Repo (Constitution VI).
 
 ## 2. Starten und stoppen
 
 ```bash
-pnpm up
+pnpm dev:up
 ```
 
 Baut das Image, startet Postgres und die App und wartet, bis beide gesund sind. Beim Start legt die App fehlende Tabellen an (Migrationen aus `drizzle/`). Die App läuft unter <http://127.0.0.1:3100>, die Datenbank unter `127.0.0.1:5433`; beide sind nur lokal erreichbar.
 
 ```bash
-pnpm down
+pnpm dev:down
 ```
 
 Stoppt alles. Die Daten bleiben im Volume `quiz_db-data` erhalten. Endgültig löschen ginge nur mit `docker compose down -v`; das ist eine zerstörerische Aktion und braucht die ausdrückliche Freigabe des Inhabers (Constitution V).
@@ -26,7 +26,7 @@ Stoppt alles. Die Daten bleiben im Volume `quiz_db-data` erhalten. Endgültig l�
 ## 3. Prüfen
 
 - <http://127.0.0.1:3100/health> antwortet mit `{"status":"ok"}`.
-- `pnpm test` (Unit, ohne Dienste), `pnpm test:integration` (braucht die Datenbank, `.env` geladen: `set -a; . ./.env; set +a`), `pnpm test:e2e` (startet Compose selbst; vorher `pnpm down`, sonst bricht der Lauf wegen des belegten Ports ab).
+- `pnpm test` (Unit, ohne Dienste), `pnpm test:integration` (braucht die Datenbank, `.env` geladen: `set -a; . ./.env; set +a`), `pnpm test:e2e` (startet ein eigenes Compose-Projekt `quiz-e2e` mit eigenem Volume, die lokalen Daten bleiben unberührt; vorher `pnpm dev:down`, sonst bricht der Lauf wegen der belegten Ports ab).
 
 ## 4. Schema ändern
 

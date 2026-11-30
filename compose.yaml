@@ -1,5 +1,5 @@
 # Lokale Umgebung des Quiz (Plan 01, Schritt 1; Runbook docs/runbooks/lokal-starten.md).
-# Start: pnpm up · Stopp: pnpm down. Ports nur auf 127.0.0.1. Die Daten liegen in einem benannten Volume,
+# Start: pnpm dev:up · Stopp: pnpm dev:down. Ports nur auf 127.0.0.1. Die Daten liegen in einem benannten Volume,
 # damit im Admin gepflegte Quizze einen Neustart überleben.
 name: quiz
 

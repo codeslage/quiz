@@ -21,4 +21,9 @@ describe('formatLogLine', () => {
     expect(line).not.toContain('s3cr3t');
     expect(JSON.parse(line)).toMatchObject({ msg: 'not found: /r/[token]', path: '/r/[token]?x=1' });
   });
+
+  it('bleibt gültiges JSON, wenn ein Link in Anführungszeichen steht', () => {
+    const line = formatLogLine('warn', 'not found', { error: 'invalid path "/r/abc123" and "/q/quest/g/ABCDE"' });
+    expect(JSON.parse(line).error).toBe('invalid path "/r/[token]" and "/q/quest/g/[code]"');
+  });
 });
