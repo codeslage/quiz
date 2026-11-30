@@ -27,8 +27,10 @@ src/
 ├─ db/            # Drizzle-Schema, Migrationen, Zugriff (nur hier SQL)
 ├─ server/        # Anwendungslogik mit I/O: runs, groups, quizzes, auth, rate-limit, retention, log
 ├─ pages/         # Astro-Seiten und API-Routen (dünn: prüfen, Server aufrufen, antworten)
-├─ components/    # Astro-Komponenten (Ergebnis, Netzdiagramm, Formular-Teile)
-└─ client/        # Browser-Skripte: Spielablauf, Quiz-Editor
+├─ layouts/       # Seitenrahmen (Astro)
+├─ components/    # Astro-Komponenten (Formular-Teile des Editors)
+├─ styles/        # Gestaltung (aus der Quest)
+└─ client/        # Browser-Skripte: Spielablauf mit Ergebnis und Netzdiagramm, Quiz-Editor
 seed/
 └─ ki-kompetenz-quest/  # abgeleitete Inhalte + Referenzfälle, mit Herkunft und MIT-Hinweis (AK-4, AK-23)
 ```

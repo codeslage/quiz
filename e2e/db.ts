@@ -20,11 +20,11 @@ export function removeQuiz(slug: string): Promise<void> {
   });
 }
 
-export function insertQuiz(slug: string, content: QuizContent | null): Promise<void> {
+export function insertQuiz(slug: string, content: QuizContent | null, title = `Test ${slug}`): Promise<void> {
   return withSql(async (sql) => {
     await sql`delete from quizzes where slug = ${slug}`;
     const [quiz] = await sql<{ id: string }[]>`
-      insert into quizzes (slug, title, draft) values (${slug}, ${`Test ${slug}`}, ${sql.json(content ?? {})}) returning id`;
+      insert into quizzes (slug, title, draft) values (${slug}, ${title}, ${sql.json(content ?? {})}) returning id`;
     if (content && quiz) {
       await sql`insert into quiz_versions (quiz_id, number, content) values (${quiz.id}, 1, ${sql.json(content)})`;
     }

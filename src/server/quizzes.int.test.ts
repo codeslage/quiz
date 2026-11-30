@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { createDb } from '../db/client.ts';
-import { quizzes } from '../db/schema.ts';
+import { quizVersions, quizzes } from '../db/schema.ts';
 import { loadConfig } from './config.ts';
 import { getPlayableQuiz } from './quizzes.ts';
 
@@ -10,6 +10,7 @@ const db = createDb(loadConfig(process.env).databaseUrl);
 
 afterAll(async () => {
   await db.orm.delete(quizzes).where(eq(quizzes.slug, 'nur-entwurf'));
+  await db.orm.delete(quizzes).where(eq(quizzes.slug, 'zwei-versionen'));
   await db.orm.update(quizzes).set({ archivedAt: null }).where(eq(quizzes.slug, 'ki-kompetenz-quest'));
   await db.close();
 });
@@ -20,6 +21,19 @@ describe('getPlayableQuiz', () => {
     expect(playable?.title).toBe('KI-Kompetenz-Quest');
     expect(playable?.versionNumber).toBe(1);
     expect(playable?.content.questions).toHaveLength(15);
+  });
+
+  it('liefert bei mehreren Versionen die neueste', async () => {
+    const quest = await getPlayableQuiz(db, 'ki-kompetenz-quest');
+    const [quiz] = await db.orm.insert(quizzes).values({ slug: 'zwei-versionen', title: 'Zwei' }).returning();
+    const second = { ...quest!.content, intro: 'Version 2' };
+    await db.orm.insert(quizVersions).values([
+      { quizId: quiz!.id, number: 2, content: second },
+      { quizId: quiz!.id, number: 1, content: quest!.content },
+    ]);
+    const playable = await getPlayableQuiz(db, 'zwei-versionen');
+    expect(playable?.versionNumber).toBe(2);
+    expect(playable?.content.intro).toBe('Version 2');
   });
 
   it('liefert nichts für unbekannte Quizze', async () => {

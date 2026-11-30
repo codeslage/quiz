@@ -26,8 +26,8 @@ Stoppt alles. Die Daten bleiben im Volume `quiz_db-data` erhalten. Endg체ltig l�
 ## 3. Pr체fen
 
 - <http://127.0.0.1:3100/health> antwortet mit `{"status":"ok"}`.
-- Erstes Quiz vorhanden: `docker compose exec db psql -U quiz -d quiz -c "select slug, title from quizzes"` zeigt `ki-kompetenz-quest`. (Ab PR-3 auch unter <http://127.0.0.1:3100/q/ki-kompetenz-quest>.)
-- `pnpm test` (Unit, ohne Dienste), `pnpm test:integration` (braucht die laufende Datenbank, `.env` geladen: `set -a; . ./.env; set +a`; die Tests arbeiten in einer eigenen Datenbank `quiz_test` und lassen die lokalen Daten in Ruhe), `pnpm test:e2e` (startet ein eigenes Compose-Projekt `quiz-e2e` mit eigenem Volume, die lokalen Daten bleiben unber체hrt; vorher `pnpm dev:down`, sonst bricht der Lauf wegen der belegten Ports ab).
+- Erstes Quiz vorhanden: `docker compose exec db psql -U quiz -d quiz -c "select slug, title from quizzes"` zeigt `ki-kompetenz-quest`. Spielen l채sst es sich unter <http://127.0.0.1:3100/q/ki-kompetenz-quest>.
+- `pnpm test` (Unit, ohne Dienste), `pnpm test:integration` (braucht die laufende Datenbank, `.env` geladen: `set -a; . ./.env; set +a`; die Tests arbeiten in einer eigenen Datenbank `quiz_test` und lassen die lokalen Daten in Ruhe), `pnpm test:e2e` (braucht einmalig den Browser: `pnpm exec playwright install chromium`; startet ein eigenes Compose-Projekt `quiz-e2e` mit eigenem Volume, die lokalen Daten bleiben unber체hrt; vorher `pnpm dev:down`, sonst bricht der Lauf wegen der belegten Ports ab).
 
 ## 4. Schema 채ndern
 

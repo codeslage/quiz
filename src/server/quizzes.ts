@@ -4,9 +4,7 @@ import { quizVersions, quizzes } from '../db/schema.ts';
 import { PublishableContent, type QuizContent } from '../domain/content.ts';
 
 export interface PlayableQuiz {
-  slug: string;
   title: string;
-  versionId: string;
   versionNumber: number;
   content: QuizContent;
 }
@@ -17,7 +15,6 @@ export async function getPlayableQuiz(db: Db, slug: string): Promise<PlayableQui
   const [row] = await db.orm
     .select({
       title: quizzes.title,
-      versionId: quizVersions.id,
       number: quizVersions.number,
       content: quizVersions.content,
     })
@@ -28,9 +25,7 @@ export async function getPlayableQuiz(db: Db, slug: string): Promise<PlayableQui
     .limit(1);
   if (!row) return null;
   return {
-    slug,
     title: row.title,
-    versionId: row.versionId,
     versionNumber: row.number,
     content: PublishableContent.parse(row.content),
   };
