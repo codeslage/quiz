@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadConfig, loadPublicConfig } from './config.ts';
+import { loadAuthConfig, loadConfig, loadPublicConfig } from './config.ts';
 
 describe('loadConfig', () => {
   it('liest eine gültige Umgebung', () => {
@@ -52,5 +52,33 @@ describe('loadPublicConfig: Rate-Limit', () => {
   it('nennt ungültige Werte mit Namen', () => {
     expect(() => loadPublicConfig({ ...base, RATE_LIMIT_PUBLIC: 'abc' })).toThrow(/RATE_LIMIT_PUBLIC/);
     expect(() => loadPublicConfig({ ...base, TRUST_PROXY: 'ja' })).toThrow(/TRUST_PROXY/);
+  });
+});
+
+describe('loadAuthConfig', () => {
+  const env = {
+    BETTER_AUTH_SECRET: 'x'.repeat(32),
+    BETTER_AUTH_URL: 'http://127.0.0.1:3100',
+    GOOGLE_CLIENT_ID: 'client-id',
+    GOOGLE_CLIENT_SECRET: 'client-secret',
+    ADMIN_EMAILS: 'Admin@Example.org, zweite@example.org',
+  };
+
+  it('liest die Einstellungen und normalisiert die erlaubten Adressen', () => {
+    expect(loadAuthConfig(env)).toEqual({
+      secret: 'x'.repeat(32),
+      baseUrl: 'http://127.0.0.1:3100',
+      googleClientId: 'client-id',
+      googleClientSecret: 'client-secret',
+      adminEmails: ['admin@example.org', 'zweite@example.org'],
+    });
+  });
+
+  it('nennt fehlende oder ungültige Werte mit Namen, ohne Werte', () => {
+    expect(() => loadAuthConfig({ ...env, BETTER_AUTH_SECRET: 'kurz' })).toThrow(/BETTER_AUTH_SECRET/);
+    expect(() => loadAuthConfig({ ...env, ADMIN_EMAILS: 'keine-adresse' })).toThrow(/ADMIN_EMAILS/);
+    expect(() => loadAuthConfig({ ...env, GOOGLE_CLIENT_SECRET: '' })).toThrow(
+      expect.objectContaining({ message: expect.not.stringContaining('client-secret') }),
+    );
   });
 });
