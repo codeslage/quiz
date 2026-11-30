@@ -45,6 +45,11 @@ Methode:
 | T-03    | Arbeit    | 2026-11-30 10:03 | 2026-11-30 10:11 | 0:08  | Vitest-Projekte, Playwright gegen Compose, CI-Jobs, Runbook, README, Plan und Tasks nachgezogen                                                                     |
 | T-03    | Arbeit    | 2026-11-30 10:11 | 2026-11-30 10:20 | 0:09  | CWK-Sync gestartet, PR #11, Review-Agent, Befunde 2–9 umgesetzt, manueller Test nach Runbook                                                                        |
 | T-03    | Arbeit    | 2026-11-30 10:39 | 2026-11-30 10:43 | 0:04  | Sync #9 übernommen, CI, 2. Review, Befunde 1 und 3, Merge                                                                                                           |
+| T-06    | Arbeit    | 2026-11-30 15:14 | 2026-11-30 15:15 | 0:01  | Quest aus dem Chat nach `.local/`, Original-Datei mit DOM-Attrappe ausgeführt, Referenzwerte                                                                        |
+| T-04    | Arbeit    | 2026-11-30 15:15 | 2026-11-30 15:16 | 0:01  | Tests zuerst, `content.ts` (Entwurf und Veröffentlichung)                                                                                                           |
+| T-05    | Arbeit    | 2026-11-30 15:16 | 2026-11-30 15:17 | 0:01  | Tests zuerst, `scoring.ts`                                                                                                                                          |
+| T-06    | Arbeit    | 2026-11-30 15:17 | 2026-11-30 15:18 | 0:01  | `content.json`, `reference-cases.json`, README, Quest-Test mit Gegenprobe                                                                                           |
+| T-07    | Arbeit    | 2026-11-30 15:18 | 2026-11-30 15:19 | 0:01  | Tests zuerst, Seed-Migration, Checks, E2E                                                                                                                           |
 
 ## Summen
 
@@ -58,3 +63,7 @@ Methode:
 | T-01    | 0:07   | 0:01      | 0:08   |
 | T-02    | 0:05   | 0:00      | 0:05   |
 | T-03    | 0:21   | 0:00      | 0:21   |
+| T-04    | 0:01   | 0:00      | 0:01   |
+| T-05    | 0:01   | 0:00      | 0:01   |
+| T-06    | 0:02   | 0:00      | 0:02   |
+| T-07    | 0:01   | 0:00      | 0:01   |
