@@ -1,9 +1,9 @@
 # 01 – Quiz-Plattform: Plan
 
 > Status: **Freigegeben** am 2026-11-27
-> Stand: 2026-11-27 (Freigabe durch den Inhaber; Review-Befunde umgesetzt, `reviews/plan-1.md`); 2026-11-27 (Stufe 3; Editor mit Formularen nach Entscheidung des Inhabers)
+> Stand: 2026-11-30 (PR-4: Gruppen-Grenze des Rate-Limits mit T-15, X-Forwarded-For letzter Eintrag); 2026-11-30 (PR-3: Struktur um `layouts/` und `styles/` ergänzt, Ergebnis und Netzdiagramm als Browser-Skript, `pages` dürfen Browser-Skripte einbinden); 2026-11-30 (PR-1: Import-Richtungen per ESLint statt dependency-cruiser, Integrationstests als `*.int.test.ts`, Start über `src/start.ts`; Details ohne Einfluss auf AKs); 2026-11-27 (Freigabe durch den Inhaber; Review-Befunde umgesetzt, `reviews/plan-1.md`); 2026-11-27 (Stufe 3; Editor mit Formularen nach Entscheidung des Inhabers)
 > Bezug: `spec.md` (Status: Geklärt am 2026-11-27, freigegeben am 2026-11-26), `CONSTITUTION.md` (v1.1.0), ADR 0001–0004 in `docs/adr/`; in `codeslage/werkstatt`: `specs/02-architektur.md` (A1, A2), ADR 0009, ADR 0014
-> SDD-Stufe: 3 Plan abgeschlossen · Stand des Vorhabens: 4 Tasks / 5 Analyze (`tasks.md`)
+> SDD-Stufe: 3 Plan abgeschlossen · Stand des Vorhabens: 6 Implement (`tasks.md`)
 
 ## Technischer Ansatz
 
@@ -27,15 +27,17 @@ src/
 ├─ db/            # Drizzle-Schema, Migrationen, Zugriff (nur hier SQL)
 ├─ server/        # Anwendungslogik mit I/O: runs, groups, quizzes, auth, rate-limit, retention, log
 ├─ pages/         # Astro-Seiten und API-Routen (dünn: prüfen, Server aufrufen, antworten)
-├─ components/    # Astro-Komponenten (Ergebnis, Netzdiagramm, Formular-Teile)
-└─ client/        # Browser-Skripte: Spielablauf, Quiz-Editor
+├─ layouts/       # Seitenrahmen (Astro)
+├─ components/    # Astro-Komponenten (Formular-Teile des Editors)
+├─ styles/        # Gestaltung (aus der Quest)
+└─ client/        # Browser-Skripte: Spielablauf mit Ergebnis und Netzdiagramm, Quiz-Editor
 seed/
 └─ ki-kompetenz-quest/  # abgeleitete Inhalte + Referenzfälle, mit Herkunft und MIT-Hinweis (AK-4, AK-23)
 ```
 
-Erlaubte Richtungen (per dependency-cruiser geprüft, Artikel XV):
+Erlaubte Richtungen (per ESLint `no-restricted-imports` in `eslint.project.js` geprüft, auch in `.astro`-Dateien; Zyklen prüft dependency-cruiser; Artikel XV):
 
-- `pages` → `server`, `components`, `domain`
+- `pages` → `server`, `components`, `domain`; `client` nur, um Browser-Skripte per `<script>` einzubinden
 - `components` → `domain`
 - `client` → `domain`
 - `server` → `db`, `domain`
@@ -84,7 +86,7 @@ Antworten von `POST /api/runs`: `201` mit Ergebnis, `400` mit Grund bei ungülti
 
 ### Rate-Limit (AK-20)
 
-Festes Stundenfenster je IP-Adresse: **10 Einsendungen über öffentliche Links, 60 über Gruppen-Links** (Workshop hinter einer Firmen-IP). Werte sind Einstellung (`RATE_LIMIT_PUBLIC`, `RATE_LIMIT_GROUP`). Die IP kommt aus der Verbindung; einem `X-Forwarded-For` wird nur vertraut, wenn `TRUST_PROXY` gesetzt ist (ab Phase S).
+Festes Stundenfenster je IP-Adresse: **10 Einsendungen über öffentliche Links, 60 über Gruppen-Links** (Workshop hinter einer Firmen-IP). Werte sind Einstellung (`RATE_LIMIT_PUBLIC`, `RATE_LIMIT_GROUP`). Die IP kommt aus der Verbindung; einem `X-Forwarded-For` wird nur vertraut, wenn `TRUST_PROXY` gesetzt ist (ab Phase S), und dann zählt sein letzter Eintrag, den der Proxy angehängt hat.
 
 ### Vergleich und Mindestzahl (AK-9, AK-11)
 
@@ -94,7 +96,7 @@ Festes Stundenfenster je IP-Adresse: **10 Einsendungen über öffentliche Links,
 
 ### Einstellungen (`.env.example`, nur Namen)
 
-`DATABASE_URL`, `PORT`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAILS`, `PRIVACY_URL`, `RATE_LIMIT_PUBLIC`, `RATE_LIMIT_GROUP`, `TRUST_PROXY`. Alle werden beim Start per Zod geprüft; fehlt etwas, startet die App nicht und nennt die Variable.
+`DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAILS`, `PRIVACY_URL`, `RATE_LIMIT_PUBLIC`, `RATE_LIMIT_GROUP`, `TRUST_PROXY`. `HOST` und `PORT` liest der Node-Adapter von Astro selbst; sie stehen in Dockerfile und `compose.yaml`. Alle übrigen werden beim Start per Zod geprüft, jeweils mit der Task, die sie braucht; fehlt etwas, startet die App nicht und nennt die Variable.
 
 ### Neue Abhängigkeiten (Begründung im jeweiligen PR, Artikel XI)
 
@@ -115,7 +117,7 @@ Versionen fest im Lockfile, Updates über Dependabot.
 
 ### Schritt 1 – Grundgerüst
 
-Astro-App mit `/health`, Docker Compose (App + Postgres), Drizzle-Schema und erste Migration, Einstellungen per Zod, strukturiertes Logging. Checks für `.astro` (ESLint, Prettier, Knip, dependency-cruiser mit den Richtungen oben). CI-Jobs im Projektblock: `integration` (Vitest gegen Postgres als Service-Container) und `e2e` (Playwright gegen das gebaute Image). Runbook `docs/runbooks/lokal-starten.md`. Beispiel-App der Vorlage entfernen. → AK-25
+Astro-App mit `/health`, Docker Compose (App + Postgres), Drizzle-Schema und erste Migration, Einstellungen per Zod, strukturiertes Logging. Checks für `.astro` (ESLint, Prettier, Knip) und die Richtungen oben, ergänzt über `eslint.project.js` und `prettier.project.js` (CWK-Change `2026-11-27-cwk-projekt-ergaenzung` in `werkstatt`). Start im Container über `src/start.ts` (Einstellungen prüfen, Migrationen, dann Astro-Server). CI-Jobs im Projektblock: `integration` (Vitest gegen Postgres als Service-Container) und `e2e` (Playwright gegen das gebaute Image). Runbook `docs/runbooks/lokal-starten.md`. Beispiel-App der Vorlage entfernen. → AK-25
 
 ### Schritt 2 – Inhalt und Auswertung
 
@@ -163,38 +165,38 @@ Reihenfolge: 1 → 2 → 3 → 4 → 5; 6 kann nach 1 parallel laufen; 7 → 8 �
 
 ## Teststrategie
 
-Drei Ebenen: **Unit** (Vitest, `domain/`), **Integration** (Vitest gegen echte Postgres im Container, `server/` und API-Routen), **E2E** (Playwright gegen das gebaute Image mit Compose). Admin-E2E legen eine Sitzung direkt in der Datenbank an.
+Drei Ebenen: **Unit** (Vitest, alles ohne Dienste, `*.test.ts`), **Integration** (Vitest gegen echte Postgres im Container, `*.int.test.ts`), **E2E** (Playwright gegen das gebaute Image mit Compose). Admin-E2E legen eine Sitzung direkt in der Datenbank an.
 
-| AK    | Testart                     | Wo                                                                                                               |
-| ----- | --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| AK-1  | E2E                         | `e2e/play.spec.ts`: Quest von Start bis Ergebnis                                                                 |
-| AK-2  | E2E                         | `e2e/play.spec.ts`: Sperre, Markierung beste/gewählte Antwort, Erklärung                                         |
-| AK-3  | Unit + E2E                  | `src/domain/scoring.test.ts`; `e2e/play.spec.ts` (Ergebnisseite)                                                 |
-| AK-4  | Unit                        | `src/domain/scoring.quest.test.ts` mit den drei Referenzfällen aus `seed/`                                       |
-| AK-5  | Integration                 | `src/server/runs.test.ts`: gespeichert mit Version/Gruppe; ohne Einsendung nichts                                |
-| AK-6  | Integration + E2E           | Schema-Test (keine IP-/Geräte-Spalten), Log-Prüfung ohne IP; E2E: keine Cookies, kein Storage                    |
-| AK-7  | E2E                         | `e2e/play.spec.ts`: Hinweis und Link vor dem Start                                                               |
-| AK-8  | Integration + E2E           | `src/server/runs.test.ts` (Gruppe, unbekannter Code → 404); `e2e/group.spec.ts`                                  |
-| AK-9  | Unit + Integration + E2E    | `src/domain/aggregate.test.ts` (Schwelle, ohne eigenen, Rundung, ohne Gruppen); E2E 4 vs. 5                      |
-| AK-10 | E2E                         | `e2e/report.spec.ts`: Werte je Version, keine Einzeldurchgänge                                                   |
-| AK-11 | Integration + E2E           | `aggregate.test.ts` je Version; `e2e/report.spec.ts` mit 4 Durchgängen                                           |
-| AK-12 | Integration                 | `src/server/groups.test.ts`: Token-Länge, falscher Token = gleiche Antwort wie unbekannt                         |
-| AK-13 | Integration + E2E + manuell | ohne/fremde/erlaubte Sitzung je Admin-Weg; manueller Google-Login (Runbook)                                      |
-| AK-14 | E2E                         | `e2e/admin-editor.spec.ts`: anlegen, bearbeiten, Entwurf nicht öffentlich                                        |
-| AK-15 | Unit + Integration          | `content.test.ts` (jede Regel einzeln); API lehnt mit Grund ab                                                   |
-| AK-16 | Integration                 | `src/server/quizzes.test.ts`: neue Version, alte unverändert, alte Durchgänge alt ausgewertet                    |
-| AK-17 | E2E                         | `e2e/admin-groups.spec.ts`                                                                                       |
-| AK-18 | E2E                         | `e2e/admin-report.spec.ts`: je Version, Gruppe, öffentlich                                                       |
-| AK-19 | Integration                 | `src/server/retention.test.ts`: 24 Monate + 1 Tag weg, 24 Monate − 1 Tag bleibt, Log-Anzahl                      |
-| AK-20 | Integration                 | `src/server/rate-limit.test.ts`: 11. öffentlich → 429, Gruppe bis 60, Fenster, Log                               |
-| AK-21 | Integration                 | je Systemgrenze ein Test mit ungültiger Eingabe → abgelehnt, nichts gespeichert                                  |
-| AK-22 | E2E                         | Quiz mit `<script>`/`<img onerror>` in allen Textfeldern; nichts wird ausgeführt                                 |
-| AK-23 | Integration                 | Seed: Quest vorhanden, veröffentlicht, Bereiche/Fragen/Ränge/Abzeichen vollständig                               |
-| AK-24 | E2E + manuell               | Tastatur-Durchlauf, Fokus, `colorScheme`, `reducedMotion`, axe; manuell Bildschirmleser                          |
-| AK-25 | CI + manuell                | CI baut und startet Compose, `/health` grün; manuell laut Runbook                                                |
-| AK-26 | Integration + E2E           | neu erzeugen → alter Token 404, neuer zeigt Daten                                                                |
-| AK-27 | Integration + E2E           | archiviert nicht spielbar, Auswertung bleibt; Löschen nur mit Bestätigung; Versionen nur mit ihrem Quiz gelöscht |
-| AK-28 | Unit + E2E                  | `scoring.test.ts` mit XP/Serien aus; Editor schaltet um, Spielseite zeigt keine XP                               |
+| AK    | Testart                     | Wo                                                                                                                                               |
+| ----- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| AK-1  | E2E                         | `e2e/play.spec.ts`: Quest von Start bis Ergebnis                                                                                                 |
+| AK-2  | E2E                         | `e2e/play.spec.ts`: Sperre, Markierung beste/gewählte Antwort, Erklärung                                                                         |
+| AK-3  | Unit + E2E                  | `src/domain/scoring.test.ts`; `e2e/play.spec.ts` (Ergebnisseite)                                                                                 |
+| AK-4  | Unit                        | `src/domain/scoring.quest.test.ts` mit den drei Referenzfällen aus `seed/`                                                                       |
+| AK-5  | Integration                 | `src/server/runs.test.ts`: gespeichert mit Version/Gruppe; ohne Einsendung nichts                                                                |
+| AK-6  | Integration + E2E           | Schema-Test (keine IP-/Geräte-Spalten), Log-Prüfung ohne IP; E2E: keine Cookies, kein Storage                                                    |
+| AK-7  | E2E                         | `e2e/play.spec.ts`: Hinweis und Link vor dem Start                                                                                               |
+| AK-8  | Integration + E2E           | `src/server/runs.test.ts` (Gruppe, unbekannter Code → 404); `e2e/group.spec.ts`                                                                  |
+| AK-9  | Unit + Integration + E2E    | `src/domain/aggregate.test.ts` (Schwelle, ohne eigenen, Rundung, ohne Gruppen); E2E 4 vs. 5                                                      |
+| AK-10 | E2E                         | `e2e/report.spec.ts`: Werte je Version, keine Einzeldurchgänge                                                                                   |
+| AK-11 | Integration + E2E           | `aggregate.test.ts` je Version; `e2e/report.spec.ts` mit 4 Durchgängen                                                                           |
+| AK-12 | Integration                 | `src/server/groups.test.ts`: Token-Länge, falscher Token = gleiche Antwort wie unbekannt                                                         |
+| AK-13 | Integration + E2E + manuell | ohne/fremde/erlaubte Sitzung je Admin-Weg; manueller Google-Login (Runbook)                                                                      |
+| AK-14 | E2E                         | `e2e/admin-editor.spec.ts`: anlegen, bearbeiten, Entwurf nicht öffentlich                                                                        |
+| AK-15 | Unit + Integration          | `content.test.ts` (jede Regel einzeln); API lehnt mit Grund ab                                                                                   |
+| AK-16 | Integration                 | `src/server/quizzes.test.ts`: neue Version, alte unverändert, alte Durchgänge alt ausgewertet                                                    |
+| AK-17 | E2E                         | `e2e/admin-groups.spec.ts`                                                                                                                       |
+| AK-18 | E2E                         | `e2e/admin-report.spec.ts`: je Version, Gruppe, öffentlich                                                                                       |
+| AK-19 | Integration                 | `src/server/retention.test.ts`: 24 Monate + 1 Tag weg, 24 Monate − 1 Tag bleibt, Log-Anzahl                                                      |
+| AK-20 | Integration                 | `src/server/rate-limit.test.ts` (Grenze, Fenster); `src/pages/api/runs.int.test.ts` (11. öffentlich → 429, Log ohne IP); Gruppen-Grenze mit T-15 |
+| AK-21 | Integration                 | je Systemgrenze ein Test mit ungültiger Eingabe → abgelehnt, nichts gespeichert                                                                  |
+| AK-22 | E2E                         | Quiz mit `<script>`/`<img onerror>` in allen Textfeldern; nichts wird ausgeführt                                                                 |
+| AK-23 | Integration                 | Seed: Quest vorhanden, veröffentlicht, Bereiche/Fragen/Ränge/Abzeichen vollständig                                                               |
+| AK-24 | E2E + manuell               | Tastatur-Durchlauf, Fokus, `colorScheme`, `reducedMotion`, axe; manuell Bildschirmleser                                                          |
+| AK-25 | CI + manuell                | CI baut und startet Compose, `/health` grün; manuell laut Runbook                                                                                |
+| AK-26 | Integration + E2E           | neu erzeugen → alter Token 404, neuer zeigt Daten                                                                                                |
+| AK-27 | Integration + E2E           | archiviert nicht spielbar, Auswertung bleibt; Löschen nur mit Bestätigung; Versionen nur mit ihrem Quiz gelöscht                                 |
+| AK-28 | Unit + E2E                  | `scoring.test.ts` mit XP/Serien aus; Editor schaltet um, Spielseite zeigt keine XP                                                               |
 
 ## Constitution-Check
 
@@ -214,7 +216,7 @@ Drei Ebenen: **Unit** (Vitest, `domain/`), **Integration** (Vitest gegen echte P
 | XII Offen dokumentieren          | ✅        | ADR 0001–0004, Runbooks, Doku im selben PR                                                                                   |
 | XIII Wiederverwendbar            | ✅        | Quiz-Regeln und Admin-Konto sind Daten bzw. Einstellung; `domain/` ohne codeslage-Bezug                                      |
 | XIV Messen statt schätzen        | ✅        | Soll je Task in `tasks.md`, Ist in `zeiten.md`                                                                               |
-| XV Kein unnötiger Code           | ✅        | Modulrichtungen per dependency-cruiser, Knip, Beispiel-App der Vorlage wird entfernt                                         |
+| XV Kein unnötiger Code           | ✅        | Modulrichtungen per ESLint, Zyklen per dependency-cruiser, Knip, Beispiel-App der Vorlage wird entfernt                      |
 | XVI Fehler sind sichtbar         | ✅        | strukturierte Logs ohne IP und Inhalte; Ablehnungen und Löschläufe protokolliert; Start bricht bei fehlender Einstellung ab  |
 
 ## Risiken

@@ -1,5 +1,11 @@
 # Nur ausdrücklich Benötigtes gelangt in den Build-Kontext: nie .env, .sperrliste, .git oder node_modules.
 *
 !package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!astro.config.ts
+!tsconfig.json
+!tsconfig.base.json
 !src/
+!drizzle/
 src/**/*.test.ts

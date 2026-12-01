@@ -1,0 +1,31 @@
+---
+import type { QuizContent } from '../domain/content.ts';
+
+// Startseite eines Quiz (AK-1, AK-7), für öffentliche Links und Gruppen-Links (AK-8).
+interface Props {
+  quiz: { title: string; versionId: string; content: QuizContent };
+  privacyUrl: string;
+  playCode?: string;
+}
+const { quiz, privacyUrl, playCode } = Astro.props;
+---
+
+<div data-quiz={JSON.stringify(quiz.content)} data-version={quiz.versionId} data-play-code={playCode}>
+  <h1>{quiz.title}</h1>
+  <p class="mut">{quiz.content.intro}</p>
+  <div class="card notice" data-privacy>
+    <p>
+      <b>Was gespeichert wird:</b> Wenn du das Quiz abschließt, speichern wir anonym deine gewählten Antworten und dein
+      Ergebnis, um Durchschnittswerte zu bilden{playCode ? ', auch für deine Gruppe' : ''}. Keinen Namen, keine
+      E-Mail-Adresse, keine IP-Adresse, keine Cookies. Brichst du ab, wird nichts gespeichert.
+    </p>
+    <p>
+      Mehr dazu in der <a href={privacyUrl}>Datenschutzerklärung</a>.
+    </p>
+  </div>
+  <p class="start">
+    <button class="btn" type="button" data-start>
+      Quiz starten
+    </button>
+  </p>
+</div>

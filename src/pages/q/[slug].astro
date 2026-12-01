@@ -1,0 +1,21 @@
+---
+import NotFound from '../../components/NotFound.astro';
+import QuizStart from '../../components/QuizStart.astro';
+import Quiz from '../../layouts/Quiz.astro';
+import { getPlayableQuiz } from '../../server/quizzes.ts';
+import { getDb, getPublicConfig } from '../../server/runtime.ts';
+
+// Öffentlicher Link eines veröffentlichten Quiz (AK-1, AK-7). Unbekannt, Entwurf oder archiviert → 404.
+const slug = Astro.params.slug ?? '';
+const quiz = /^[a-z0-9-]{1,64}$/.test(slug) ? await getPlayableQuiz(getDb(), slug) : null;
+const { privacyUrl } = getPublicConfig();
+if (!quiz) Astro.response.status = 404;
+---
+
+<Quiz title={quiz ? quiz.title : 'Quiz nicht gefunden'}>
+  {quiz ? <QuizStart quiz={quiz} privacyUrl={privacyUrl} /> : <NotFound />}
+</Quiz>
+
+<script>
+  import '../../client/play.ts';
+</script>

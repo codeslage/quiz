@@ -1,0 +1,49 @@
+# Runbook: Quiz lokal starten
+
+> Stand: 2026-11-30 · Bezug: `specs/01-quiz/plan.md` (Schritt 1, AK-25), ADR 0001, ADR 0003; in `codeslage/werkstatt`: ADR 0009 (dev = lokal), ADR 0010 (Docker Desktop)
+> Wer: der Inhaber oder eine Claude-Sitzung, im Checkout von `codeslage/quiz`
+
+## 1. Voraussetzungen
+
+- Node 24 und pnpm (über Corepack), Docker Desktop läuft.
+- `pnpm install` ist gelaufen.
+- `.env` aus `.env.example` angelegt, `POSTGRES_PASSWORD` auf einen eigenen Wert gesetzt (in `DATABASE_URL` denselben Wert eintragen). Nur Buchstaben und Ziffern verwenden: Das Passwort steht ohne Kodierung in der Verbindungsadresse, `#`, `/` oder `@` machen sie ungültig (z. B. `openssl rand -hex 16`). `.env` kommt nie ins Repo (Constitution VI).
+
+## 2. Starten und stoppen
+
+```bash
+pnpm dev:up
+```
+
+Baut das Image, startet Postgres und die App und wartet, bis beide gesund sind. Beim Start spielt die App fehlende Migrationen aus `drizzle/` ein. Beim allerersten Start legt das die Tabellen an und die **KI-Kompetenz-Quest** als erstes veröffentlichtes Quiz (Seed, AK-23). Der Seed läuft genau einmal: Ein später endgültig gelöschtes Quiz kommt bei einem Neustart nicht zurück. Die App läuft unter <http://127.0.0.1:3100>, die Datenbank unter `127.0.0.1:5433`; beide sind nur lokal erreichbar.
+
+```bash
+pnpm dev:down
+```
+
+Stoppt alles. Die Daten bleiben im Volume `quiz_db-data` erhalten. Endgültig löschen ginge nur mit `docker compose down -v`; das ist eine zerstörerische Aktion und braucht die ausdrückliche Freigabe des Inhabers (Constitution V).
+
+## 3. Prüfen
+
+- <http://127.0.0.1:3100/health> antwortet mit `{"status":"ok"}`.
+- Erstes Quiz vorhanden: `docker compose exec db psql -U quiz -d quiz -c "select slug, title from quizzes"` zeigt `ki-kompetenz-quest`. Spielen lässt es sich unter <http://127.0.0.1:3100/q/ki-kompetenz-quest>.
+- `pnpm test` (Unit, ohne Dienste), `pnpm test:integration` (braucht die laufende Datenbank, `.env` geladen: `set -a; . ./.env; set +a`; die Tests arbeiten in einer eigenen Datenbank `quiz_test` und lassen die lokalen Daten in Ruhe), `pnpm test:e2e` (braucht einmalig den Browser: `pnpm exec playwright install chromium`; startet ein eigenes Compose-Projekt `quiz-e2e` mit eigenem Volume, die lokalen Daten bleiben unberührt; vorher `pnpm dev:down`, sonst bricht der Lauf wegen der belegten Ports ab).
+
+## 4. Einstellungen
+
+Alle Einstellungen stehen mit Erklärung in `.env.example`. Beim Start prüft die App sie und bricht mit dem Namen der fehlerhaften Variable ab. Für das Rate-Limit gelten `RATE_LIMIT_PUBLIC` (Standard 10 Einsendungen je IP und Stunde) und `RATE_LIMIT_GROUP` für Gruppen-Links (Standard 60, damit ein Workshop hinter einer Firmen-IP durchkommt). Gezählt wird nur im Arbeitsspeicher, ein Neustart setzt die Zähler zurück (ADR 0004). Wer lokal oft hintereinander spielt, stößt deshalb an die Grenze: dann `RATE_LIMIT_PUBLIC` in `.env` erhöhen und `pnpm dev:up` neu ausführen.
+
+## 5. Schema ändern
+
+Nach einer Änderung an `src/db/schema.ts`:
+
+```bash
+pnpm db:generate
+```
+
+Die neue Migration in `drizzle/` kommt in denselben PR. Migrationen, die Daten löschen, sind im PR zu markieren und brauchen die Freigabe des Inhabers.
+
+## 6. Wenn etwas schiefgeht
+
+- **App startet nicht, Log nennt eine Einstellung:** `.env` prüfen; die Meldung nennt nur den Namen, nie den Wert.
+- **Port belegt:** `lsof -i :3100` bzw. `:5433` zeigt, wer ihn nutzt. Andere Sitzungen oder Projekte nicht einfach stoppen, sondern nachfragen.

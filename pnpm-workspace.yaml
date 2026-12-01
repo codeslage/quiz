@@ -1,0 +1,4 @@
+# esbuild (über Astro/Vite und drizzle-kit) braucht sein Install-Skript nicht; die Binärdateien kommen als
+# optionale Plattform-Pakete (wie in werkstatt).
+allowBuilds:
+  esbuild: false
