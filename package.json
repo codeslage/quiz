@@ -47,7 +47,7 @@
     "@astrojs/node": "11.1.14",
     "astro": "7.4.13",
     "drizzle-orm": "0.45.4",
-    "postgres": "4.1.1",
+    "postgres": "4.2.0",
     "zod": "4.6.7"
   }
 }
