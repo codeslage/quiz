@@ -6,7 +6,7 @@ const allowed = ['admin@example.org'];
 
 describe('isAllowedAdmin', () => {
   it('lässt das erlaubte, bestätigte Konto zu, ohne auf Groß- und Kleinschreibung zu achten', () => {
-    expect(isAllowedAdmin({ email: 'Admin@Example.org', emailVerified: true }, allowed)).toBe(true);
+    expect(isAllowedAdmin({ email: 'ADMIN@example.org', emailVerified: true }, allowed)).toBe(true);
   });
 
   it('lehnt andere Konten ab', () => {

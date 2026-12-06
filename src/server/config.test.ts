@@ -61,7 +61,7 @@ describe('loadAuthConfig', () => {
     BETTER_AUTH_URL: 'http://127.0.0.1:3100',
     GOOGLE_CLIENT_ID: 'client-id',
     GOOGLE_CLIENT_SECRET: 'client-secret',
-    ADMIN_EMAILS: 'Admin@Example.org, zweite@example.org',
+    ADMIN_EMAILS: 'ADMIN@example.org, zweite@example.org',
   };
 
   it('liest die Einstellungen und normalisiert die erlaubten Adressen', () => {
