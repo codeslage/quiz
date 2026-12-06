@@ -13,9 +13,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
     context.locals.admin = { email: admin.email, name: admin.name };
     return next();
   }
-  log.info('admin access rejected', { status: 401 });
   if (context.url.pathname.startsWith('/api/')) {
+    log.info('admin access rejected', { status: 401 });
     return Response.json({ error: 'Anmeldung erforderlich.' }, { status: 401 });
   }
+  log.info('admin access rejected', { status: 302 });
   return context.redirect('/admin/login', 302);
 });

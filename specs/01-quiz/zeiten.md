@@ -71,6 +71,7 @@ Methode:
 | T-18    | Arbeit    | 2026-11-30 21:40 | 2026-11-30 21:41 | 0:01  | Better Auth geprüft (Lizenz, Alter, Telemetrie), Runbook `admin-login.md`                                                                                             |
 | T-19    | Arbeit    | 2026-11-30 21:41 | 2026-11-30 21:46 | 0:05  | Tests zuerst, Einstellungen, Tabellen und Migration, Better Auth, Konto-Prüfung, Middleware, Admin-Seiten, E2E                                                        |
 | T-19    | Arbeit    | 2026-12-06 13:16 | 2026-12-06 13:20 | 0:04  | Funde des Scans ermittelt, `.gitleaksignore` (T-22 der Toolkit-Sitzung), Review-Befunde 1–7, Review abgelegt                                                          |
+| T-19    | Arbeit    | 2026-12-06 13:20 | 2026-12-06 13:25 | 0:05  | Zitat im Review ersetzt, CI, zweites Review, Log-Status, Merge                                                                                                        |
 
 ## Summen
 
@@ -99,4 +100,4 @@ Methode:
 | T-16    | 0:01   | 0:00      | 0:01   |
 | T-17    | 0:07   | 0:00      | 0:07   |
 | T-18    | 0:01   | 0:00      | 0:01   |
-| T-19    | 0:09   | 0:00      | 0:09   |
+| T-19    | 0:14   | 0:00      | 0:14   |
