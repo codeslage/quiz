@@ -1,16 +1,23 @@
 ---
 import Quiz from '../../layouts/Quiz.astro';
 
-// Anmeldung für die Admin-Oberfläche (AK-13). Nach einer Ablehnung durch Google oder durch ADMIN_EMAILS hängt
-// Better Auth einen Fehler an die Adresse.
-const rejected = Astro.url.searchParams.has('error');
+// Anmeldung für die Admin-Oberfläche (AK-13). Nach einem Fehler hängt Better Auth `error` an die Adresse:
+// `unable_to_create_user` heißt, das Konto steht nicht in ADMIN_EMAILS oder ist unbestätigt; alles andere (Abbruch
+// bei Google, abgelaufener Ablauf) ist ein allgemeiner Anmeldefehler (Review PR-6).
+const error = Astro.url.searchParams.get('error');
+const message =
+  error === null
+    ? null
+    : error === 'unable_to_create_user'
+      ? 'Dieses Konto ist für die Admin-Oberfläche nicht freigeschaltet.'
+      : 'Die Anmeldung hat nicht geklappt. Bitte noch einmal versuchen.';
 ---
 
 <Quiz title="Admin-Anmeldung">
   <h1>Admin-Anmeldung</h1>
-  {rejected && (
+  {message && (
     <p class="card notice warn" role="alert">
-      Dieses Konto ist für die Admin-Oberfläche nicht freigeschaltet.
+      {message}
     </p>
   )}
   <p class="mut">Nur für freigeschaltete Konten.</p>

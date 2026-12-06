@@ -2,6 +2,16 @@ import { z } from 'zod';
 
 // Einstellungen werden beim Start geprüft (Constitution VII, XVI). Ungültiges bricht ab und nennt nur den
 // Namen der Variable, nie ihren Wert, weil darin Passwörter stehen können.
+type Env = Record<string, string | undefined>;
+
+// Gemeinsame Prüfung: Ungültiges bricht ab und nennt nur die Namen der Variablen (Review PR-6: drittes Vorkommen).
+function parseEnv<S extends z.ZodType>(schema: S, env: Env): z.infer<S> {
+  const parsed = schema.safeParse(env);
+  if (parsed.success) return parsed.data;
+  const names = [...new Set(parsed.error.issues.map((issue) => String(issue.path[0])))];
+  throw new Error(`Ungültige oder fehlende Einstellung: ${names.join(', ')} (siehe .env.example)`);
+}
+
 const EnvSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
 });
@@ -10,13 +20,8 @@ export interface Config {
   databaseUrl: string;
 }
 
-export function loadConfig(env: Record<string, string | undefined>): Config {
-  const parsed = EnvSchema.safeParse(env);
-  if (!parsed.success) {
-    const names = [...new Set(parsed.error.issues.map((issue) => issue.path.join('.')))];
-    throw new Error(`Ungültige oder fehlende Einstellung: ${names.join(', ')} (siehe .env.example)`);
-  }
-  return { databaseUrl: parsed.data.DATABASE_URL };
+export function loadConfig(env: Env): Config {
+  return { databaseUrl: parseEnv(EnvSchema, env).DATABASE_URL };
 }
 
 // Einstellungen für öffentliche Seiten und Einsendungen; getrennt, damit Werkzeuge ohne Seiten (Tests, Migrationen)
@@ -35,17 +40,13 @@ export interface PublicConfig {
   trustProxy: boolean;
 }
 
-export function loadPublicConfig(env: Record<string, string | undefined>): PublicConfig {
-  const parsed = PublicEnvSchema.safeParse(env);
-  if (!parsed.success) {
-    const names = [...new Set(parsed.error.issues.map((issue) => issue.path.join('.')))];
-    throw new Error(`Ungültige oder fehlende Einstellung: ${names.join(', ')} (siehe .env.example)`);
-  }
+export function loadPublicConfig(env: Env): PublicConfig {
+  const data = parseEnv(PublicEnvSchema, env);
   return {
-    privacyUrl: parsed.data.PRIVACY_URL,
-    rateLimitPublic: parsed.data.RATE_LIMIT_PUBLIC,
-    rateLimitGroup: parsed.data.RATE_LIMIT_GROUP,
-    trustProxy: parsed.data.TRUST_PROXY === 'true',
+    privacyUrl: data.PRIVACY_URL,
+    rateLimitPublic: data.RATE_LIMIT_PUBLIC,
+    rateLimitGroup: data.RATE_LIMIT_GROUP,
+    trustProxy: data.TRUST_PROXY === 'true',
   };
 }
 
@@ -69,13 +70,8 @@ export interface AuthConfig {
   adminEmails: string[];
 }
 
-export function loadAuthConfig(env: Record<string, string | undefined>): AuthConfig {
-  const parsed = AuthEnvSchema.safeParse(env);
-  if (!parsed.success) {
-    const names = [...new Set(parsed.error.issues.map((issue) => String(issue.path[0])))];
-    throw new Error(`Ungültige oder fehlende Einstellung: ${names.join(', ')} (siehe .env.example)`);
-  }
-  const data = parsed.data;
+export function loadAuthConfig(env: Env): AuthConfig {
+  const data = parseEnv(AuthEnvSchema, env);
   return {
     secret: data.BETTER_AUTH_SECRET,
     baseUrl: data.BETTER_AUTH_URL,

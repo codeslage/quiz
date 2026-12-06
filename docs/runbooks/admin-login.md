@@ -48,9 +48,11 @@ pnpm dev:up
 - Für den Server einen **eigenen** OAuth-Client mit der echten Adresse anlegen, nicht den lokalen weiterverwenden.
 - Google als Zweck „Admin-Login“ in `docs/dsgvo.md` von `werkstatt` eintragen (Spec, Frage 12).
 - `BETTER_AUTH_SECRET` neu erzeugen und nur in Coolify hinterlegen.
+- In `auth_session` stehen die Browser-Kennung (User-Agent) des Inhabers und abgelaufene Sitzungen ohne Löschfrist. Mit Frage 12 für `docs/dsgvo.md` klären, ob abgelaufene Sitzungen regelmäßig gelöscht werden (Review PR-6).
 
 ## 5. Wenn etwas schiefgeht
 
+- **Anmeldeseite meldet „Die Anmeldung hat nicht geklappt“:** Bei Google abgebrochen, oder die Seite wurde über `localhost` statt `127.0.0.1` geöffnet (dann passt das Sitzungs-Cookie nicht). Über `http://127.0.0.1:3100/admin` neu beginnen. „Nicht freigeschaltet“ heißt dagegen: Das Konto steht nicht in `ADMIN_EMAILS` oder ist bei Google unbestätigt.
 - **„redirect_uri_mismatch“ bei Google:** Die Weiterleitungs-URI in Schritt 1.3 muss exakt `http://127.0.0.1:3100/api/auth/callback/google` sein. `localhost` statt `127.0.0.1` zählt als andere Adresse.
 - **App startet nicht, Log nennt eine Einstellung:** `.env` prüfen. Die Meldung nennt nur den Namen der Variable.
 - **Clientschlüssel versehentlich geteilt:** In der Console den Schlüssel neu erzeugen und `.env` anpassen.

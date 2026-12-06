@@ -33,3 +33,18 @@ test('eine abgelehnte Anmeldung zeigt den Hinweis', async ({ page }) => {
   await page.goto('/admin/login?error=unable_to_create_user');
   await expect(page.getByRole('alert')).toHaveText('Dieses Konto ist für die Admin-Oberfläche nicht freigeschaltet.');
 });
+
+test('ein anderer Anmeldefehler zeigt einen allgemeinen Hinweis', async ({ page }) => {
+  await page.goto('/admin/login?error=access_denied');
+  await expect(page.getByRole('alert')).toHaveText('Die Anmeldung hat nicht geklappt. Bitte noch einmal versuchen.');
+});
+
+test('scheitert das Abmelden, bleibt die Seite stehen und zeigt den Fehler', async ({ page, context }) => {
+  const cookie = await adminSessionCookie('e2e-admin@example.org', secret);
+  await context.addCookies([{ ...cookie, domain: '127.0.0.1', path: '/' }]);
+  await page.route('**/api/auth/sign-out', (route) => route.fulfill({ status: 500, json: {} }));
+  await page.goto('/admin');
+  await page.getByRole('button', { name: 'Abmelden' }).click();
+  await expect(page.getByRole('alert')).toContainText('Abmelden ist fehlgeschlagen');
+  await expect(page).toHaveURL(/\/admin$/);
+});

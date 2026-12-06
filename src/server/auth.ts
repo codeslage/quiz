@@ -19,6 +19,8 @@ export function createAuth(db: Db, config: AuthConfig) {
     socialProviders: { google: { clientId: config.googleClientId, clientSecret: config.googleClientSecret } },
     telemetry: { enabled: false },
     advanced: { ipAddress: { disableIpTracking: true } },
+    // Google-Tokens werden nach der Anmeldung nicht gebraucht; gespeichert nur verschlüsselt (Review PR-6).
+    account: { encryptOAuthTokens: true },
     databaseHooks: {
       user: {
         create: {
