@@ -1,0 +1,20 @@
+---
+import Quiz from '../../layouts/Quiz.astro';
+
+// Admin-Startseite (AK-13). Erreichbar nur über die Prüfung in src/middleware.ts; Inhalte folgen mit T-20 ff.
+const admin = Astro.locals.admin;
+---
+
+<Quiz title="Admin">
+  <h1>Admin</h1>
+  <p data-admin>Angemeldet als {admin?.email}</p>
+  <p class="start">
+    <button class="btn ghost" type="button" data-sign-out>
+      Abmelden
+    </button>
+  </p>
+</Quiz>
+
+<script>
+  import '../../client/admin-auth.ts';
+</script>

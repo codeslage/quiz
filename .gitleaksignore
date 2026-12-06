@@ -1,0 +1,9 @@
+# Freigegebene Fehlalarme des Secret- und Öffentlich-Scans (werkstatt/.gitleaks.toml), je mit Fingerprint.
+# Commit a918480 (Branch feature/quiz-admin-login, PR #17) enthielt einen Platzhalter, den der Scan für einen
+# Schlüssel hielt, und zwei Test-Adressen unter example.org mit Großbuchstaben in der Domain. Alle drei sind keine
+# echten Daten; die Dateien sind korrigiert. Der Commit verschwindet mit dem Squash-Merge von #17, danach können die
+# Zeilen entfallen. Commit e0647a5 zitierte den Platzhalter in der Review-Datei T-19.md; dort ist er ersetzt.
+a9184806f984dbc9789eeb7b15bcf7b99b009a1a:.env.example:generic-api-key:17
+a9184806f984dbc9789eeb7b15bcf7b99b009a1a:src/server/admin.test.ts:codeslage-email:9
+a9184806f984dbc9789eeb7b15bcf7b99b009a1a:src/server/config.test.ts:codeslage-email:64
+e0647a522850a587cf89b869e98d5f77ac00352c:specs/01-quiz/reviews/T-19.md:generic-api-key:11
