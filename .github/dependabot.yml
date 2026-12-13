@@ -20,7 +20,12 @@ updates:
         update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
-    directories: ['/', '/.github/actions/*']
+    directory: /
+    # CWK-Dateien (cwk/manifest.json in werkstatt) ändert nur der Sync; Dependabot aktualisiert sie in werkstatt.
+    exclude-paths:
+      - '.github/workflows/ci.yml'
+      - '.github/actions/setup/**'
+      - '.github/actions/cwk-source/**'
     schedule:
       interval: weekly
     cooldown:
