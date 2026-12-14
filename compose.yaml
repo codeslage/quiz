@@ -30,6 +30,12 @@ services:
       RATE_LIMIT_PUBLIC: ${RATE_LIMIT_PUBLIC:-10}
       RATE_LIMIT_GROUP: ${RATE_LIMIT_GROUP:-60}
       TRUST_PROXY: ${TRUST_PROXY:-false}
+      # Admin-Login (Runbook admin-login.md); Werte kommen aus .env.
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET fehlt, siehe .env.example}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://127.0.0.1:3100}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID fehlt, siehe .env.example}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?GOOGLE_CLIENT_SECRET fehlt, siehe .env.example}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:?ADMIN_EMAILS fehlt, siehe .env.example}
       HOST: 0.0.0.0
       PORT: 3100
     ports:

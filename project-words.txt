@@ -1,6 +1,7 @@
 Barrierefreiheitsbaum
 Bezahlabo
 Checklistenpunkt
+Clientschlüssel
 Codeslage
 Coolify
 EGRUPPE
@@ -18,6 +19,7 @@ Verschachtelung
 Versionierung
 Vite
 Zugriffslogs
+Zustimmungsbildschirm
 claude
 codeslage
 committest

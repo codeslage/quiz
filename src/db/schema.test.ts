@@ -9,7 +9,17 @@ describe('Datenbankschema', () => {
   const tables = Object.values(schema).map((table) => getTableConfig(table));
 
   it('enthält die Tabellen aus dem Plan', () => {
-    expect(tables.map((table) => table.name).sort()).toEqual(['groups', 'quiz_versions', 'quizzes', 'runs']);
+    // Seit T-19 kommen die Tabellen des Admin-Logins dazu (ADR 0002).
+    expect(tables.map((table) => table.name).sort()).toEqual([
+      'auth_account',
+      'auth_session',
+      'auth_user',
+      'auth_verification',
+      'groups',
+      'quiz_versions',
+      'quizzes',
+      'runs',
+    ]);
   });
 
   it('speichert zu Durchgängen nichts, was Personen erkennbar macht', () => {

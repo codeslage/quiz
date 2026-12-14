@@ -68,3 +68,19 @@ export function countGroupRuns(playCode: string): Promise<number> {
     return row?.n ?? 0;
   });
 }
+
+// Admin-Sitzung direkt anlegen und signiertes Cookie bauen, wie Better Auth es tut (AK-13). Der echte Google-Login
+// ist ein manueller Test (Runbook admin-login.md).
+export function adminSessionCookie(email: string, secret: string): Promise<{ name: string; value: string }> {
+  return withSql(async (sql) => {
+    const userId = `e2e-${email}`;
+    const token = `e2e-token-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    await sql`delete from auth_user where id = ${userId}`;
+    await sql`insert into auth_user (id, name, email, email_verified) values (${userId}, ${email}, ${email}, true)`;
+    await sql`
+      insert into auth_session (id, expires_at, token, user_id)
+      values (${`s-${token}`}, now() + interval '1 hour', ${token}, ${userId})`;
+    const { makeSignature } = await import('better-auth/crypto');
+    return { name: 'better-auth.session_token', value: `${token}.${await makeSignature(token, secret)}` };
+  });
+}

@@ -79,6 +79,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       POSTGRES_PASSWORD: ci-only
+      # Nur für den kurzlebigen CI-Lauf, keine Secrets; Google wird in E2E nicht angesprochen.
+      BETTER_AUTH_SECRET: ci-only-secret-mit-mindestens-32-zeichen
+      GOOGLE_CLIENT_ID: ci-only
+      GOOGLE_CLIENT_SECRET: ci-only
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
