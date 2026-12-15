@@ -14,4 +14,4 @@ Vorhaben/Task: $ARGUMENTS
 5. Lint, Typecheck und alle Tests laufen lokal grün.
 6. Trage die Zeit der Task in `zeiten.md` ein (Systemuhr, Wartezeit auf den Inhaber in eigenen Zeilen, Spalte „Art“) und das gerundete Ist in `tasks.md`. Aktualisiere den Task-Status, erstelle einen PR mit ausgefüllter Constitution-Checkliste. Keine zerstörerischen Aktionen ohne Freigabe (Artikel V).
 7. Starte den Agent `code-reviewer` und nenne ihm **nur** Branch/PR und Vorhaben. Lege seine Ausgabe unverändert unter `specs/<NN-name>/reviews/T-xx.md` ab. Behebe 🔴-Befunde und lass das Review danach erneut laufen.
-8. Der Merge nach `main` (dev) erfolgt automatisch nach `docs/prozess/release.md`.
+8. Der Merge nach `main` (dev) erfolgt automatisch nach `docs/prozess/release.md`, außer bei den dort genannten Ausnahmen (u. a. PRs, die veröffentlichen): Die mergt nur der Inhaber.

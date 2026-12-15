@@ -12,4 +12,4 @@ Kleine Änderung gemäß `docs/prozess/aenderungsklassen.md` (Klasse K).
 3. Bitte den Inhaber um Freigabe der Change-Seite und warte darauf.
 4. Branch `feature/<kurzname>`, zuerst den Test (bei Bugfix: Test, der den Fehler zeigt), dann die Änderung.
 5. PR erstellen, Agent `code-reviewer` starten (nur Branch und Change-Datei nennen), Ergebnis unverändert in die Change-Seite übernehmen, 🔴-Befunde beheben.
-6. Merge erfolgt automatisch nach `release.md`, wenn CI grün und kein 🔴 offen ist.
+6. Merge erfolgt automatisch nach `release.md`, wenn CI grün und kein 🔴 offen ist, außer bei den dort genannten Ausnahmen (u. a. PRs, die veröffentlichen): Die mergt nur der Inhaber.
