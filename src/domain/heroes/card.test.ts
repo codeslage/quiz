@@ -126,5 +126,6 @@ describe('heroCard: gleiche Antworten, gleiche Card (AK-16)', () => {
     expect(() => card([...list, list[0]!])).toThrow('doppelt');
     expect(() => card([{ taskId: 'v-coding', optionId: 'x' }])).toThrow('unbekannte Option x');
     expect(() => card(list.filter((a) => a.taskId !== 'd-data-interest'))).toThrow('data');
+    expect(() => card(list.filter((a) => a.taskId !== 'd-data-experience'))).toThrow('data');
   });
 });

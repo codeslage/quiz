@@ -96,9 +96,11 @@ export function nextStep(content: PublishedContent, rotation: number, answers: r
   if (!Number.isInteger(rotation) || rotation < 0 || rotation >= roles.length) {
     throw new RangeError(`Rotation ${rotation} liegt nicht in 0–${roles.length - 1}`);
   }
+  // Antworten zuerst prüfen, damit auch am Ende ungültige abgelehnt werden (Review T-06, Befund 3).
+  const evidence = evidenceOf(content, answers);
   if (answers.length >= content.ruleset.max) return end;
   const answered = new Set(answers.map((a) => a.taskId));
-  const state: State = { content, order: rotate(roles, rotation), answered, evidence: evidenceOf(content, answers) };
+  const state: State = { content, order: rotate(roles, rotation), answered, evidence };
   const open = (tasks: HeroTask[]) => tasks.find((t) => !answered.has(t.id));
   const task =
     open(discoveryTasks(content, state.order)) ??

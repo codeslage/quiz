@@ -168,5 +168,13 @@ describe('nextStep: ungültige Eingaben', () => {
     expect(() => stepAnswers(content, [{ taskId: 'v-coding', optionId: 'x' }])).toThrow('unbekannte Option x');
     const wrong: StepAnswer = { phase: 'discovery', taskId: 'v-coding', level: 3 };
     expect(() => nextStep(content, 0, [wrong])).toThrow('Phase');
+    const unknown: StepAnswer = { phase: 'discovery', taskId: 'nope', level: 0 };
+    expect(() =>
+      nextStep(
+        content,
+        0,
+        Array.from({ length: content.ruleset.max }, () => unknown),
+      ),
+    ).toThrow('unbekannte Aufgabe nope');
   });
 });

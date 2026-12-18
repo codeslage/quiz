@@ -71,15 +71,15 @@ function levelFor(profile: Profile, role: Role, task: HeroTask, given: readonly 
 }
 
 // Spielt ein Profil bis zum Ende; die Antwortregel wählt je Aufgabe die Option mit der verlangten Stufe.
-function play(profile: Profile, rotation: number, resolved: Profile): Answer[] {
+function play(rotation: number, resolved: Profile): Answer[] {
   const answers: Answer[] = [];
   for (let step = nextStep(content, rotation, []); step.kind === 'task';) {
     const { task } = step;
     const wanted = levelFor(resolved, task.role, task, answers);
     const option = task.options.find((o) => o.level === wanted);
-    if (!option) throw new Error(`${profile.id}: ${task.id} hat keine Option mit Stufe ${wanted}`);
+    if (!option) throw new Error(`${resolved.id}: ${task.id} hat keine Option mit Stufe ${wanted}`);
     answers.push({ taskId: task.id, optionId: option.id });
-    if (answers.length > ruleset.max) throw new Error(`${profile.id}: mehr als ${ruleset.max} Aufgaben`);
+    if (answers.length > ruleset.max) throw new Error(`${resolved.id}: mehr als ${ruleset.max} Aufgaben`);
     step = nextStep(content, rotation, stepAnswers(content, answers));
   }
   return answers;
@@ -101,7 +101,7 @@ function resolve(profile: Profile, rotation: number): { profile: Profile; names:
 describe.each(profiles)('Referenzprofil $id $name', (profile) => {
   it.each(roles.map((_, rotation) => rotation))('Rotation %i: Aufgabenzahl und Hero Card', (rotation) => {
     const { profile: resolved, names } = resolve(profile, rotation);
-    const answers = play(profile, rotation, resolved);
+    const answers = play(rotation, resolved);
     const card = heroCard(content, answers, '1');
     const expected = profile.expected.card;
     expect(answers).toHaveLength(profile.expected.tasks);
@@ -113,7 +113,7 @@ describe.each(profiles)('Referenzprofil $id $name', (profile) => {
     }
     const sorted = (list: readonly string[]) => list.map((r) => names[r] ?? r).sort();
     const shown = card.profile.kind === 'roles' ? card.profile.roles : [];
-    expect(card.profile.kind).toBe(shown.length > 0 ? 'roles' : 'open');
+    expect(card.profile.kind).toBe('roles');
     expect(
       shown
         .filter((r) => r.competence === 'bestätigt')

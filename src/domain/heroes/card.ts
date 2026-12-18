@@ -70,11 +70,16 @@ function cardRole(content: PublishedContent, role: Role, kind: 'hero' | 'rising'
 // contentVersion: Bezeichnung des Inhaltsstands, die der Aufrufer aus der Datenbank kennt (nicht Teil des Inhalts).
 export function heroCard(content: PublishedContent, answers: readonly Answer[], contentVersion: string): HeroCard {
   const { evidence, validation } = collect(content, answers);
+  // Fehlt für eine Rolle eine Discovery-Antwort zu Interesse oder Erfahrung, wird die Card abgelehnt, egal welches
+  // Profil sie hat (Review T-06, Befund 4).
+  for (const role of roles) {
+    word(interestWords, evidence[role].interest, role);
+    word(experienceWords, evidence[role].experience, role);
+  }
   const shown = roles.flatMap((role) => {
     const kind = classify(evidence[role], validation[role].competence, content.ruleset);
     return kind ? [cardRole(content, role, kind, evidence[role])] : [];
   });
-  // Immer gebildet: Fehlt für eine Rolle die Discovery-Antwort, wird die Card abgelehnt, egal welches Profil sie hat.
   const interests = roles.map((role) => ({
     role,
     interest: word(interestWords, evidence[role].interest, role),
