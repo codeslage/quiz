@@ -17,7 +17,7 @@ Methode:
 | Spec    | Arbeit    | 2026-12-18 14:40 | 2026-12-18 15:19 | 0:39  | Bestandsaufnahme, Entwurf, Reviews und Korrekturen                                       |
 | Spec    | Wartezeit | 2026-12-18 15:19 | 2026-12-18 15:47 | 0:28  | Bis zur ersten Zeitablesung nach Freigabe einschließlich möglicher Sitzungsunterbrechung |
 | Clarify | Arbeit    | 2026-12-18 15:47 | 2026-12-18 15:48 | 0:01  | Vier Entscheidungen dokumentiert                                                         |
-| Plan    | Arbeit    | 2026-12-18 15:48 | offen            | offen | Architekturplanung                                                                       |
+| Plan    | Arbeit    | 2026-12-18 15:48 | 2026-12-18 16:03 | 0:15  | Architekturplanung und Reviews                                                           |
 
 ## Summen
 
@@ -25,4 +25,4 @@ Methode:
 | ------- | ------ | --------- | ------ |
 | Spec    | 0:39   | 0:28      | 1:07   |
 | Clarify | 0:01   | 0:00      | 0:01   |
-| Plan    | offen  | 0:00      | offen  |
+| Plan    | 0:15   | 0:00      | 0:15   |
