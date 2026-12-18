@@ -5,6 +5,8 @@
 
 Die Admin-Oberfläche des Quiz (`/admin`) ist nur nach Anmeldung mit Google erreichbar, und nur für Konten, die in `ADMIN_EMAILS` stehen und bei Google bestätigt sind. Dafür braucht das Quiz einen eigenen OAuth-Client.
 
+Die Redaktion von AI Heroes (`/heroes/admin`, Anmeldung unter `/heroes/admin/login`) nutzt denselben OAuth-Client, prüft aber nur `HEROES_TEAM_EMAILS` (ADR 0005, AK-26). Ein Konto wird angelegt, wenn es in einer der beiden Listen steht; Zugang bekommt es nur zum Bereich seiner Liste.
+
 ## 1. OAuth-Client anlegen (Google Cloud Console)
 
 1. <https://console.cloud.google.com/> mit dem codeslage-Konto öffnen, oben ein Projekt wählen oder ein neues anlegen, z. B. „codeslage-quiz“.
@@ -26,6 +28,7 @@ In `~/Developer/codeslage/quiz/.env` (Vorlage: `.env.example`):
 GOOGLE_CLIENT_ID=<Client-ID aus Schritt 1>
 GOOGLE_CLIENT_SECRET=<Clientschlüssel aus Schritt 1>
 ADMIN_EMAILS=<deine codeslage-Adresse>
+HEROES_TEAM_EMAILS=<Adressen des Beratungsteams, durch Kommas getrennt>
 BETTER_AUTH_URL=http://127.0.0.1:3100
 BETTER_AUTH_SECRET=<Ausgabe von: openssl rand -hex 32>
 ```

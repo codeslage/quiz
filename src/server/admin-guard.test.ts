@@ -18,3 +18,23 @@ describe('guardFor', () => {
     expect(guardFor(path)).toBe('open');
   });
 });
+
+// AK-26, ADR 0005: Redaktion und Aktionen von AI Heroes nur für das Beratungsteam, die eigene Anmeldeseite offen.
+describe('guardFor bei AI Heroes', () => {
+  it.each([
+    '/heroes/admin',
+    '/heroes/admin/',
+    '/heroes/admin/customers',
+    '/api/heroes/admin',
+    '/api/heroes/admin/contacts/1',
+  ])('schützt %s für das Beratungsteam', (path) => {
+    expect(guardFor(path)).toBe('heroes');
+  });
+
+  it.each(['/heroes/admin/login', '/heroes/admin/login/', '/heroes/demo', '/api/heroes/step', '/heroes/administrator'])(
+    'lässt %s offen',
+    (path) => {
+      expect(guardFor(path)).toBe('open');
+    },
+  );
+});

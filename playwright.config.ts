@@ -19,8 +19,10 @@ export default defineConfig({
   workers: 1,
   webServer: {
     // Eigenes Compose-Projekt: E2E schreibt nie in die lokal gepflegten Daten (eigenes Volume).
-    // Eigenes Admin-Konto für E2E, unabhängig von ADMIN_EMAILS in der lokalen .env.
-    command: 'ADMIN_EMAILS=e2e-admin@example.org RATE_LIMIT_PUBLIC=1000 docker compose -p quiz-e2e up --build',
+    // Eigene Konten für E2E (Quiz-Admin und Beratungsteam), unabhängig von der lokalen .env.
+    command:
+      'ADMIN_EMAILS=e2e-admin@example.org HEROES_TEAM_EMAILS=e2e-team@example.org RATE_LIMIT_PUBLIC=1000 ' +
+      'docker compose -p quiz-e2e up --build',
     url: `http://127.0.0.1:${PORT}/health`,
     reuseExistingServer: false,
     timeout: 300_000,
