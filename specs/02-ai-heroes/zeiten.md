@@ -29,6 +29,8 @@ Methode:
 | T-02    | Arbeit    | 2026-12-18 17:04 | 2026-12-18 17:14 | 0:10  | Vergleichslauf Sonnet und Umstellung der Modellwahl                                      |
 | T-01–04 | Arbeit    | 2026-12-18 17:14 | 2026-12-18 17:18 | 0:04  | Review PR-1a und Befunde eingearbeitet                                                   |
 | T-05    | Wartezeit | 2026-12-18 17:18 | 2026-12-18 17:18 | 0:00  | Freigabe des Demo-Inhalts durch den Inhaber, unverändert                                 |
+| T-06/07 | Arbeit    | 2026-12-18 17:19 | 2026-12-18 17:27 | 0:08  | Opus-Agent statt Astra, gemeinsames Modul evidence.ts                                    |
+| T-08    | Arbeit    | 2026-12-18 17:27 | 2026-12-18 17:30 | 0:03  | Sonnet-Agent, alle 10 Profile × 8 Rotationen grün                                        |
 
 ## Summen
 
@@ -45,3 +47,5 @@ Methode:
 | T-04    | 0:06   | 0:00      | 0:06   |
 | T-01–04 | 0:04   | 0:00      | 0:04   |
 | T-05    | 0:00   | 0:00      | 0:00   |
+| T-06/07 | 0:08   | 0:00      | 0:08   |
+| T-08    | 0:03   | 0:00      | 0:03   |
