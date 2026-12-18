@@ -32,6 +32,8 @@ Methode:
 | T-06/07 | Arbeit    | 2026-12-18 17:19 | 2026-12-18 17:27 | 0:08  | Opus-Agent statt Astra, gemeinsames Modul evidence.ts                                                |
 | T-08    | Arbeit    | 2026-12-18 17:27 | 2026-12-18 17:30 | 0:03  | Sonnet-Agent, alle 10 Profile × 8 Rotationen grün                                                    |
 | T-06–08 | Arbeit    | 2026-12-18 19:40 | 2026-12-18 19:44 | 0:04  | Review PR-1b (zweiter Lauf nach Opus-Limit 17:31–19:40, Pause zählt nicht) und Befunde eingearbeitet |
+| T-10    | Arbeit    | 2026-12-18 20:33 | 2026-12-18 20:36 | 0:03  | Sonnet-Agent                                                                                         |
+| T-09/12 | Arbeit    | 2026-12-18 20:36 | 2026-12-18 20:43 | 0:07  | Opus-Agent statt Astra; Integrationstests gegen Wegwerf-Postgres                                     |
 
 ## Summen
 
@@ -51,3 +53,7 @@ Methode:
 | T-06/07 | 0:08   | 0:00      | 0:08   |
 | T-08    | 0:03   | 0:00      | 0:03   |
 | T-06–08 | 0:04   | 0:00      | 0:04   |
+| T-10    | 0:03   | 0:00      | 0:03   |
+| T-09/12 | 0:07   | 0:00      | 0:07   |
+
+Nicht gemessen: Wartezeit auf die Entscheidung zu Push und PRs sowie Push und Öffnen von #31–#33 (zwischen 19:44 und 20:33, Uhr nicht abgelesen).
