@@ -12,12 +12,17 @@ Methode:
 - **Summen:** Unter der Tabelle stehen je Stufe bzw. Task Arbeit, Wartezeit und Gesamt.
 - **Auswertung:** Das **Ist ist die Gesamtzeit** (Arbeit + Wartezeit), weil auch das Soll die Abstimmung enthält. Die Summe je Task wird auf Viertelstunden gerundet (mindestens 0,25 h) und in `tasks.md` als Ist eingetragen. Retro und eine spätere Abrechnung weisen Arbeit und Wartezeit zusätzlich getrennt aus; dafür zählen die genauen Minuten aus dieser Tabelle.
 
-| Was  | Art    | Start            | Ende             | Dauer | Bemerkung                                          |
-| ---- | ------ | ---------------- | ---------------- | ----- | -------------------------------------------------- |
-| Spec | Arbeit | 2026-12-18 14:40 | 2026-12-18 15:19 | 0:39  | Bestandsaufnahme, Entwurf, Reviews und Korrekturen |
+| Was     | Art       | Start            | Ende             | Dauer | Bemerkung                                                                                |
+| ------- | --------- | ---------------- | ---------------- | ----- | ---------------------------------------------------------------------------------------- |
+| Spec    | Arbeit    | 2026-12-18 14:40 | 2026-12-18 15:19 | 0:39  | Bestandsaufnahme, Entwurf, Reviews und Korrekturen                                       |
+| Spec    | Wartezeit | 2026-12-18 15:19 | 2026-12-18 15:47 | 0:28  | Bis zur ersten Zeitablesung nach Freigabe einschließlich möglicher Sitzungsunterbrechung |
+| Clarify | Arbeit    | 2026-12-18 15:47 | 2026-12-18 15:48 | 0:01  | Vier Entscheidungen dokumentiert                                                         |
+| Plan    | Arbeit    | 2026-12-18 15:48 | offen            | offen | Architekturplanung                                                                       |
 
 ## Summen
 
-| Was  | Arbeit | Wartezeit | Gesamt |
-| ---- | ------ | --------- | ------ |
-| Spec | 0:39   | 0:00      | 0:39   |
+| Was     | Arbeit | Wartezeit | Gesamt |
+| ------- | ------ | --------- | ------ |
+| Spec    | 0:39   | 0:28      | 1:07   |
+| Clarify | 0:01   | 0:00      | 0:01   |
+| Plan    | offen  | 0:00      | offen  |
