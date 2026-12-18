@@ -85,3 +85,7 @@ Qwen
 Astra
 Missionstexte
 Fristtests
+Teamrunde
+teamrunde
+einarbeitung
+Erklärvideo
