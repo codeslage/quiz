@@ -17,6 +17,8 @@ COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/dist dist
 COPY src src
 COPY drizzle drizzle
+# Freigegebener Demo-Inhalt für HEROES_DEMO=true (AK-36); liest src/server/heroes/demo.ts beim Start.
+COPY seed/ai-heroes-demo/content.json seed/ai-heroes-demo/content.json
 USER node
 EXPOSE 3100
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \

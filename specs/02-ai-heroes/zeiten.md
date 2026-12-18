@@ -35,6 +35,7 @@ Methode:
 | T-10    | Arbeit    | 2026-12-18 20:33 | 2026-12-18 20:36 | 0:03  | Sonnet-Agent                                                                                         |
 | T-09/12 | Arbeit    | 2026-12-18 20:36 | 2026-12-18 20:43 | 0:07  | Opus-Agent statt Astra; Integrationstests gegen eine temporäre Postgres                              |
 | T-11    | Arbeit    | 2026-12-18 20:43 | 2026-12-18 20:49 | 0:06  | Opus-Agent statt Astra; E2E gegen temporäre Postgres                                                 |
+| T-13    | Arbeit    | 2026-12-18 20:49 | 2026-12-18 20:55 | 0:06  | Opus-Agent statt Astra                                                                               |
 
 ## Summen
 
