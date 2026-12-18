@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadAuthConfig, loadConfig, loadPublicConfig } from './config.ts';
+import { loadAuthConfig, loadConfig, loadHeroesConfig, loadPublicConfig } from './config.ts';
 
 describe('loadConfig', () => {
   it('liest eine gültige Umgebung', () => {
@@ -79,6 +79,34 @@ describe('loadAuthConfig', () => {
     expect(() => loadAuthConfig({ ...env, ADMIN_EMAILS: 'keine-adresse' })).toThrow(/ADMIN_EMAILS/);
     expect(() => loadAuthConfig({ ...env, GOOGLE_CLIENT_SECRET: '' })).toThrow(
       expect.objectContaining({ message: expect.not.stringContaining('client-secret') }),
+    );
+  });
+});
+
+describe('loadHeroesConfig', () => {
+  const env = { HEROES_TEAM_EMAILS: 'Team@Example.com, zweite@example.org' };
+
+  it('liest die Adressen klein geschrieben und getrimmt, Demo standardmäßig aus', () => {
+    expect(loadHeroesConfig(env)).toEqual({
+      teamEmails: ['team@example.com', 'zweite@example.org'],
+      demo: false,
+    });
+  });
+
+  it('liest HEROES_DEMO nur als true oder false', () => {
+    expect(loadHeroesConfig({ ...env, HEROES_DEMO: 'true' }).demo).toBe(true);
+    expect(loadHeroesConfig({ ...env, HEROES_DEMO: 'false' }).demo).toBe(false);
+    expect(() => loadHeroesConfig({ ...env, HEROES_DEMO: 'ja' })).toThrow(/HEROES_DEMO/);
+  });
+
+  it('nennt eine fehlende oder leere Liste mit Namen', () => {
+    expect(() => loadHeroesConfig({})).toThrow(/HEROES_TEAM_EMAILS/);
+    expect(() => loadHeroesConfig({ HEROES_TEAM_EMAILS: '' })).toThrow(/HEROES_TEAM_EMAILS/);
+  });
+
+  it('lehnt eine ungültige Adresse in der Liste ab', () => {
+    expect(() => loadHeroesConfig({ HEROES_TEAM_EMAILS: 'team@example.com, keine-adresse' })).toThrow(
+      /HEROES_TEAM_EMAILS/,
     );
   });
 });
