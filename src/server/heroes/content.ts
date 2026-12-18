@@ -34,6 +34,13 @@ function renamed(ids: Map<string, string>, id: string): string {
 
 // Redaktionelle IDs (z. B. `coding-comp-1`, `best`) verraten Rolle und Bewertung; im Inhaltsstand stehen deshalb
 // nur zufällige UUIDs, die Bezüge auf Missionen und Kontexte werden mitgezogen.
+// Gemischt werden nur Kompetenz-Optionen, damit die beste Antwort keinen festen Platz hat. Interesse und Erfahrung
+// sind Skalen („sehr gern“ … „eher nicht“) und behalten ihre Reihenfolge (Entscheidung des Inhabers, 2026-12-18).
+function mixOptions(t: HeroTask, random: RandomInt): HeroTask['options'] {
+  const options = t.options.map((o) => ({ ...o, id: randomUUID() }));
+  return t.dimension === 'competence' ? shuffle(options, random) : options;
+}
+
 function anonymize(content: PublishedContent, random: RandomInt): PublishedContent {
   const missionIds = newIds(content.missions);
   const contextIds = newIds(content.contexts);
@@ -42,10 +49,7 @@ function anonymize(content: PublishedContent, random: RandomInt): PublishedConte
     id: randomUUID(),
     missionId: renamed(missionIds, t.missionId),
     ...(t.contextId === undefined ? {} : { contextId: renamed(contextIds, t.contextId) }),
-    options: shuffle(
-      t.options.map((o) => ({ ...o, id: randomUUID() })),
-      random,
-    ),
+    options: mixOptions(t, random),
   });
   return {
     ...content,

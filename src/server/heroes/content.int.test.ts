@@ -67,16 +67,21 @@ describe('publishContent', () => {
     expect(after[0]).toEqual(before[0]);
   });
 
-  it('mischt die Optionen nur nach der Zufallsquelle, nicht nach der Bewertung', async () => {
+  it('mischt nur Kompetenz-Optionen, nach der Zufallsquelle statt nach der Bewertung; Skalen bleiben fest', async () => {
     const position = async (random: (max: number) => number) => {
       const result = await publishContent(db.orm, customerId, draft(), random);
       if (!result.ok) throw new Error('Veröffentlichen fehlgeschlagen');
       const [row] = await db.orm.select().from(heroContentVersions).where(eq(heroContentVersions.id, result.id));
       const content = HeroPublishable.parse(row?.content);
-      return content.tasks.map((t) => t.options.map((o) => o.level));
+      const levels = (competence: boolean) =>
+        content.tasks
+          .filter((t) => (t.dimension === 'competence') === competence)
+          .map((t) => String(t.options.map((o) => o.level)));
+      return { competence: new Set(levels(true)), scales: new Set(levels(false)) };
     };
-    // Im Testinhalt stehen die Stufen 3, 2, 1, 0; „first“ ergibt je Aufgabe dieselbe Drehung.
-    expect(new Set((await position(last)).map(String))).toEqual(new Set(['3,2,1,0']));
-    expect(new Set((await position(first)).map(String))).toEqual(new Set(['2,1,0,3']));
+    // Im Testinhalt stehen die Stufen 3, 2, 1, 0; „first“ ergibt je Kompetenzaufgabe dieselbe Drehung.
+    expect(await position(last)).toEqual({ competence: new Set(['3,2,1,0']), scales: new Set(['3,2,1,0']) });
+    // Interesse und Erfahrung sind Skalen („sehr gern“ … „eher nicht“), ihre Reihenfolge bleibt (Entscheidung Inhaber).
+    expect(await position(first)).toEqual({ competence: new Set(['2,1,0,3']), scales: new Set(['3,2,1,0']) });
   });
 });

@@ -26,7 +26,7 @@ Das Spiel ist adaptiv: Welche Aufgabe als Nächstes kommt, hängt von den bisher
 
 - Ein Schritt rechnet höchstens 48 Antworten nach. Das ist vernachlässigbar.
 - Neu laden oder Schließen der Seite beendet das Spiel ohne Spuren. Das ist gewollt.
-- Beim Veröffentlichen ersetzt der Server redaktionelle IDs für Aufgaben und Optionen durch zufällige UUIDs und mischt die Optionen unabhängig von ihrer Bewertung. Diese Zuordnung bleibt im Inhaltsstand stabil.
+- Beim Veröffentlichen ersetzt der Server redaktionelle IDs für Aufgaben und Optionen durch zufällige UUIDs und mischt die Optionen von Kompetenzaufgaben unabhängig von ihrer Bewertung. Interesse und Erfahrung sind Skalen und behalten ihre Reihenfolge (Nachtrag 2026-12-18, Entscheidung des Inhabers). Diese Zuordnung bleibt im Inhaltsstand stabil.
 - Die Rotation der Rollenreihenfolge (0–7) wählt der Server zufällig beim Laden der Startseite und schickt sie mit. Sie ist kein Merkmal einer Person, und eine manipulierte Rotation ändert nur die Reihenfolge.
 - Die Erstspiel-Angabe bleibt eine Selbstauskunft (Spec, Frage 5). Ein wiederholt gesendeter Abschluss zählt erneut. Dagegen helfen das Rate-Limit je IP, die Meldeschwelle (ADR 0007) und der Hinweis im Bericht.
 - Die Hero Card ist eine Funktion der Antworten je Aufgabe, nicht ihrer Reihenfolge. Rotation und Ablauf ändern sie nicht (AK-16).
