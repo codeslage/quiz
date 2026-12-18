@@ -201,17 +201,17 @@ Keine. Gebraucht werden nur Pakete, die das Repo schon hat.
 
 ## Schritte (je ein PR)
 
-Jeder PR erhält ein unabhängiges Review durch Claude Opus 5.5 in frischem Kontext. Qwen4 übernimmt nur abgegrenzte Routineaufgaben. Bei Problemen übernimmt Claude Sonnet 5.5.
+Jeder PR erhält ein unabhängiges Review durch Claude Opus 5.5 in frischem Kontext. Claude Sonnet 5.5 übernimmt abgegrenzte Routineaufgaben (bis 2026-12-18 war dafür Qwen4 vorgesehen; ersetzt nach dem Vergleich bei T-02). Hat Astra 6.3 kein Kontingent, übernimmt Claude.
 
 ### Schritt 1 – Regelwerk, Inhalt und Ablauf (rein)
 
-**Modellwahl** – Astra 6.3 für Regelwerk und Ablauf, Qwen4 für vorgegebene Testfälle, Opus 5.5 für Missionstexte.
+**Modellwahl** – Astra 6.3 für Regelwerk und Ablauf, Sonnet 5.5 für vorgegebene Testfälle, Opus 5.5 für Missionstexte.
 
 `ruleset.ts`, `content.ts` (beide Stufen mit allen Prüfungen), `engine.ts`, `card.ts`; Demo-Inhalt mit fiktivem Kunden (8 Rollen × mindestens 6 Aufgaben); Referenzprofile P1–P10. Wird der PR zu groß: 1a Regelwerk und Inhalt, 1b Ablauf, Card und Profile. → AK-3, AK-4, AK-5, AK-6, AK-9, AK-10, AK-11, AK-12, AK-13, AK-16, AK-27, AK-28 (jeweils Unit)
 
 ### Schritt 2 – Bereich, Tabellen, Zugang
 
-**Modellwahl** – Astra 6.3 für Zugänge und Migration, Qwen4 für einfache Konfigurationstests.
+**Modellwahl** – Astra 6.3 für Zugänge und Migration, Sonnet 5.5 für einfache Konfigurationstests.
 
 Migration der `hero_`-Tabellen, Importgrenzen in `eslint.project.js`, `HEROES_TEAM_EMAILS` in Konfiguration, Auth-Hook, Guard und Middleware, leere Startseite der Redaktion. Schwärzen im Log, `HEROES_DEMO` in `start.ts` und Compose, Runbook-Abschnitt. → AK-26, AK-33 (Schema), AK-35, AK-36 (Start)
 
@@ -229,7 +229,7 @@ Reveal, Hero Card mit Druck-Stil, Fragen zur Rolle je Rolle, Einladung zu Commun
 
 ### Schritt 5 – Zählen
 
-**Modellwahl** – Astra 6.3 für Zählung und Transaktionen, Qwen4 für Grenzwerttests.
+**Modellwahl** – Astra 6.3 für Zählung und Transaktionen, Sonnet 5.5 für Grenzwerttests.
 
 Abschluss zählt Discovery-Zellen nur bei Erstspiel und offener Gruppe, Meldeschwelle, Rate-Limit für Abschlüsse, keine Logs bei Erfolg. → AK-24 (Zählung, Meldeschwelle), AK-33
 
@@ -241,19 +241,19 @@ Formular nach der Einladung (Rollen nicht vorausgewählt, zwei getrennte Einwill
 
 ### Schritt 7 – Redaktion und Veröffentlichen
 
-**Modellwahl** – Astra 6.3 für Redaktion, Qwen4 für einfache Feldprüfungen.
+**Modellwahl** – Astra 6.3 für Redaktion, Sonnet 5.5 für einfache Feldprüfungen.
 
 Kunden anlegen (mit Beratungsende), Formulare für Story, Missionen, Kontexte, Aufgaben und Rollen-Texte, Entwurf speichern, Veröffentlichen mit Gründen je Feld, Versionsliste. Wird der PR zu groß: 7a Formulare, 7b Veröffentlichen. → AK-27, AK-28 (Integration), AK-29, AK-32 (Redaktion)
 
 ### Schritt 8 – Gruppen und Abschlussbericht
 
-**Modellwahl** – Astra 6.3 für Berichte und Freigabe, Qwen4 für vorgegebene Berichtstests.
+**Modellwahl** – Astra 6.3 für Berichte und Freigabe, Sonnet 5.5 für vorgegebene Berichtstests.
 
 Gruppen anlegen (an den neuesten Inhaltsstand gebunden), Link anzeigen und neu erzeugen, Archivieren mit Bestätigung des Teilnahmeschlusses, die den Bericht erzeugt und die Zähler löscht. Bericht ansehen, Prüfung bei Sperre, Freigabe mit Token, Management-Seite, endgültiges Löschen mit Bestätigungsseite. → AK-21, AK-22, AK-23, AK-24 (Bericht), AK-25, AK-30, AK-31
 
 ### Schritt 9 – Löschfristen
 
-**Modellwahl** – Astra 6.3 für Löschlogik, Qwen4 für Fristtests.
+**Modellwahl** – Astra 6.3 für Löschlogik, Sonnet 5.5 für Fristtests.
 
 Löschlauf beim Start und täglich: Gruppen samt Zählern und Berichten nach `engagement_ends_on`, Kontaktanfragen zwölf Monate nach `last_contact_at`; das Protokoll enthält nur Anzahlen, Fehler werden protokolliert. → AK-34
 
