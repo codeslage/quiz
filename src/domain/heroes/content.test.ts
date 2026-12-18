@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HeroDraft, HeroPublishable, type HeroContent } from './content.ts';
 import { dimensions, roles, ruleset } from './ruleset.ts';
@@ -165,5 +166,30 @@ describe('HeroDraft', () => {
     const content = validContent();
     content.tasks[0]!.options[0]!.level = 4;
     expect(HeroDraft.safeParse(content).success).toBe(false);
+  });
+});
+
+// AK-28, AK-36: Der Demo-Inhalt ist veröffentlichbar und hält die Redaktionsregel aus dem Plan ein
+// (Kompetenzfall ≤ 80 Wörter, Option ≤ 20, Rückmeldung ≤ 40).
+describe('Demo-Inhalt seed/ai-heroes-demo', () => {
+  const demo: unknown = JSON.parse(
+    readFileSync(new URL('../../../seed/ai-heroes-demo/content.json', import.meta.url), 'utf8'),
+  );
+  const words = (text: string) => text.trim().split(/\s+/).length;
+
+  it('besteht HeroPublishable mit 48 Aufgaben', () => {
+    const content = HeroPublishable.parse(demo);
+    expect(content.tasks).toHaveLength(ruleset.max);
+  });
+
+  it('hält die Wortgrenzen der Redaktionsregel ein', () => {
+    const tooLong = HeroPublishable.parse(demo).tasks.flatMap((task) => [
+      ...(task.dimension === 'competence' && words(task.text) > 80 ? [`${task.id}: Fall`] : []),
+      ...task.options.filter((o) => words(o.text) > 20).map((o) => `${o.id}: Option`),
+      ...(task.feedback && words(task.feedback.better) + words(task.feedback.reason) > 40
+        ? [`${task.id}: Rückmeldung`]
+        : []),
+    ]);
+    expect(tooLong).toEqual([]);
   });
 });
