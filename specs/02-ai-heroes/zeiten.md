@@ -18,6 +18,8 @@ Methode:
 | Spec    | Wartezeit | 2026-12-18 15:19 | 2026-12-18 15:47 | 0:28  | Bis zur ersten Zeitablesung nach Freigabe einschließlich möglicher Sitzungsunterbrechung |
 | Clarify | Arbeit    | 2026-12-18 15:47 | 2026-12-18 15:48 | 0:01  | Vier Entscheidungen dokumentiert                                                         |
 | Plan    | Arbeit    | 2026-12-18 15:48 | 2026-12-18 16:03 | 0:15  | Architekturplanung und Reviews                                                           |
+| Plan    | Wartezeit | 2026-12-18 16:03 | 2026-12-18 16:31 | 0:28  | Freigabe                                                                                 |
+| Tasks   | Arbeit    | 2026-12-18 16:32 | offen            | offen | Modellwahl und Aufgaben                                                                  |
 
 ## Summen
 
@@ -25,4 +27,5 @@ Methode:
 | ------- | ------ | --------- | ------ |
 | Spec    | 0:39   | 0:28      | 1:07   |
 | Clarify | 0:01   | 0:00      | 0:01   |
-| Plan    | 0:15   | 0:00      | 0:15   |
+| Plan    | 0:15   | 0:28      | 0:43   |
+| Tasks   | offen  | 0:00      | offen  |

@@ -1,6 +1,6 @@
 # 02 – AI Heroes: Plan
 
-> Status: **Entwurf**
+> Status: **Freigegeben** am 2026-12-18 durch den Inhaber
 > Stand: 2026-12-18 (Stufe 3)
 > Bezug: `spec.md` (Status: Geklärt, freigegeben am 2026-12-18), `CONSTITUTION.md` (v1.1.0), ADR 0005–0008 (neu) sowie ADR 0001–0004 in `docs/adr/`; `specs/01-quiz/plan.md` (Stand `main` nach PR-6)
 > SDD-Stufe: 3 Plan
@@ -147,7 +147,7 @@ Annahmen: Interesse 15 s, Erfahrung 10 s, Kompetenz mit Rückmeldung 35–45 s; 
 
 Für den Pilot werden Interesse und Erfahrung je Tätigkeit direkt hintereinander als zwei kurze Einzelentscheidungen ohne zusätzliche Zwischenseite präsentiert. Beide bleiben getrennt bewertet. Die Testspiele erfassen zusätzlich die Dauer je Phase, um gezielt lange Texte zu kürzen, bevor die Zahl der Kompetenzfälle sinkt.
 
-Damit das reicht, gilt als Redaktionsregel: Kompetenzfall höchstens 80 Wörter, Optionen höchstens 20 Wörter, Rückmeldung höchstens 40 Wörter. Die Länge zeigt die Redaktion als Hinweis an, sie blockiert nicht. Gemessen wird in den Testspielen nach AK-11 von außen mit der Stoppuhr, nie in der App. Ist der Median länger als 20 Minuten, ist der Hebel _k_ = 2. Das ist eine Wertänderung (Klasse K) und ergibt _max_ = 40, ca. 19–23 Minuten, allerdings ohne Vertiefung.
+Damit das reicht, gilt als Redaktionsregel: Kompetenzfall höchstens 80 Wörter, Optionen höchstens 20 Wörter, Rückmeldung höchstens 40 Wörter. Die Länge zeigt die Redaktion als Hinweis an, sie blockiert nicht. Gemessen wird in den Testspielen nach AK-11 von außen mit der Stoppuhr, nie in der App. Im Pilot bleiben alle 32–48 Aufgaben möglich. Die geschätzten 15–29 Minuten sind akzeptiert. Auch bei längeren Spielen bewerten wir zuerst Spielfluss und Rückmeldungen, bevor wir den Umfang ändern.
 
 ### Hero Card (`card.ts`)
 
@@ -201,43 +201,65 @@ Keine. Gebraucht werden nur Pakete, die das Repo schon hat.
 
 ## Schritte (je ein PR)
 
+Jeder PR erhält ein unabhängiges Review durch Claude Opus 5.5 in frischem Kontext. Qwen4 übernimmt nur abgegrenzte Routineaufgaben. Bei Problemen übernimmt Claude Sonnet 5.5.
+
 ### Schritt 1 – Regelwerk, Inhalt und Ablauf (rein)
+
+**Modellwahl** – Astra 6.3 für Regelwerk und Ablauf, Qwen4 für vorgegebene Testfälle, Opus 5.5 für Missionstexte.
 
 `ruleset.ts`, `content.ts` (beide Stufen mit allen Prüfungen), `engine.ts`, `card.ts`; Demo-Inhalt mit fiktivem Kunden (8 Rollen × mindestens 6 Aufgaben); Referenzprofile P1–P10. Wird der PR zu groß: 1a Regelwerk und Inhalt, 1b Ablauf, Card und Profile. → AK-3, AK-4, AK-5, AK-6, AK-9, AK-10, AK-11, AK-12, AK-13, AK-16, AK-27, AK-28 (jeweils Unit)
 
 ### Schritt 2 – Bereich, Tabellen, Zugang
 
+**Modellwahl** – Astra 6.3 für Zugänge und Migration, Qwen4 für einfache Konfigurationstests.
+
 Migration der `hero_`-Tabellen, Importgrenzen in `eslint.project.js`, `HEROES_TEAM_EMAILS` in Konfiguration, Auth-Hook, Guard und Middleware, leere Startseite der Redaktion. Schwärzen im Log, `HEROES_DEMO` in `start.ts` und Compose, Runbook-Abschnitt. → AK-26, AK-33 (Schema), AK-35, AK-36 (Start)
 
 ### Schritt 3 – Spielen
+
+**Modellwahl** – Astra 6.3 für Spielablauf und Oberfläche.
 
 Startseite mit Hinweis und Erstspiel-Frage, `POST /api/heroes/step` mit Nachrechnen, Spielablauf im Browser (Mission, Aufgabe, Rückmeldung, Fokus, Tastatur, reduzierte Bewegung, neutraler Seitentitel). Noch ohne Zählen. → AK-1, AK-2, AK-3, AK-5, AK-7, AK-8, AK-10 (E2E), AK-32 (Spiel), AK-37
 
 ### Schritt 4 – Hero Card und Einladung
 
+**Modellwahl** – Astra 6.3 für Oberfläche, Opus 5.5 für Einladungstexte.
+
 Reveal, Hero Card mit Druck-Stil, Fragen zur Rolle je Rolle, Einladung zu Community und Mentoring mit gleichwertigem „Heute nicht“. Ablehnen wird nicht gesendet. → AK-13, AK-14, AK-15, AK-17
 
 ### Schritt 5 – Zählen
+
+**Modellwahl** – Astra 6.3 für Zählung und Transaktionen, Qwen4 für Grenzwerttests.
 
 Abschluss zählt Discovery-Zellen nur bei Erstspiel und offener Gruppe, Meldeschwelle, Rate-Limit für Abschlüsse, keine Logs bei Erfolg. → AK-24 (Zählung, Meldeschwelle), AK-33
 
 ### Schritt 6 – Kontaktanfragen
 
+**Modellwahl** – Astra 6.3 für Datenschutz und Kontaktablauf.
+
 Formular nach der Einladung (Rollen nicht vorausgewählt, zwei getrennte Einwilligungen), `POST /api/heroes/contact`, Liste und Detail für das Beratungsteam, Weitergabe erfassen, Widerruf, „Empfänger informiert“, Löschen auf Wunsch. → AK-18, AK-19, AK-20, AK-34 (Löschen auf Wunsch)
 
 ### Schritt 7 – Redaktion und Veröffentlichen
+
+**Modellwahl** – Astra 6.3 für Redaktion, Qwen4 für einfache Feldprüfungen.
 
 Kunden anlegen (mit Beratungsende), Formulare für Story, Missionen, Kontexte, Aufgaben und Rollen-Texte, Entwurf speichern, Veröffentlichen mit Gründen je Feld, Versionsliste. Wird der PR zu groß: 7a Formulare, 7b Veröffentlichen. → AK-27, AK-28 (Integration), AK-29, AK-32 (Redaktion)
 
 ### Schritt 8 – Gruppen und Abschlussbericht
 
+**Modellwahl** – Astra 6.3 für Berichte und Freigabe, Qwen4 für vorgegebene Berichtstests.
+
 Gruppen anlegen (an den neuesten Inhaltsstand gebunden), Link anzeigen und neu erzeugen, Archivieren mit Bestätigung des Teilnahmeschlusses, die den Bericht erzeugt und die Zähler löscht. Bericht ansehen, Prüfung bei Sperre, Freigabe mit Token, Management-Seite, endgültiges Löschen mit Bestätigungsseite. → AK-21, AK-22, AK-23, AK-24 (Bericht), AK-25, AK-30, AK-31
 
 ### Schritt 9 – Löschfristen
 
+**Modellwahl** – Astra 6.3 für Löschlogik, Qwen4 für Fristtests.
+
 Löschlauf beim Start und täglich: Gruppen samt Zählern und Berichten nach `engagement_ends_on`, Kontaktanfragen zwölf Monate nach `last_contact_at`; das Protokoll enthält nur Anzahlen, Fehler werden protokolliert. → AK-34
 
 ### Schritt 10 – Lokale Abnahme
+
+**Modellwahl** – Astra 6.3 für Integration und lokale Abnahme.
 
 Runbook `docs/runbooks/ai-heroes-lokal.md` mit Demo-Link, Redaktion, Bericht und Testspielen. Manuelle Protokolle: lokaler Start auf dem Mac, Bildschirmleser, Druck und PDF, Testspiele nach AK-11 mit vorher festgelegten Erwartungen, nur Abweichungen und Entscheidungen, ohne Personenbezug. → AK-11 (manuell), AK-15 (manuell), AK-36, AK-37 (manuell)
 
@@ -310,7 +332,7 @@ Drei Ebenen wie in Plan 01: **Unit** (`*.test.ts`), **Integration** gegen Postgr
 
 ## Risiken
 
-- **Spieldauer:** Mindestens 32 Aufgaben sind durch die Spec vorgegeben (alle Dimensionen je Rolle, Gegenprobe je Rolle). Die Höchstdauer liegt bei etwa 24–29 Minuten. Gegenmittel sind Längenregeln in der Redaktion, Messung in den Testspielen und als Hebel _k_ = 2.
+- **Spieldauer:** Mindestens 32 Aufgaben sind durch die Spec vorgegeben (alle Dimensionen je Rolle, Gegenprobe je Rolle). Die Höchstdauer liegt bei etwa 24–29 Minuten. Die Testspiele prüfen Dauer und Spielfluss ohne feste Zeitgrenze.
 - **Schwellen ohne Daten:** Die Startwerte sind nur rechnerisch begründet. Ohne Validation-Bestätigung ist das Band für Rising Hero schmal (5–6 von 9 Stufenpunkten). Die Testspiele (AK-11) sind die erste Prüfung.
 - **Kleine Gruppen:** Mit vier Stufen je Zeile sind bei 10–25 Erstspielen viele Felder unterdrückt, und der Bericht ist dünn. Falls nötig, lässt sich die Darstellung auf zwei Bänder zusammenfassen. Das wäre eine Wertänderung im Bericht, keine Spec-Änderung.
 - **Selbstauskunft und Wiederholung:** Wiederholt gesendete Abschlüsse mit „erstes Spiel“ zählen. Gegenmittel sind Rate-Limit, Meldeschwelle und Hinweis im Bericht. Ganz ausschließen lässt sich das ohne Wiedererkennung nicht (Spec).

@@ -1,6 +1,6 @@
 # ADR 0007 – AI Heroes: Auswertung nur aus Zählern und einem Abschlussbericht
 
-> Status: **Vorgeschlagen** · Stand: 2026-12-18
+> Status: **Angenommen** am 2026-12-18 mit der Planfreigabe · Stand: 2026-12-18
 > Bezug: `specs/02-ai-heroes/spec.md` (AK-21 bis AK-25, AK-30, AK-31, AK-33, AK-34, Fragen 4–7), `specs/02-ai-heroes/plan.md`; ADR 0004, ADR 0006; Constitution V, VIII, XI
 
 ## Kontext

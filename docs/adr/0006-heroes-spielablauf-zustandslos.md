@@ -1,6 +1,6 @@
 # ADR 0006 – AI Heroes: zustandsloser Spielablauf auf dem Server, Regelwerk als versionierter Code
 
-> Status: **Vorgeschlagen** · Stand: 2026-12-18
+> Status: **Angenommen** am 2026-12-18 mit der Planfreigabe · Stand: 2026-12-18
 > Bezug: `specs/02-ai-heroes/spec.md` (R1–R6, AK-3 bis AK-9, AK-16, AK-28, AK-33), `specs/02-ai-heroes/plan.md`; ADR 0003, ADR 0005; Constitution VII, VIII, XI
 
 ## Kontext

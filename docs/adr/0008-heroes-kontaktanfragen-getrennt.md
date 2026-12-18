@@ -1,6 +1,6 @@
 # ADR 0008 – AI Heroes: Kontaktanfragen getrennt von Spieldaten
 
-> Status: **Vorgeschlagen** · Stand: 2026-12-18
+> Status: **Angenommen** am 2026-12-18 mit der Planfreigabe · Stand: 2026-12-18
 > Bezug: `specs/02-ai-heroes/spec.md` (AK-17 bis AK-20, AK-26, AK-34, Frage 7), `specs/02-ai-heroes/plan.md`; ADR 0005, ADR 0007; Constitution VII, VIII, IX
 
 ## Kontext

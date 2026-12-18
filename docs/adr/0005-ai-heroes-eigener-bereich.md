@@ -1,6 +1,6 @@
 # ADR 0005 – AI Heroes als eigener Bereich in der Quiz-App
 
-> Status: **Vorgeschlagen** · Stand: 2026-12-18
+> Status: **Angenommen** am 2026-12-18 mit der Planfreigabe · Stand: 2026-12-18
 > Bezug: `specs/02-ai-heroes/spec.md` (AK-26, AK-35, AK-36, Frage 1, Abgrenzung zu Spec 01), `specs/02-ai-heroes/plan.md`; ADR 0001–0004; Constitution XI, XIII, XV
 
 ## Kontext
