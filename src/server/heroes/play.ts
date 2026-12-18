@@ -2,7 +2,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import type { Db } from '../../db/client.ts';
 import { heroContentVersions, heroGroups } from '../../db/schema.ts';
 import { heroCard, type HeroCard } from '../../domain/heroes/card.ts';
-import { HeroDraft, type HeroTask, type PublishedContent } from '../../domain/heroes/content.ts';
+import { HeroDraft, type HeroContent, type HeroTask, type PublishedContent } from '../../domain/heroes/content.ts';
 import { nextStep, stepAnswers, type Step, type StepAnswer } from '../../domain/heroes/engine.ts';
 import type { Answer } from '../../domain/heroes/evidence.ts';
 import { StepRequest } from '../../domain/heroes/requests.ts';
@@ -43,6 +43,13 @@ async function openGroupContent(db: Db, code: string) {
   const content = HeroDraft.parse(row.content);
   if (!content.ruleset) throw new Error(`Inhaltsstand ${row.number} ohne Regelwerk`);
   return { content: { ...content, ruleset: content.ruleset }, version: String(row.number) };
+}
+
+// Startseite `/heroes/<code>` (AK-1): Story einer offenen Gruppe. Ungültig, unbekannt oder geschlossen ergibt
+// dasselbe undefined und damit dieselbe 404.
+export async function playStory(db: Db, code: string): Promise<HeroContent['story'] | undefined> {
+  if (!StepRequest.shape.code.safeParse(code).success) return undefined;
+  return (await openGroupContent(db, code))?.content.story;
 }
 
 type Replay = { ok: true; step: Step; last: HeroTask | undefined } | { ok: false; reason: string };

@@ -14,3 +14,20 @@ export function demoGroup(): Promise<{ groups: number; versions: number; open: b
     return row ?? { groups: 0, versions: 0, open: false };
   });
 }
+
+// Geschlossene Gruppe auf dem Inhaltsstand der Demo-Gruppe (AK-1: geschlossener Link → 404).
+export function insertClosedGroup(code: string): Promise<void> {
+  return withSql(async (sql) => {
+    await sql`delete from hero_groups where play_code = ${code}`;
+    await sql`
+      insert into hero_groups (customer_id, content_version_id, label, play_code, closed_at)
+      select customer_id, content_version_id, 'E2E geschlossen', ${code}, now()
+      from hero_groups where play_code = ${DEMO_PLAY_CODE}`;
+  });
+}
+
+export function removeGroup(code: string): Promise<void> {
+  return withSql(async (sql) => {
+    await sql`delete from hero_groups where play_code = ${code}`;
+  });
+}

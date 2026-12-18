@@ -10,7 +10,7 @@ import type { Level } from '../../domain/heroes/ruleset.ts';
 import { testContent } from '../../domain/heroes/test-content.ts';
 import { loadConfig } from '../config.ts';
 import { publishContent } from './content.ts';
-import { playStep } from './play.ts';
+import { playStep, playStory } from './play.ts';
 
 // T-14 (AK-3, AK-7, AK-10, AK-32): Der Server rechnet den Ablauf bei jedem Schritt nach. Die Antwort enthält nur
 // Anzeigetexte, nie Rolle, Phase, Dimension, Stufe oder redaktionelle IDs; am Ende dieselbe Card wie heroCard.
@@ -211,5 +211,16 @@ describe('playStep: Ablehnungen (AK-32)', () => {
     ]);
     const text = lines.join('\n');
     for (const secret of [OPEN, CLOSED, a!.taskId, a!.optionId]) expect(text).not.toContain(secret);
+  });
+});
+
+// T-15 (AK-1): Die Startseite zeigt die Story nur für offene Gruppen; alles andere ergibt dieselbe 404.
+describe('playStory', () => {
+  it('liefert die Story einer offenen Gruppe', async () => {
+    expect(await playStory(db, OPEN)).toEqual(content.story);
+  });
+
+  it.each(['UNBEKANNT2', CLOSED, 'offen23456', 'ZU KURZ'])('liefert für %s nichts', async (code) => {
+    expect(await playStory(db, code)).toBeUndefined();
   });
 });
