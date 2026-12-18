@@ -40,6 +40,8 @@ Methode:
 
 | T-17 | Arbeit | 2026-12-18 22:12 | 2026-12-18 22:15 | 0:03 | Sicherheit und Tastaturtests |
 
+| T-14–17 | Arbeit | 2026-12-18 22:15 | 2026-12-18 22:18 | 0:03 | Review, Korrekturen und Nachprüfung durch Astra wegen Opus-Limit |
+
 ## Summen
 
 | Was     | Arbeit | Wartezeit | Gesamt |
@@ -64,6 +66,7 @@ Methode:
 | T-13    | 0:06   | 0:00      | 0:06   |
 | T-09–13 | 0:05   | 0:00      | 0:05   |
 | T-17    | 0:03   | 0:00      | 0:03   |
+| T-14–17 | 0:03   | 0:00      | 0:03   |
 
 Für T-14 bis T-16 fehlen genaue Startzeiten nach dem Sitzungswechsel.
 
