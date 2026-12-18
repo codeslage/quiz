@@ -26,8 +26,74 @@ interface Game {
 type StepResult = { ok: true; body: StepBody } | { ok: false; message: string };
 
 const FALLBACK = 'Der nächste Schritt konnte nicht geladen werden.';
-const isStepBody = (body: unknown): body is StepBody =>
-  typeof body === 'object' && body !== null && ['task', 'card'].includes((body as { kind?: unknown }).kind as string);
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+const hasText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
+const hasIdAndText = (value: unknown) => isRecord(value) && hasText(value.id) && hasText(value.text);
+
+function isInterest(value: unknown): value is Record<string, unknown> {
+  return (
+    isRecord(value) &&
+    roles.some((role) => role === value.role) &&
+    hasText(value.interest) &&
+    ['eher nicht', 'eher weniger', 'gern', 'sehr gern'].includes(value.interest)
+  );
+}
+
+function isCard(card: unknown): card is HeroCard {
+  if (
+    !isRecord(card) ||
+    !hasText(card.contentVersion) ||
+    !hasText(card.rulesetVersion) ||
+    card.notice !== 'Orientierung, keine Beurteilung' ||
+    !isRecord(card.profile)
+  )
+    return false;
+  return isProfile(card.profile);
+}
+
+function isProfile(profile: Record<string, unknown>): boolean {
+  if (profile.kind === 'open') {
+    return (
+      Array.isArray(profile.interests) &&
+      profile.interests.length === roles.length &&
+      profile.interests.every((entry: unknown) => isInterest(entry) && hasText(entry.offer))
+    );
+  }
+  return (
+    profile.kind === 'roles' &&
+    Array.isArray(profile.roles) &&
+    profile.roles.length > 0 &&
+    profile.roles.every(
+      (entry: unknown) =>
+        isInterest(entry) &&
+        hasText(entry.nextStep) &&
+        (entry.competence === 'bestätigt' || entry.competence === 'im Aufbau') &&
+        hasText(entry.experience) &&
+        ['noch nie', 'ein- oder zweimal', 'ab und zu', 'regelmäßig'].includes(entry.experience),
+    )
+  );
+}
+
+const isFeedback = (value: unknown) => isRecord(value) && hasText(value.better) && hasText(value.reason);
+
+function isStepBody(body: unknown): body is StepBody {
+  if (!isRecord(body)) return false;
+  const { feedback, mission, task } = body;
+  if (feedback !== undefined && !isFeedback(feedback)) return false;
+  if (body.kind === 'card') return isCard(body.card);
+  return body.kind === 'task' && isRecord(mission) && hasText(mission.title) && hasText(mission.intro) && isTask(task);
+}
+
+function isTask(task: unknown): task is Task {
+  return (
+    isRecord(task) &&
+    hasIdAndText(task) &&
+    Array.isArray(task.options) &&
+    task.options.length >= 2 &&
+    task.options.every(hasIdAndText)
+  );
+}
 
 async function requestStep(game: Game, answers: Answer[]): Promise<StepResult> {
   try {
@@ -37,8 +103,8 @@ async function requestStep(game: Game, answers: Answer[]): Promise<StepResult> {
       body: JSON.stringify({ code: game.code, rotation: game.rotation, firstPlay: game.firstPlay, answers }),
     });
     const body: unknown = await response.json().catch(() => ({}));
-    if (response.ok && isStepBody(body)) return { ok: true, body };
-    const error = (body as { error?: unknown }).error;
+    if (response.ok) return isStepBody(body) ? { ok: true, body } : { ok: false, message: FALLBACK };
+    const error = isRecord(body) ? body.error : undefined;
     return { ok: false, message: typeof error === 'string' ? error : `${FALLBACK} (Fehler ${response.status})` };
   } catch (error) {
     console.error('heroes step failed', error);
@@ -90,7 +156,14 @@ async function answer(game: Game, choice: Answer, status: HTMLElement): Promise<
   game.panel.removeAttribute('aria-busy');
   if (!result.ok) {
     const retry = el('button', { class: 'hp-btn hp-ghost', attrs: { type: 'button' } }, ['Erneut versuchen']);
-    retry.addEventListener('click', () => void answer(game, choice, status));
+    retry.addEventListener(
+      'click',
+      () => {
+        retry.disabled = true;
+        void answer(game, choice, status);
+      },
+      { once: true },
+    );
     status.replaceChildren(el('p', { class: 'hp-error', attrs: { role: 'alert' } }, [result.message]), retry);
     retry.focus();
     return;
