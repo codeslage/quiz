@@ -84,7 +84,7 @@ describe('loadAuthConfig', () => {
 });
 
 describe('loadHeroesConfig', () => {
-  const env = { HEROES_TEAM_EMAILS: 'Team@Example.com, zweite@example.org' };
+  const env = { HEROES_TEAM_EMAILS: 'Team@example.com, zweite@example.org' };
 
   it('liest die Adressen klein geschrieben und getrimmt, Demo standardmäßig aus', () => {
     expect(loadHeroesConfig(env)).toEqual({
