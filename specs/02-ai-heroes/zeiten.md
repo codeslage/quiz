@@ -36,6 +36,7 @@ Methode:
 | T-09/12 | Arbeit    | 2026-12-18 20:36 | 2026-12-18 20:43 | 0:07  | Opus-Agent statt Astra; Integrationstests gegen eine temporäre Postgres                              |
 | T-11    | Arbeit    | 2026-12-18 20:43 | 2026-12-18 20:49 | 0:06  | Opus-Agent statt Astra; E2E gegen temporäre Postgres                                                 |
 | T-13    | Arbeit    | 2026-12-18 20:49 | 2026-12-18 20:55 | 0:06  | Opus-Agent statt Astra                                                                               |
+| T-09–13 | Arbeit    | 2026-12-18 20:55 | 2026-12-18 21:00 | 0:05  | Review PR-2 und Befunde eingearbeitet, Docker-Build geprüft                                          |
 
 ## Summen
 
@@ -57,5 +58,8 @@ Methode:
 | T-06–08 | 0:04   | 0:00      | 0:04   |
 | T-10    | 0:03   | 0:00      | 0:03   |
 | T-09/12 | 0:07   | 0:00      | 0:07   |
+| T-11    | 0:06   | 0:00      | 0:06   |
+| T-13    | 0:06   | 0:00      | 0:06   |
+| T-09–13 | 0:05   | 0:00      | 0:05   |
 
 Nicht gemessen: Wartezeit auf die Entscheidung zu Push und PRs sowie Push und Öffnen von #31–#33 (zwischen 19:44 und 20:33, Uhr nicht abgelesen).

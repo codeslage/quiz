@@ -73,6 +73,12 @@ describe('Importgrenzen von AI Heroes', () => {
     ['src/server/groups.ts', '../domain/heroes/engine.ts'],
     ['src/server/runs.ts', './heroes/play.ts'],
     ['src/server/compare.ts', './heroes/reports.ts'],
+    ['src/client/play.ts', '../domain/heroes/engine.ts'],
+    ['src/pages/q/probe.astro', '../../server/heroes/content.ts'],
+    ['src/pages/api/runs.ts', '../../server/heroes/demo.ts'],
+    ['src/components/probe.astro', '../domain/heroes/card.ts'],
+    ['src/middleware.ts', './server/heroes/content.ts'],
+    ['src/layouts/Base.astro', '../domain/heroes/ruleset.ts'],
   ])('meldet in %s den Import von %s (Quiz → Heroes)', async (file, source) => {
     expect(await restrictsImport(file, source)).toBe(true);
   });
@@ -100,6 +106,7 @@ describe('Importgrenzen innerhalb von AI Heroes', () => {
     ['src/server/heroes/reports.ts', '../../domain/heroes/report.ts'],
     ['src/server/heroes/contacts.ts', '../../db/schema.ts'],
     ['src/server/runs.ts', './log.ts'],
+    ['src/start.ts', './server/heroes/demo.ts'],
   ])('lässt in %s den Import von %s zu', async (file, source) => {
     expect(await restrictsImport(file, source)).toBe(false);
   });

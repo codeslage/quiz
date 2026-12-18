@@ -47,14 +47,21 @@ const noSibling = (name) => ({
 export default [
   { ignores: ['.astro/**', 'dist/**', 'playwright-report/**', 'test-results/**'] },
   ...astro.configs.recommended,
-  ...Object.keys(layers).map((layer) => ({ files: [`src/${layer}/**`], rules: restrict(layer) })),
+  // Quiz-Seite: Außerhalb der heroes/-Ordner importiert nichts aus AI Heroes (Review T-09, Befund 2). Einzige
+  // Ausnahme ist src/start.ts, das beim Start alle Bereiche zusammensteckt.
+  ...Object.keys(layers).map((layer) => ({
+    files: [`src/${layer}/**`],
+    ignores: [`src/${layer}/**/heroes/**`],
+    rules: restrict(layer, noHeroes),
+  })),
+  {
+    files: ['src/*.ts', 'src/layouts/**'],
+    ignores: ['src/start.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [noHeroes] }] },
+  },
   ...['domain', 'client', 'server', 'pages'].map((layer) => ({
     files: [`src/${layer}/**/heroes/**`],
     rules: restrict(layer, noQuiz),
-  })),
-  ...Object.entries(quizModules).map(([layer, names]) => ({
-    files: names.flatMap((name) => [`src/${layer}/${name}.ts`, `src/${layer}/${name}.*.ts`]),
-    rules: restrict(layer, noHeroes),
   })),
   { files: ['src/server/heroes/reports.ts'], rules: restrict('server', noQuiz, noSibling('contacts')) },
   { files: ['src/server/heroes/contacts.ts'], rules: restrict('server', noQuiz, noSibling('reports')) },
