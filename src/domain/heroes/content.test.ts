@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { HeroDraft, HeroPublishable, type HeroContent } from './content.ts';
+import { HeroDraft, HeroPublishable, publishIssues as rulesetIssues, type HeroContent } from './content.ts';
 import { dimensions, roles, ruleset } from './ruleset.ts';
 
 // AK-3, AK-27, AK-28: Regeln 1–6 aus dem Plan, Fehler mit Pfad und Grund.
@@ -129,10 +129,21 @@ describe('HeroPublishable, Regeln 4–6', () => {
   });
 
   it('Regel 5: lehnt Inhalt ab, dessen schlimmster Fall nicht in max passt', () => {
-    expect(publishIssues((c) => (c.ruleset = { ...ruleset, max: 47 }))).toEqual([
-      'tasks: schlimmster Fall 48 Aufgaben, erlaubt sind 47',
+    expect(rulesetIssues(validContent(), { ...ruleset, max: 47 })).toEqual([
+      { path: ['tasks'], message: 'schlimmster Fall 48 Aufgaben, erlaubt sind 47' },
     ]);
+  });
+});
+
+describe('HeroPublishable, Regelwerk und IDs', () => {
+  it('prüft immer gegen ruleset.ts, ein mitgeliefertes Regelwerk steuert nichts', () => {
     expect(publishIssues((c) => (c.ruleset = { ...ruleset }))).toEqual([]);
+    const lowered = publishIssues((c) => {
+      c.tasks = c.tasks.filter((t) => !t.id.endsWith('-deep'));
+      c.ruleset = { ...ruleset, k: 1 };
+    });
+    expect(lowered).toContain('tasks: Exploration: coding braucht 2 Kompetenzaufgaben');
+    expect(lowered).toContain('ruleset: weicht vom Regelwerk 1.0.0 ab');
   });
 
   it('Regel 6: verlangt Texte für alle acht Rollen', () => {
@@ -146,6 +157,10 @@ describe('HeroPublishable, Regeln 4–6', () => {
   it('Regel 6: lehnt leere Texte ab', () => {
     expect(publishIssues((c) => (c.roles[2]!.offer = ' '))).toEqual(['roles.2.offer: darf nicht leer sein']);
     expect(publishIssues((c) => (c.story.notice = ''))).toEqual(['story.notice: darf nicht leer sein']);
+  });
+
+  it('prüft IDs je Art, gleiche ID für Mission und Kontext ist erlaubt', () => {
+    expect(publishIssues((c) => (c.contexts[0]!.id = c.missions[0]!.id))).not.toContain('contexts.0.id: ID doppelt');
   });
 
   it('lehnt doppelte IDs und unbekannte Missionen ab', () => {

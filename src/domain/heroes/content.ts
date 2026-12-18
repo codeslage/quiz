@@ -58,19 +58,22 @@ type HeroTask = HeroContent['tasks'][number];
 type Path = (string | number)[];
 type Issue = { path: Path; message: string };
 
+// Eindeutig je Art: Missionen, Kontexte, Aufgaben und Optionen werden nie verwechselt (Review PR-1a, Befund 5).
 function duplicateIds(content: HeroContent): Issue[] {
-  const seen = new Set<string>();
   const issues: Issue[] = [];
-  const check = (value: string, path: Path) => {
-    if (seen.has(value)) issues.push({ path, message: 'ID doppelt' });
-    seen.add(value);
+  const unique = (items: { id: string; path: Path }[]) => {
+    const seen = new Set<string>();
+    for (const { id: value, path } of items) {
+      if (seen.has(value)) issues.push({ path, message: 'ID doppelt' });
+      seen.add(value);
+    }
   };
-  content.missions.forEach((m, i) => check(m.id, ['missions', i, 'id']));
-  content.contexts.forEach((c, i) => check(c.id, ['contexts', i, 'id']));
-  content.tasks.forEach((t, i) => {
-    check(t.id, ['tasks', i, 'id']);
-    t.options.forEach((o, j) => check(o.id, ['tasks', i, 'options', j, 'id']));
-  });
+  unique(content.missions.map((m, i) => ({ id: m.id, path: ['missions', i, 'id'] })));
+  unique(content.contexts.map((c, i) => ({ id: c.id, path: ['contexts', i, 'id'] })));
+  unique(content.tasks.map((t, i) => ({ id: t.id, path: ['tasks', i, 'id'] })));
+  unique(
+    content.tasks.flatMap((t, i) => t.options.map((o, j) => ({ id: o.id, path: ['tasks', i, 'options', j, 'id'] }))),
+  );
   return issues;
 }
 
@@ -141,18 +144,16 @@ function discoveryRule(content: HeroContent): Issue[] {
   );
 }
 
-// Gilt das im Inhalt hinterlegte Regelwerk, sonst das aktuelle.
-const rulesOf = (content: HeroContent) => content.ruleset ?? ruleset;
-const explorationNeeded = (content: HeroContent, discoveryCompetence: number) =>
-  Math.max(1, rulesOf(content).k - discoveryCompetence);
+type Limits = Readonly<{ k: number; max: number }>;
+const explorationNeeded = (limits: Limits, discoveryCompetence: number) => Math.max(1, limits.k - discoveryCompetence);
 
 // Regel 2 (Exploration mit Gegenprobe) und Regel 3 (Validation).
-function roleCoverage(content: HeroContent): Issue[] {
+function roleCoverage(content: HeroContent, limits: Limits): Issue[] {
   return roles.flatMap((role) => {
     const issues: Issue[] = [];
     const discovery = tasksOf(content, 'discovery', role, true);
     const exploration = tasksOf(content, 'exploration', role, true);
-    const needed = explorationNeeded(content, discovery.length);
+    const needed = explorationNeeded(limits, discovery.length);
     if (exploration.length < needed) {
       issues.push({ path: ['tasks'], message: `Exploration: ${role} braucht ${needed} Kompetenzaufgaben` });
     }
@@ -168,18 +169,18 @@ function roleCoverage(content: HeroContent): Issue[] {
 }
 
 // Regel 5: Der schlimmste Fall (alle acht Rollen sind Kandidaten) passt in max (R6).
-function budgetRule(content: HeroContent): Issue[] {
+function budgetRule(content: HeroContent, limits: Limits): Issue[] {
   const worstCase = roles.reduce((sum, role) => {
     const discovery = tasksOf(content, 'discovery', role);
     const competence = discovery.filter((t) => t.dimension === 'competence').length;
     const exploration = Math.min(
       tasksOf(content, 'exploration', role, true).length,
-      explorationNeeded(content, competence),
+      explorationNeeded(limits, competence),
     );
     const validation = Math.min(tasksOf(content, 'validation', role, true).length, 1);
     return sum + discovery.length + exploration + validation;
   }, 0);
-  const { max } = rulesOf(content);
+  const { max } = limits;
   if (worstCase <= max) return [];
   return [{ path: ['tasks'], message: `schlimmster Fall ${worstCase} Aufgaben, erlaubt sind ${max}` }];
 }
@@ -198,15 +199,24 @@ function roleTexts(content: HeroContent): Issue[] {
   return issues;
 }
 
-export const HeroPublishable = HeroDraft.superRefine((content, ctx) => {
+// Ein mitgeliefertes Regelwerk darf die Prüfung nicht steuern: Geprüft wird immer gegen ruleset.ts (Review PR-1a,
+// Befund 2). Die Grenzen sind nur als Parameter offen, damit Regel 5 testbar ist.
+export function publishIssues(content: HeroContent, limits: Limits = ruleset): Issue[] {
   const issues = [
     ...duplicateIds(content),
     ...taskRules(content),
     ...discoveryRule(content),
-    ...roleCoverage(content),
-    ...budgetRule(content),
+    ...roleCoverage(content, limits),
+    ...budgetRule(content, limits),
     ...roleTexts(content),
     ...emptyTexts(content),
   ];
-  for (const issue of issues) ctx.addIssue({ code: 'custom', ...issue });
+  if (content.ruleset && JSON.stringify(content.ruleset) !== JSON.stringify(ruleset)) {
+    issues.push({ path: ['ruleset'], message: `weicht vom Regelwerk ${ruleset.version} ab` });
+  }
+  return issues;
+}
+
+export const HeroPublishable = HeroDraft.superRefine((content, ctx) => {
+  for (const issue of publishIssues(content)) ctx.addIssue({ code: 'custom', ...issue });
 });

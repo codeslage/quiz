@@ -5,7 +5,7 @@ Demo-Inhalt für AI Heroes (Spec `specs/02-ai-heroes`, Task T-04) mit einem frei
 ## Herkunft
 
 - **KI-Entwurf:** Texte, Fälle, Optionen, Stufenvorschläge und Rückmeldungen hat Claude Opus 5.5 entworfen.
-- **Freigabe offen:** Die Bewertung der Kompetenz-Optionen (Stufe 0–3) prüft der Inhaber und gibt sie frei oder passt sie an (T-05, Artikel IX). Bis dahin ist der Inhalt ein Entwurf.
+- **Freigegeben** vom Inhaber am 2026-12-18 (T-05, Artikel IX): Bewertung der Kompetenz-Optionen (Stufe 0–3), Hinweistext und erfundener Firmenname (geprüft: kein reales Unternehmen dieses Namens) unverändert übernommen.
 
 ## Aufbau
 

@@ -21,6 +21,14 @@ Methode:
 | Plan    | Wartezeit | 2026-12-18 16:03 | 2026-12-18 16:31 | 0:28  | Freigabe                                                                                 |
 | Tasks   | Arbeit    | 2026-12-18 16:32 | 2026-12-18 16:37 | 0:05  | Modellwahl und Aufgaben                                                                  |
 | Analyze | Arbeit    | 2026-12-18 16:37 | 2026-12-18 16:39 | 0:02  | Konsistenz und Abdeckung                                                                 |
+| T-01    | Arbeit    | 2026-12-18 16:39 | 2026-12-18 16:40 | 0:01  | Astra; danach Abbruch wegen Codex-Limit (Pause, zählt nicht)                             |
+| T-02    | Arbeit    | 2026-12-18 16:46 | 2026-12-18 16:47 | 0:01  | Opus übernimmt die Steuerung, Auftrag an Qwen4; Start aus dem Verlauf rekonstruiert      |
+| T-03    | Arbeit    | 2026-12-18 16:47 | 2026-12-18 16:54 | 0:07  | Opus, parallel zu Qwen (Zeit zählt hier)                                                 |
+| T-02    | Arbeit    | 2026-12-18 16:54 | 2026-12-18 16:57 | 0:03  | Prüfung, Typkorrektur, Commit 99143ce                                                    |
+| T-04    | Arbeit    | 2026-12-18 16:57 | 2026-12-18 17:03 | 0:06  | Opus-Agent, Commit 0195a1a                                                               |
+| T-02    | Arbeit    | 2026-12-18 17:04 | 2026-12-18 17:14 | 0:10  | Vergleichslauf Sonnet und Umstellung der Modellwahl                                      |
+| T-01–04 | Arbeit    | 2026-12-18 17:14 | 2026-12-18 17:18 | 0:04  | Review PR-1a und Befunde eingearbeitet                                                   |
+| T-05    | Wartezeit | 2026-12-18 17:18 | 2026-12-18 17:18 | 0:00  | Freigabe des Demo-Inhalts durch den Inhaber, unverändert                                 |
 
 ## Summen
 
@@ -31,3 +39,9 @@ Methode:
 | Plan    | 0:15   | 0:28      | 0:43   |
 | Tasks   | 0:05   | 0:00      | 0:05   |
 | Analyze | 0:02   | 0:00      | 0:02   |
+| T-01    | 0:01   | 0:00      | 0:01   |
+| T-02    | 0:14   | 0:00      | 0:14   |
+| T-03    | 0:07   | 0:00      | 0:07   |
+| T-04    | 0:06   | 0:00      | 0:06   |
+| T-01–04 | 0:04   | 0:00      | 0:04   |
+| T-05    | 0:00   | 0:00      | 0:00   |
