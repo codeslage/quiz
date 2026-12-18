@@ -12,12 +12,12 @@ Methode:
 - **Summen:** Unter der Tabelle stehen je Stufe bzw. Task Arbeit, Wartezeit und Gesamt.
 - **Auswertung:** Das **Ist ist die Gesamtzeit** (Arbeit + Wartezeit), weil auch das Soll die Abstimmung enthält. Die Summe je Task wird auf Viertelstunden gerundet (mindestens 0,25 h) und in `tasks.md` als Ist eingetragen. Retro und eine spätere Abrechnung weisen Arbeit und Wartezeit zusätzlich getrennt aus; dafür zählen die genauen Minuten aus dieser Tabelle.
 
-| Was  | Art    | Start            | Ende  | Dauer | Bemerkung                               |
-| ---- | ------ | ---------------- | ----- | ----- | --------------------------------------- |
-| Spec | Arbeit | 2026-12-18 14:40 | offen | offen | Bestandsaufnahme und fachlicher Entwurf |
+| Was  | Art    | Start            | Ende             | Dauer | Bemerkung                                          |
+| ---- | ------ | ---------------- | ---------------- | ----- | -------------------------------------------------- |
+| Spec | Arbeit | 2026-12-18 14:40 | 2026-12-18 15:19 | 0:39  | Bestandsaufnahme, Entwurf, Reviews und Korrekturen |
 
 ## Summen
 
 | Was  | Arbeit | Wartezeit | Gesamt |
 | ---- | ------ | --------- | ------ |
-| Spec | offen  | 0:00      | offen  |
+| Spec | 0:39   | 0:00      | 0:39   |
