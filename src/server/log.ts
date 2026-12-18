@@ -1,13 +1,17 @@
 // Strukturierte Logs auf die Standardausgabe (Constitution XVI). Spiel- und Auswertungslinks sind Geheimnisse:
-// Gruppen-Codes und Auswertungs-Tokens werden in jeder Zeile geschwärzt (Plan 01, Endpunkte). Geschwärzt wird
-// vor dem Serialisieren, damit die Zeile gültiges JSON bleibt.
+// Gruppen-Codes und Auswertungs-Tokens werden in jeder Zeile geschwärzt (Plan 01 und 02, Endpunkte), bei AI Heroes
+// `/heroes/<code>` und `/heroes/r/<token>` (das Token fängt REPORT_TOKEN). Redaktion (`/heroes/admin`) und API
+// (`/api/heroes/…`) tragen keine Geheimnisse im Weg und bleiben lesbar. Geschwärzt wird vor dem Serialisieren, damit
+// die Zeile gültiges JSON bleibt.
 type Level = 'info' | 'warn' | 'error';
 type Fields = Record<string, string | number | boolean | undefined>;
 
 const GROUP_CODE = /(\/q\/[^/\s?#"]+\/g\/)[^/\s?#"]+/g;
 const REPORT_TOKEN = /(\/r\/)[^/\s?#"]+/g;
+const HERO_CODE = /(?<!\/api)(\/heroes\/)(?!(?:r|admin)(?:[/\s?#"]|$))[^/\s?#"]+/g;
 
-const redact = (text: string) => text.replace(GROUP_CODE, '$1[code]').replace(REPORT_TOKEN, '$1[token]');
+const redact = (text: string) =>
+  text.replace(GROUP_CODE, '$1[code]').replace(HERO_CODE, '$1[code]').replace(REPORT_TOKEN, '$1[token]');
 
 export function formatLogLine(level: Level, msg: string, fields: Fields = {}): string {
   const safeFields = Object.fromEntries(

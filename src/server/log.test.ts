@@ -26,4 +26,21 @@ describe('formatLogLine', () => {
     const line = formatLogLine('warn', 'not found', { error: 'invalid path "/r/abc123" and "/q/quest/g/ABCDE"' });
     expect(JSON.parse(line).error).toBe('invalid path "/r/[token]" and "/q/quest/g/[code]"');
   });
+
+  it('schwärzt Spiel-Codes von AI Heroes', () => {
+    const line = formatLogLine('warn', 'not found: /heroes/K7M2QX9P4A', { path: '/heroes/K7M2QX9P4A?x=1' });
+    expect(line).not.toContain('K7M2QX9P4A');
+    expect(JSON.parse(line)).toMatchObject({ msg: 'not found: /heroes/[code]', path: '/heroes/[code]?x=1' });
+  });
+
+  it('schwärzt Berichts-Tokens von AI Heroes', () => {
+    const line = formatLogLine('warn', 'not found', { path: '/heroes/r/b3r1cht-T0k3n_xyz' });
+    expect(line).not.toContain('b3r1cht');
+    expect(JSON.parse(line).path).toBe('/heroes/r/[token]');
+  });
+
+  it('lässt Wege der Redaktion und der API von AI Heroes lesbar', () => {
+    const line = formatLogLine('warn', 'rejected', { path: '/heroes/admin/groups', api: '/api/heroes/step' });
+    expect(JSON.parse(line)).toMatchObject({ path: '/heroes/admin/groups', api: '/api/heroes/step' });
+  });
 });

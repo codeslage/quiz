@@ -7,3 +7,10 @@ a9184806f984dbc9789eeb7b15bcf7b99b009a1a:.env.example:generic-api-key:17
 a9184806f984dbc9789eeb7b15bcf7b99b009a1a:src/server/admin.test.ts:codeslage-email:9
 a9184806f984dbc9789eeb7b15bcf7b99b009a1a:src/server/config.test.ts:codeslage-email:64
 e0647a522850a587cf89b869e98d5f77ac00352c:specs/01-quiz/reviews/T-19.md:generic-api-key:11
+# Commit 71925e8 (Branch feature/ai-heroes-2, PR #34, T-10) enthielt eine Test-Adresse unter example.com mit großgeschriebener Domain: Der Test
+# prüft, dass Adressen klein geschrieben werden; die großgeschriebene Domain fällt nicht unter die Ausnahme für
+# example.com. Keine echte Adresse; die Datei ist korrigiert (nur der lokale Teil groß). Der Commit verschwindet mit
+# dem Squash-Merge von #34, danach kann die Zeile entfallen.
+71925e8388d4e6620463823e5b0cb39950d56748:src/server/config.test.ts:codeslage-email:87
+# Commit e41dac1 (PR #34) wiederholte diese Adresse im Kommentar oben; dort ersetzt. Entfällt ebenfalls nach dem Squash-Merge.
+e41dac1d1365e4bc7352c9204d63e47b7c615e72:.gitleaksignore:codeslage-email:10

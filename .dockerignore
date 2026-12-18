@@ -8,4 +8,5 @@
 !tsconfig.base.json
 !src/
 !drizzle/
+!seed/ai-heroes-demo/content.json
 src/**/*.test.ts

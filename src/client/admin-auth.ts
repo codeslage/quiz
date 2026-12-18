@@ -1,7 +1,9 @@
 import { el } from './dom.ts';
 
-// Anmelden und Abmelden für die Admin-Oberfläche über die Endpunkte von Better Auth (ADR 0002). Fehler werden
-// angezeigt, nicht verschluckt: Wer glaubt, abgemeldet zu sein, darf nicht noch eine gültige Sitzung haben (XVI).
+// Anmelden und Abmelden für die Quiz-Admin-Oberfläche und die Redaktion von AI Heroes über die Endpunkte von
+// Better Auth (ADR 0002, ADR 0005). Wohin es danach geht, steht am Knopf: `data-sign-in` nennt die Startseite des
+// Bereichs, `data-sign-out` seine Anmeldeseite. Fehler werden angezeigt, nicht verschluckt: Wer glaubt, abgemeldet
+// zu sein, darf nicht noch eine gültige Sitzung haben (XVI).
 async function post(path: string, body: object): Promise<{ ok: boolean; url?: string }> {
   try {
     const response = await fetch(path, {
@@ -24,18 +26,20 @@ function showError(text: string): void {
     ?.append(el('p', { class: 'card notice warn', attrs: { role: 'alert', 'data-auth-error': '' } }, [text]));
 }
 
-document.querySelector('[data-sign-in]')?.addEventListener('click', async () => {
+const signIn = document.querySelector<HTMLElement>('[data-sign-in]');
+signIn?.addEventListener('click', async () => {
   const result = await post('/api/auth/sign-in/social', {
     provider: 'google',
-    callbackURL: '/admin',
-    errorCallbackURL: '/admin/login',
+    callbackURL: signIn.dataset.signIn,
+    errorCallbackURL: window.location.pathname,
   });
   if (result.ok && result.url) window.location.assign(result.url);
   else showError('Die Anmeldung konnte nicht gestartet werden. Bitte später noch einmal versuchen.');
 });
 
-document.querySelector('[data-sign-out]')?.addEventListener('click', async () => {
+const signOut = document.querySelector<HTMLElement>('[data-sign-out]');
+signOut?.addEventListener('click', async () => {
   const result = await post('/api/auth/sign-out', {});
-  if (result.ok) window.location.assign('/admin/login');
+  if (result.ok) window.location.assign(signOut.dataset.signOut ?? '/');
   else showError('Abmelden ist fehlgeschlagen. Du bist noch angemeldet; bitte noch einmal versuchen.');
 });
