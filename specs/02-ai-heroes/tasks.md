@@ -14,7 +14,7 @@ Soll in Stunden (Claude, konservativ, inkl. Abstimmung, Übergabe an das ausfüh
 **Modellwahl** (Spalte „Modell“, aus den zehn Zuordnungen im Plan je Schritt):
 
 - **Astra 6.3:** Regelwerk, Ablauf, Zugänge, Migration, Spiel, Zählung, Datenschutz, Redaktion, Berichte, Löschlogik, Abnahme.
-- **Claude Sonnet 5.5:** kleine, isolierte Coding-Aufträge mit vorgegebener Schnittstelle und vorgegebenen Testfällen. Die Aufgabe nennt die Dateien, die gebraucht werden. Entscheidung des Inhabers am 2026-12-18 nach dem Vergleich bei T-02: Sonnet ersetzt Qwen4 48k in diesem Vorhaben. Beide lösten T-02, Qwens Fassung bestand die Typprüfung nicht, Sonnets schon (rund 45k Tokens, 7 s).
+- **Claude Sonnet 5.5:** kleine, isolierte Coding-Aufträge mit vorgegebener Schnittstelle und vorgegebenen Testfällen. Die Aufgabe nennt die Dateien, die gebraucht werden. Entscheidung des Inhabers am 2026-12-18 nach dem Vergleich bei T-02: Sonnet ersetzt Qwen4 48k in diesem Vorhaben. Beide lösten T-02, die Fassung von Qwen bestand die Typprüfung nicht, die von Sonnet schon (rund 45k Tokens, 7 s).
 - **Opus 5.5:** Missions- und Einladungstexte (Entwurf; Freigabe durch den Inhaber, Artikel IX).
 - **Review:** Jeder PR bekommt ein unabhängiges Review durch **Claude Opus 5.5** in frischem Kontext (`code-reviewer`), Ergebnis in `reviews/`. Der Aufwand dafür steckt im Soll der Tasks.
 
