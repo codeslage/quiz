@@ -1,0 +1,98 @@
+{
+  "profiles": [
+    {
+      "id": "P1",
+      "name": "Ein Hero",
+      "rest": { "interest": 0, "experience": 0, "competence": { "discovery": 0, "exploration": [0], "validation": 0 } },
+      "roles": {
+        "coding": { "interest": 3, "competence": { "discovery": 3, "exploration": [3], "validation": 3 } }
+      },
+      "expected": { "tasks": 34, "card": { "kind": "roles", "heroes": ["coding"], "rising": [] } }
+    },
+    {
+      "id": "P2",
+      "name": "Mehrere Heroes",
+      "rest": { "interest": 0, "experience": 0, "competence": { "discovery": 0, "exploration": [0], "validation": 0 } },
+      "roles": {
+        "coding": { "interest": 3, "competence": { "discovery": 3, "exploration": [3], "validation": 3 } },
+        "data": { "interest": 3, "competence": { "discovery": 3, "exploration": [3], "validation": 3 } }
+      },
+      "expected": { "tasks": 36, "card": { "kind": "roles", "heroes": ["coding", "data"], "rising": [] } }
+    },
+    {
+      "id": "P3",
+      "name": "Hero und Rising",
+      "rest": { "interest": 0, "experience": 0, "competence": { "discovery": 0, "exploration": [0], "validation": 0 } },
+      "roles": {
+        "coding": { "interest": 3, "competence": { "discovery": 3, "exploration": [3], "validation": 3 } },
+        "prompt": { "interest": 3, "competence": { "discovery": 2, "exploration": [2, 1], "validation": 0 } }
+      },
+      "expected": { "tasks": 36, "card": { "kind": "roles", "heroes": ["coding"], "rising": ["prompt"] } }
+    },
+    {
+      "id": "P4",
+      "name": "Nur Rising",
+      "rest": { "interest": 0, "experience": 0, "competence": { "discovery": 0, "exploration": [0], "validation": 0 } },
+      "roles": {
+        "prompt": { "interest": 2, "competence": { "discovery": 2, "exploration": [2, 2], "validation": 0 } }
+      },
+      "expected": { "tasks": 34, "card": { "kind": "roles", "heroes": [], "rising": ["prompt"] } }
+    },
+    {
+      "id": "P5",
+      "name": "Offenes Profil",
+      "rest": { "interest": 1, "experience": 1, "competence": { "discovery": 1, "exploration": [1], "validation": 1 } },
+      "roles": {},
+      "expected": { "tasks": 32, "card": { "kind": "open", "interest": "eher weniger" } }
+    },
+    {
+      "id": "P6",
+      "name": "Erste Wahl",
+      "rest": { "interest": 0, "experience": 0, "competence": { "discovery": 0, "exploration": [0], "validation": 0 } },
+      "roles": {
+        "A": { "interest": 3, "competence": { "discovery": 0, "exploration": [0], "validation": 0 } },
+        "B": { "competence": { "discovery": 3, "exploration": [3], "validation": 3 } }
+      },
+      "expected": { "tasks": 36, "card": { "kind": "roles", "heroes": ["B"], "rising": [] } }
+    },
+    {
+      "id": "P7",
+      "name": "Viel Erfahrung",
+      "rest": { "interest": 3, "experience": 3, "competence": { "discovery": 0, "exploration": [0], "validation": 0 } },
+      "roles": {},
+      "expected": { "tasks": 48, "card": { "kind": "open", "interest": "sehr gern" } }
+    },
+    {
+      "id": "P8",
+      "name": "Allrounder",
+      "rest": { "interest": 2, "experience": 0, "competence": { "discovery": 3, "exploration": [3], "validation": 3 } },
+      "roles": {},
+      "expected": {
+        "tasks": 48,
+        "card": {
+          "kind": "roles",
+          "heroes": ["automation", "coding", "process", "prompt", "data", "creative", "guardian", "ambassador"],
+          "rising": []
+        }
+      }
+    },
+    {
+      "id": "P9",
+      "name": "Validation widerspricht",
+      "rest": { "interest": 0, "experience": 0, "competence": { "discovery": 0, "exploration": [0], "validation": 0 } },
+      "roles": {
+        "coding": { "interest": 3, "competence": { "discovery": 3, "exploration": [3, 3], "validation": 0 } }
+      },
+      "expected": { "tasks": 34, "card": { "kind": "roles", "heroes": [], "rising": ["coding"] } }
+    },
+    {
+      "id": "P10",
+      "name": "Spätstarter",
+      "rest": { "interest": 0, "experience": 0, "competence": { "discovery": 0, "exploration": [0], "validation": 0 } },
+      "roles": {
+        "automation": { "interest": 0, "competence": { "discovery": 1, "exploration": [3, 3], "validation": 3 } }
+      },
+      "expected": { "tasks": 34, "card": { "kind": "roles", "heroes": ["automation"], "rising": [] } }
+    }
+  ]
+}

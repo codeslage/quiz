@@ -1,62 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HeroDraft, HeroPublishable, publishIssues as rulesetIssues, type HeroContent } from './content.ts';
-import { dimensions, roles, ruleset } from './ruleset.ts';
+import { ruleset } from './ruleset.ts';
+import { options, testContent } from './test-content.ts';
 
 // AK-3, AK-27, AK-28: Regeln 1–6 aus dem Plan, Fehler mit Pfad und Grund.
-const option = (id: string, level: number) => ({ id, text: `Option ${id}`, level });
-const options = (taskId: string) => [3, 2, 1, 0].map((l) => option(`${taskId}-o${l}`, l));
-
-function competence(id: string, missionId: string, role: (typeof roles)[number], contextId: string) {
-  return {
-    id,
-    missionId,
-    role,
-    dimension: 'competence' as const,
-    contextId,
-    text: `Aufgabe ${id}`,
-    options: options(id),
-    feedback: { better: 'So geht es besser', reason: 'Darum' },
-  };
-}
-
-// Vollständiger Pilot-Inhalt: 24 Discovery, je Rolle Gegenprobe und Vertiefung, je Rolle ein Validation-Fall.
-function validContent(): HeroContent {
-  const tasks = roles.flatMap((role) => [
-    ...dimensions
-      .filter((d) => d !== 'competence')
-      .map((dimension) => ({
-        id: `d-${role}-${dimension}`,
-        missionId: 'm-discovery',
-        role,
-        dimension,
-        text: `Frage ${role} ${dimension}`,
-        options: options(`d-${role}-${dimension}`),
-      })),
-    competence(`d-${role}-competence`, 'm-discovery', role, 'c-a'),
-    competence(`e-${role}-check`, 'm-exploration', role, 'c-b'),
-    competence(`e-${role}-deep`, 'm-exploration', role, 'c-a'),
-    competence(`v-${role}`, 'm-validation', role, 'c-b'),
-  ]);
-  return {
-    story: { title: 'Titel', intro: 'Einleitung', notice: 'Hinweis' },
-    missions: (['discovery', 'exploration', 'validation'] as const).map((phase) => ({
-      id: `m-${phase}`,
-      phase,
-      title: `Mission ${phase}`,
-      intro: 'Los geht es',
-    })),
-    contexts: [
-      { id: 'c-a', name: 'Kundenanfrage' },
-      { id: 'c-b', name: 'Monatsabschluss' },
-    ],
-    tasks,
-    roles: roles.map((role) => ({ role, nextStep: `Nächster Schritt ${role}`, offer: `Angebot ${role}` })),
-  };
-}
-
 function publishIssues(change: (content: HeroContent) => void): string[] {
-  const content = validContent();
+  const content = testContent();
   change(content);
   const result = HeroPublishable.safeParse(content);
   return result.success ? [] : result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
@@ -67,7 +17,7 @@ const removeTask = (c: HeroContent, id: string) => c.tasks.splice(taskIndex(c, i
 
 describe('HeroPublishable, Regeln 1–3', () => {
   it('nimmt einen vollständigen Pilot-Inhalt mit 48 Aufgaben an', () => {
-    expect(validContent().tasks).toHaveLength(ruleset.max);
+    expect(testContent().tasks).toHaveLength(ruleset.max);
     expect(publishIssues(() => undefined)).toEqual([]);
   });
 
@@ -75,7 +25,7 @@ describe('HeroPublishable, Regeln 1–3', () => {
     expect(publishIssues((c) => removeTask(c, 'd-coding-interest'))).toEqual([
       'tasks: Discovery: coding/interest braucht genau eine Aufgabe, hat 0',
     ]);
-    const extra = { ...validContent().tasks[0]!, id: 'd-extra', options: options('d-extra') };
+    const extra = { ...testContent().tasks[0]!, id: 'd-extra', options: options('d-extra') };
     expect(publishIssues((c) => c.tasks.push(extra))).toContain(
       'tasks: Discovery: automation/interest braucht genau eine Aufgabe, hat 2',
     );
@@ -129,7 +79,7 @@ describe('HeroPublishable, Regeln 4–6', () => {
   });
 
   it('Regel 5: lehnt Inhalt ab, dessen schlimmster Fall nicht in max passt', () => {
-    expect(rulesetIssues(validContent(), { ...ruleset, max: 47 })).toEqual([
+    expect(rulesetIssues(testContent(), { ...ruleset, max: 47 })).toEqual([
       { path: ['tasks'], message: 'schlimmster Fall 48 Aufgaben, erlaubt sind 47' },
     ]);
   });
@@ -171,14 +121,14 @@ describe('HeroPublishable, Regelwerk und IDs', () => {
 
 describe('HeroDraft', () => {
   it('nimmt einen Entwurf mit Lücken an, der nicht veröffentlicht werden kann', () => {
-    const draft = { ...validContent(), tasks: [], roles: [] };
+    const draft = { ...testContent(), tasks: [], roles: [] };
     expect(HeroDraft.safeParse(draft).success).toBe(true);
     expect(HeroPublishable.safeParse(draft).success).toBe(false);
   });
 
   it('lehnt unbekannte Felder und Stufen außerhalb 0–3 ab', () => {
-    expect(HeroDraft.safeParse({ ...validContent(), extra: 1 }).success).toBe(false);
-    const content = validContent();
+    expect(HeroDraft.safeParse({ ...testContent(), extra: 1 }).success).toBe(false);
+    const content = testContent();
     content.tasks[0]!.options[0]!.level = 4;
     expect(HeroDraft.safeParse(content).success).toBe(false);
   });

@@ -43,8 +43,9 @@ src/
 ├─ domain/heroes/          # rein, ohne I/O
 │  ├─ ruleset.ts           # 8 Rollen, Regelwerk R1–R6 mit Version und Startwerten (Brüche)
 │  ├─ content.ts           # Zod: HeroDraft, HeroPublishable (Regeln aus AK-3, AK-27, AK-28)
+│  ├─ evidence.ts          # Stufen je Rolle, Kandidat und R1–R3 an einer Stelle (von engine und card genutzt)
 │  ├─ engine.ts            # nextStep(content, rotation, answers) → Aufgabe | Ende (R6, AK-3–AK-9)
-│  ├─ card.ts              # heroCard(content, answers) → Hero Card (R1–R5, AK-10–AK-16)
+│  ├─ card.ts              # heroCard(content, answers, contentVersion) → Hero Card (R1–R5, AK-10–AK-16)
 │  ├─ tally.ts             # Discovery-Antworten → Zählzellen (AK-21, AK-33)
 │  ├─ report.ts            # Zellen → Bericht: Mindestzahl, Zellgrenze, Gegenunterdrückung, Rundung (AK-22, AK-23)
 │  └─ requests.ts          # Zod: Schritt- und Kontaktanfrage (AK-32)

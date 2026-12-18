@@ -54,7 +54,9 @@ export const HeroDraft = z.strictObject({
 });
 
 export type HeroContent = z.infer<typeof HeroDraft>;
-type HeroTask = HeroContent['tasks'][number];
+export type HeroTask = HeroContent['tasks'][number];
+// Veröffentlichter Inhaltsstand: Das Regelwerk ist gesetzt; Ablauf und Hero Card rechnen nur damit (AK-16).
+export type PublishedContent = HeroContent & { ruleset: NonNullable<HeroContent['ruleset']> };
 type Path = (string | number)[];
 type Issue = { path: Path; message: string };
 

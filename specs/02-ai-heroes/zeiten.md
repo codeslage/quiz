@@ -12,23 +12,26 @@ Methode:
 - **Summen:** Unter der Tabelle stehen je Stufe bzw. Task Arbeit, Wartezeit und Gesamt.
 - **Auswertung:** Das **Ist ist die Gesamtzeit** (Arbeit + Wartezeit), weil auch das Soll die Abstimmung enthält. Die Summe je Task wird auf Viertelstunden gerundet (mindestens 0,25 h) und in `tasks.md` als Ist eingetragen. Retro und eine spätere Abrechnung weisen Arbeit und Wartezeit zusätzlich getrennt aus; dafür zählen die genauen Minuten aus dieser Tabelle.
 
-| Was     | Art       | Start            | Ende             | Dauer | Bemerkung                                                                                |
-| ------- | --------- | ---------------- | ---------------- | ----- | ---------------------------------------------------------------------------------------- |
-| Spec    | Arbeit    | 2026-12-18 14:40 | 2026-12-18 15:19 | 0:39  | Bestandsaufnahme, Entwurf, Reviews und Korrekturen                                       |
-| Spec    | Wartezeit | 2026-12-18 15:19 | 2026-12-18 15:47 | 0:28  | Bis zur ersten Zeitablesung nach Freigabe einschließlich möglicher Sitzungsunterbrechung |
-| Clarify | Arbeit    | 2026-12-18 15:47 | 2026-12-18 15:48 | 0:01  | Vier Entscheidungen dokumentiert                                                         |
-| Plan    | Arbeit    | 2026-12-18 15:48 | 2026-12-18 16:03 | 0:15  | Architekturplanung und Reviews                                                           |
-| Plan    | Wartezeit | 2026-12-18 16:03 | 2026-12-18 16:31 | 0:28  | Freigabe                                                                                 |
-| Tasks   | Arbeit    | 2026-12-18 16:32 | 2026-12-18 16:37 | 0:05  | Modellwahl und Aufgaben                                                                  |
-| Analyze | Arbeit    | 2026-12-18 16:37 | 2026-12-18 16:39 | 0:02  | Konsistenz und Abdeckung                                                                 |
-| T-01    | Arbeit    | 2026-12-18 16:39 | 2026-12-18 16:40 | 0:01  | Astra; danach Abbruch wegen Codex-Limit (Pause, zählt nicht)                             |
-| T-02    | Arbeit    | 2026-12-18 16:46 | 2026-12-18 16:47 | 0:01  | Opus übernimmt die Steuerung, Auftrag an Qwen4; Start aus dem Verlauf rekonstruiert      |
-| T-03    | Arbeit    | 2026-12-18 16:47 | 2026-12-18 16:54 | 0:07  | Opus, parallel zu Qwen (Zeit zählt hier)                                                 |
-| T-02    | Arbeit    | 2026-12-18 16:54 | 2026-12-18 16:57 | 0:03  | Prüfung, Typkorrektur, Commit 99143ce                                                    |
-| T-04    | Arbeit    | 2026-12-18 16:57 | 2026-12-18 17:03 | 0:06  | Opus-Agent, Commit 0195a1a                                                               |
-| T-02    | Arbeit    | 2026-12-18 17:04 | 2026-12-18 17:14 | 0:10  | Vergleichslauf Sonnet und Umstellung der Modellwahl                                      |
-| T-01–04 | Arbeit    | 2026-12-18 17:14 | 2026-12-18 17:18 | 0:04  | Review PR-1a und Befunde eingearbeitet                                                   |
-| T-05    | Wartezeit | 2026-12-18 17:18 | 2026-12-18 17:18 | 0:00  | Freigabe des Demo-Inhalts durch den Inhaber, unverändert                                 |
+| Was     | Art       | Start            | Ende             | Dauer | Bemerkung                                                                                            |
+| ------- | --------- | ---------------- | ---------------- | ----- | ---------------------------------------------------------------------------------------------------- |
+| Spec    | Arbeit    | 2026-12-18 14:40 | 2026-12-18 15:19 | 0:39  | Bestandsaufnahme, Entwurf, Reviews und Korrekturen                                                   |
+| Spec    | Wartezeit | 2026-12-18 15:19 | 2026-12-18 15:47 | 0:28  | Bis zur ersten Zeitablesung nach Freigabe einschließlich möglicher Sitzungsunterbrechung             |
+| Clarify | Arbeit    | 2026-12-18 15:47 | 2026-12-18 15:48 | 0:01  | Vier Entscheidungen dokumentiert                                                                     |
+| Plan    | Arbeit    | 2026-12-18 15:48 | 2026-12-18 16:03 | 0:15  | Architekturplanung und Reviews                                                                       |
+| Plan    | Wartezeit | 2026-12-18 16:03 | 2026-12-18 16:31 | 0:28  | Freigabe                                                                                             |
+| Tasks   | Arbeit    | 2026-12-18 16:32 | 2026-12-18 16:37 | 0:05  | Modellwahl und Aufgaben                                                                              |
+| Analyze | Arbeit    | 2026-12-18 16:37 | 2026-12-18 16:39 | 0:02  | Konsistenz und Abdeckung                                                                             |
+| T-01    | Arbeit    | 2026-12-18 16:39 | 2026-12-18 16:40 | 0:01  | Astra; danach Abbruch wegen Codex-Limit (Pause, zählt nicht)                                         |
+| T-02    | Arbeit    | 2026-12-18 16:46 | 2026-12-18 16:47 | 0:01  | Opus übernimmt die Steuerung, Auftrag an Qwen4; Start aus dem Verlauf rekonstruiert                  |
+| T-03    | Arbeit    | 2026-12-18 16:47 | 2026-12-18 16:54 | 0:07  | Opus, parallel zu Qwen (Zeit zählt hier)                                                             |
+| T-02    | Arbeit    | 2026-12-18 16:54 | 2026-12-18 16:57 | 0:03  | Prüfung, Typkorrektur, Commit 99143ce                                                                |
+| T-04    | Arbeit    | 2026-12-18 16:57 | 2026-12-18 17:03 | 0:06  | Opus-Agent, Commit 0195a1a                                                                           |
+| T-02    | Arbeit    | 2026-12-18 17:04 | 2026-12-18 17:14 | 0:10  | Vergleichslauf Sonnet und Umstellung der Modellwahl                                                  |
+| T-01–04 | Arbeit    | 2026-12-18 17:14 | 2026-12-18 17:18 | 0:04  | Review PR-1a und Befunde eingearbeitet                                                               |
+| T-05    | Wartezeit | 2026-12-18 17:18 | 2026-12-18 17:18 | 0:00  | Freigabe des Demo-Inhalts durch den Inhaber, unverändert                                             |
+| T-06/07 | Arbeit    | 2026-12-18 17:19 | 2026-12-18 17:27 | 0:08  | Opus-Agent statt Astra, gemeinsames Modul evidence.ts                                                |
+| T-08    | Arbeit    | 2026-12-18 17:27 | 2026-12-18 17:30 | 0:03  | Sonnet-Agent, alle 10 Profile × 8 Rotationen grün                                                    |
+| T-06–08 | Arbeit    | 2026-12-18 19:40 | 2026-12-18 19:44 | 0:04  | Review PR-1b (zweiter Lauf nach Opus-Limit 17:31–19:40, Pause zählt nicht) und Befunde eingearbeitet |
 
 ## Summen
 
@@ -45,3 +48,6 @@ Methode:
 | T-04    | 0:06   | 0:00      | 0:06   |
 | T-01–04 | 0:04   | 0:00      | 0:04   |
 | T-05    | 0:00   | 0:00      | 0:00   |
+| T-06/07 | 0:08   | 0:00      | 0:08   |
+| T-08    | 0:03   | 0:00      | 0:03   |
+| T-06–08 | 0:04   | 0:00      | 0:04   |
