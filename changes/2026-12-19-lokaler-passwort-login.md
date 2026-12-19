@@ -35,20 +35,25 @@ Für die lokale Abnahme sollen sich Admin und Beratungsteam ohne eigenen Google-
 
 ## Nachweis
 
-| Prüfung                                                                                   | Testart                     | Ergebnis |
-| ----------------------------------------------------------------------------------------- | --------------------------- | -------- |
-| Start bricht bei gesetztem Passwort und fremder Adresse ab; Mindestlänge                  | automatisiert (Unit)        |          |
-| Anmeldung erlaubt/abgelehnt, keine Registrierung, aus ohne Einstellung, Bereiche getrennt | automatisiert (Integration) |          |
-| Formular nur bei aktivem lokalem Login                                                    | automatisiert (E2E)         |          |
-| Anmeldung in der Demo-Instanz mit der Adresse des Inhabers                                | manuell                     |          |
+| Prüfung                                                                                   | Testart                     | Ergebnis                                                                                                             |
+| ----------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Start bricht bei gesetztem Passwort und fremder Adresse ab, Mindestlänge                  | automatisiert (Unit)        | 356 grün. Auch der direkte Aufruf von `src/start.ts` bricht in beiden Fällen mit Status 1 und dem Variablennamen ab. |
+| Anmeldung erlaubt/abgelehnt, keine Registrierung, aus ohne Einstellung, Bereiche getrennt | automatisiert (Integration) | 229 grün, darunter 7 zum Passwort-Login mit Passwortwechsel, bestehender Google-Verknüpfung und entferntem Zugang.   |
+| Formular nur bei aktivem lokalem Login                                                    | automatisiert (E2E)         | 160 grün ohne Passwort, beide Formulare fehlen. Zusätzlich 2 grün mit Testpasswort, Fehlermeldung und Anmeldung.     |
+| Anmeldung in der Demo-Instanz mit der Adresse des Inhabers                                | manuell                     | Offen, die automatisierten Läufe verwenden ausschließlich Testkonten.                                                |
+
+Rotlauf vor der Umsetzung (`6c1f741`) mit sechs fehlgeschlagenen Unit-Tests, abgebrochener Integrationssuite (Einrichtung der Konten fehlte) und zwei fehlenden E-Mail-Feldern im aktiven E2E-Lauf. Die getrennten Compose-Läufe vermeiden Konflikte mit den direkt angelegten Sitzungen der regulären Tests. Aufruf im [Runbook](../docs/runbooks/lokal-starten.md#3-prüfen).
+
+Auch Lint, TypeScript, Astro, Knip, Dependency Cruiser, Rechtschreibung und Formatierung sind grün. Die Läufe fanden ohne lokale `.env` in Arbeitskopien statt. Für den regulären E2E-Lauf wurde ein eigenes Compose-Projekt auf Port 3100 verwendet.
 
 ## Modell und Arbeitszeit
 
 Umsetzung: GPT-6.3 Astra (Ausweichen Claude Opus 5.5), Tests zuerst. Review: Claude Opus 5.5 (`code-reviewer`).
 
-| Was          | Modell   | Start | Ende  | Dauer |
-| ------------ | -------- | ----- | ----- | ----- |
-| Change-Seite | Opus 5.5 | 14:24 | 14:30 | 0:06  |
+| Was                 | Modell        | Start    | Ende     | Dauer   |
+| ------------------- | ------------- | -------- | -------- | ------- |
+| Change-Seite        | Opus 5.5      | 14:24    | 14:30    | 0:06    |
+| Umsetzung und Tests | GPT-6.3 Astra | 14:42:58 | 14:50:57 | 0:07:59 |
 
 ## Constitution-Kurzcheck
 

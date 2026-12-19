@@ -33,6 +33,7 @@ services:
       # Admin-Login (Runbook admin-login.md); Werte kommen aus .env.
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET fehlt, siehe .env.example}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://127.0.0.1:3100}
+      LOCAL_LOGIN_PASSWORD: ${LOCAL_LOGIN_PASSWORD:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID fehlt, siehe .env.example}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?GOOGLE_CLIENT_SECRET fehlt, siehe .env.example}
       # AI Heroes (Spec 02); Werte kommen aus .env.

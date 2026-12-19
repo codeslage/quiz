@@ -1,4 +1,6 @@
 ---
+import LocalLogin from '../../components/LocalLogin.astro';
+import { getAuth } from '../../server/runtime.ts';
 import Quiz from '../../layouts/Quiz.astro';
 
 // Anmeldung für die Admin-Oberfläche (AK-13). Nach einem Fehler hängt Better Auth `error` an die Adresse:
@@ -26,6 +28,7 @@ const message =
       Mit Google anmelden
     </button>
   </p>
+  {getAuth().options.emailAndPassword.enabled && <LocalLogin />}
 </Quiz>
 
 <script>

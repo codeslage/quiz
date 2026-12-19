@@ -1,19 +1,28 @@
 import { runMigrations } from './db/migrate.ts';
+import { ensureLocalAccounts } from './server/auth.ts';
 import { loadAuthConfig, loadConfig, loadHeroesConfig, loadPublicConfig } from './server/config.ts';
 import { ensureHeroesDemo } from './server/heroes/demo.ts';
 import { startHeroesRetention } from './server/heroes/retention.ts';
 import { log } from './server/log.ts';
-import { getDb } from './server/runtime.ts';
+import { getAuth, getDb } from './server/runtime.ts';
 
 // Nur dieser Einstieg startet den Löschlauf, damit weder Build noch einzelne Anfragen Timer anlegen.
 try {
   const config = loadConfig(process.env);
   loadPublicConfig(process.env);
-  loadAuthConfig(process.env);
+  const auth = loadAuthConfig(process.env);
   const heroes = loadHeroesConfig(process.env);
   await runMigrations(config.databaseUrl);
   log.info('migrations applied');
   const db = getDb();
+  if (auth.localLoginPassword) {
+    // Datenbankfehler können Adressen und Hashes in den Abfrageparametern enthalten.
+    try {
+      await ensureLocalAccounts(getAuth(), auth, heroes.teamEmails);
+    } catch (cause) {
+      throw new Error('Lokale Passwort-Zugänge konnten nicht eingerichtet werden', { cause });
+    }
+  }
   if (heroes.demo) {
     await ensureHeroesDemo(db);
     log.info('heroes demo ready');

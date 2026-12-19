@@ -8,7 +8,7 @@ Nur mit fiktiven Daten arbeiten. Die **Demo-Gruppe** bleibt offen. Für den Beri
 
 ## 1. Start und Löschlauf prüfen
 
-1. Die [Voraussetzungen und Einstellungen](lokal-starten.md) aus Abschnitt 1 und 4 vorbereiten. Für die Redaktion den [Admin-Login](admin-login.md) einrichten. Die bestätigte Adresse des Beratungsteams muss in `HEROES_TEAM_EMAILS` stehen.
+1. Die [Voraussetzungen und Einstellungen](lokal-starten.md) aus Abschnitt 1 und 4 vorbereiten. Für die Redaktion den [Admin-Login](admin-login.md) einrichten. Die Adresse des Beratungsteams muss in `HEROES_TEAM_EMAILS` stehen. Ohne OAuth-Client in der lokalen `.env` für `LOCAL_LOGIN_PASSWORD` mindestens zwölf Zeichen setzen. Die Google-Platzhalter können dann stehen bleiben.
 
    **Erwartung** – Docker Desktop läuft. `BETTER_AUTH_URL` ist `http://127.0.0.1:3100`.
 
@@ -70,7 +70,7 @@ Nur mit fiktiven Daten arbeiten. Die **Demo-Gruppe** bleibt offen. Für den Beri
 
 ## 3. Entwurf speichern und veröffentlichen
 
-1. <http://127.0.0.1:3100/heroes/admin/login> öffnen und „Mit Google anmelden“ wählen.
+1. <http://127.0.0.1:3100/heroes/admin/login> öffnen. Bei aktivem lokalem Login die Team-Adresse und das lokale Passwort eingeben und „Anmelden“ wählen. Mit eingerichtetem Google-Zugang geht auch „Mit Google anmelden“.
 
    **Erwartung** – Die „Redaktion“ zeigt „Kunden“ und „Kontaktanfragen“.
 
