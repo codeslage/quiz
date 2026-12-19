@@ -1,6 +1,6 @@
 import { test, expect, type Page, type APIRequestContext } from '@playwright/test';
-import { adminSessionCookie, withSql } from './db';
-import { DEMO, playToCard } from './heroes';
+import { adminSessionCookie, withSql } from './db.ts';
+import { DEMO, playToCard } from './heroes.ts';
 
 const SECRET = process.env.BETTER_AUTH_SECRET ?? '';
 const TEAM = 'e2e-team@example.org';
@@ -26,7 +26,13 @@ async function findContact(email: string) {
   return withSql(async (sql) => sql`select * from hero_contacts where email = ${email}`);
 }
 
-async function sharesOf(contactId: unknown) {
+async function contactRow(email: string) {
+  const [row] = await findContact(email);
+  if (!row) throw new Error(`Kein Kontakt mit E-Mail ${email} gespeichert`);
+  return row;
+}
+
+async function sharesOf(contactId: string) {
   return withSql(async (sql) => sql`select * from hero_contact_shares where contact_id = ${contactId}`);
 }
 
@@ -47,14 +53,21 @@ async function createContact(request: APIRequestContext, consentShare: boolean) 
   const p = person('Greta');
   const res = await request.post('/api/heroes/contact', { data: validBody(p.name, p.email, { consentShare }) });
   expect(res.status()).toBe(201);
-  const [row] = await findContact(p.email);
-  return { ...p, id: row.id };
+  const row = await contactRow(p.email);
+  expect(typeof row.id).toBe('string');
+  return { ...p, id: String(row.id) };
 }
 
 async function openDetail(page: Page, name: string) {
   await loginAs(page, TEAM);
   await page.goto('/heroes/admin/contacts');
   await page.getByRole('link', { name }).click();
+}
+
+async function recordShare(page: Page, recipient: string) {
+  await page.getByLabel('Empfänger').fill(recipient);
+  await page.getByRole('button', { name: 'Weitergabe erfassen' }).click();
+  await expect(page.getByText(recipient)).toBeVisible();
 }
 
 async function expectNoShareAction(page: Page) {
@@ -80,20 +93,22 @@ test.afterAll(async () => {
 });
 
 test.describe('Kontaktschritt nach der Hero Card', () => {
-  test('AK-18 freiwilliger Schritt: Formular, keine Rolle vorausgewählt, ohne Kontakt-Einwilligung kein Absenden', async ({ page }) => {
+  test('AK-18 freiwilliger Schritt: Formular, keine Rolle vorausgewählt, ohne Kontakt-Einwilligung kein Absenden', async ({
+    page,
+  }) => {
     const p = person('Lena');
     await openContactStep(page);
 
     await expect(page.getByLabel('Name')).toBeVisible();
     for (const wish of ['Community', 'Begleitung anbieten', 'Begleitung suchen']) {
-      await expect(page.getByLabel(wish)).not.toBeChecked();
+      await expect(page.getByLabel(wish, { exact: true })).not.toBeChecked();
     }
-    await expect(page.getByLabel('Coding Hero')).not.toBeChecked();
+    await expect(page.getByLabel('Coding Hero', { exact: true })).not.toBeChecked();
     await expect(page.getByLabel('Kontakt erlauben')).not.toBeChecked();
 
     await page.getByLabel('Name').fill(p.name);
     await page.getByLabel('E-Mail').fill(p.email);
-    await page.getByLabel('Community').check();
+    await page.getByLabel('Community', { exact: true }).check();
     await page.getByRole('button', { name: 'Kontaktanfrage senden' }).click();
     await expect(page.getByText('Kontaktanfrage eingegangen')).toHaveCount(0);
     expect(await findContact(p.email)).toHaveLength(0);
@@ -102,7 +117,7 @@ test.describe('Kontaktschritt nach der Hero Card', () => {
     await page.getByRole('button', { name: 'Kontaktanfrage senden' }).click();
     await expect(page.getByText('Kontaktanfrage eingegangen')).toBeVisible();
 
-    const [row] = await findContact(p.email);
+    const row = await contactRow(p.email);
     expect(row.name).toBe(p.name);
     expect(row.wishes).toEqual(['community']);
     expect(row.roles).toEqual([]);
@@ -119,14 +134,14 @@ test.describe('Kontaktschritt nach der Hero Card', () => {
 
     await page.getByLabel('Name').fill(p.name);
     await page.getByLabel('E-Mail').fill(p.email);
-    await page.getByLabel('Begleitung suchen').check();
-    await page.getByLabel('Coding Hero').check();
+    await page.getByLabel('Begleitung suchen', { exact: true }).check();
+    await page.getByLabel('Coding Hero', { exact: true }).check();
     await page.getByLabel('Kontakt erlauben').check();
     await share.check();
     await page.getByRole('button', { name: 'Kontaktanfrage senden' }).click();
     await expect(page.getByText('Kontaktanfrage eingegangen')).toBeVisible();
 
-    const [row] = await findContact(p.email);
+    const row = await contactRow(p.email);
     expect(row.consent_share).toBe(true);
     expect(row.roles).toEqual(['coding']);
   });
@@ -138,17 +153,28 @@ test.describe('POST /api/heroes/contact', () => {
     const res = await request.post('/api/heroes/contact', { data: validBody(p.name, p.email) });
     expect(res.status()).toBe(201);
 
-    const [row] = await findContact(p.email);
+    const row = await contactRow(p.email);
     expect(row).toMatchObject({ name: p.name, email: p.email, consent_share: false, share_revoked_at: null });
     expect(row.wishes).toEqual(['community']);
     expect(row.roles).toEqual(['coding']);
     expect(new Date(row.created_at).getTime()).toBe(new Date(row.last_contact_at).getTime());
 
-    const columns = await withSql(async (sql) =>
-      sql`select column_name from information_schema.columns where table_name = 'hero_contacts'`,
+    const columns = await withSql(
+      async (sql) => sql`select column_name from information_schema.columns where table_name = 'hero_contacts'`,
     );
     expect(columns.map((c) => c.column_name).sort()).toEqual(
-      ['consent_share', 'created_at', 'customer_id', 'email', 'id', 'last_contact_at', 'name', 'roles', 'share_revoked_at', 'wishes'].sort(),
+      [
+        'consent_share',
+        'created_at',
+        'customer_id',
+        'email',
+        'id',
+        'last_contact_at',
+        'name',
+        'roles',
+        'share_revoked_at',
+        'wishes',
+      ].sort(),
     );
   });
 
@@ -197,27 +223,22 @@ test.describe('Kontaktverwaltung des Beratungsteams', () => {
     const c = await createContact(request, true);
     await openDetail(page, c.name);
 
-    for (const recipient of ['Beratungsstelle Nord', 'Gründungszentrum Süd']) {
-      await page.getByLabel('Empfänger').fill(recipient);
-      await page.getByRole('button', { name: 'Weitergabe erfassen' }).click();
-      await expect(page.getByText(recipient)).toBeVisible();
-    }
+    await recordShare(page, 'Beratungsstelle Nord');
+    await recordShare(page, 'Gründungszentrum Süd');
     expect(await sharesOf(c.id)).toHaveLength(2);
 
     await page.getByRole('button', { name: 'Zustimmung widerrufen' }).click();
     await expectNoShareAction(page);
     await expect(page.getByRole('button', { name: 'Empfänger informiert' })).toHaveCount(2);
 
-    const [row] = await findContact(c.email);
+    const row = await contactRow(c.email);
     expect(row.share_revoked_at).not.toBeNull();
   });
 
   test('AK-34 Kontakt endgültig löschen entfernt Kontakt und Weitergaben', async ({ page, request }) => {
     const c = await createContact(request, true);
     await openDetail(page, c.name);
-    await page.getByLabel('Empfänger').fill('Netzwerk Mitte');
-    await page.getByRole('button', { name: 'Weitergabe erfassen' }).click();
-    await expect(page.getByText('Netzwerk Mitte')).toBeVisible();
+    await recordShare(page, 'Netzwerk Mitte');
     expect(await sharesOf(c.id)).toHaveLength(1);
 
     await page.getByRole('button', { name: 'Kontakt löschen' }).click();
