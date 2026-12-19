@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { eq, inArray } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createDb } from '../../db/client.ts';
@@ -29,7 +30,7 @@ const OPEN_CODE = 'FRIST2AAAA';
 const ARCHIVED_CODE = 'FRIST2AAAB';
 const LATER_CODE = 'FRIST2BBBB';
 const CONTACT_CODE = 'FRIST2CCCC';
-const PLAY_CODES = [OPEN_CODE, ARCHIVED_CODE, LATER_CODE, CONTACT_CODE];
+const PLAY_CODES = [OPEN_CODE, ARCHIVED_CODE, LATER_CODE, CONTACT_CODE, 'FRIST2DDDD', 'FRIST2EEEE'];
 
 const CONTACT_NAME = 'Erika Beispiel';
 const CONTACT_EMAIL = 'frist-1@example.org';
@@ -206,6 +207,17 @@ function oneYearAfter(date: Date, offsetMs: number): Date {
   return new Date(shifted.getTime() + offsetMs);
 }
 
+const WINTER_PLAY_CODE = 'FRIST2DDDD';
+const SUMMER_PLAY_CODE = 'FRIST2EEEE';
+const edgeCustomerIds: string[] = [];
+
+async function insertEdgeGroup(label: string, engagementEndsOn: string, playCode: string): Promise<string> {
+  const customerId = await insertCustomer(label, engagementEndsOn);
+  edgeCustomerIds.push(customerId);
+  const contentVersionId = await insertContentVersion(customerId);
+  return insertGroup({ customerId, contentVersionId, playCode, withReport: true });
+}
+
 beforeAll(async () => {
   fx = await createFixtures();
   forbiddenInLog.push(fx.customerId, fx.openGroupId, fx.archivedGroupId, fx.laterGroupId);
@@ -216,7 +228,7 @@ afterEach(() => {
 });
 
 afterAll(async () => {
-  const customerIds = [fx.customerId, fx.laterCustomerId, fx.contactCustomerId];
+  const customerIds = [fx.customerId, fx.laterCustomerId, fx.contactCustomerId, ...edgeCustomerIds];
   await db.orm.delete(heroContacts).where(eq(heroContacts.email, CONTACT_EMAIL));
   await db.orm.delete(heroGroups).where(inArray(heroGroups.playCode, PLAY_CODES));
   await db.orm.delete(heroContentVersions).where(inArray(heroContentVersions.customerId, customerIds));
@@ -263,5 +275,32 @@ describe('runHeroesRetention', () => {
     const result = await runLogged(new Date());
     expect(result.groups).toBeGreaterThanOrEqual(0);
     expect(result.contacts).toBeGreaterThanOrEqual(0);
+  });
+});
+
+// Läuft als letzter Block: Die Läufe im Jahr 2030 löschen alle Daten mit früheren Fristen.
+describe('runHeroesRetention an der Tagesgrenze', () => {
+  it('AK-34: Frist endet um Mitternacht in Europe/Berlin, nicht in UTC (Winter- und Sommerzeit)', async () => {
+    forbiddenInLog.push(WINTER_PLAY_CODE, SUMMER_PLAY_CODE);
+    const winterId = await insertEdgeGroup('Fristgrenze Winter', '2030-01-15', WINTER_PLAY_CODE);
+    const summerId = await insertEdgeGroup('Fristgrenze Sommer', '2030-07-15', SUMMER_PLAY_CODE);
+    const gone = await groupState(randomUUID());
+    const winterKept = await groupState(winterId);
+    const summerKept = await groupState(summerId);
+    expect(winterKept).not.toEqual(gone);
+    expect(summerKept).not.toEqual(gone);
+
+    // Winter (MEZ, UTC+1): Berlin 23:59 am 15. bleibt, 00:01 am 16. wird gelöscht
+    await runLogged(new Date('2030-01-15T22:59:00Z'));
+    expect(await groupState(winterId)).toEqual(winterKept);
+    await runLogged(new Date('2030-01-15T23:01:00Z'));
+    expect(await groupState(winterId)).toEqual(gone);
+    expect(await groupState(summerId)).toEqual(summerKept);
+
+    // Sommer (MESZ, UTC+2): Berlin 23:59 am 15. bleibt, 00:01 am 16. wird gelöscht
+    await runLogged(new Date('2030-07-15T21:59:00Z'));
+    expect(await groupState(summerId)).toEqual(summerKept);
+    await runLogged(new Date('2030-07-15T22:01:00Z'));
+    expect(await groupState(summerId)).toEqual(gone);
   });
 });
