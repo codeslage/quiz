@@ -146,5 +146,7 @@ export async function deleteGroup(db: Db, groupId: string, input: unknown) {
     .where(eq(heroGroups.id, groupId))
     .returning({ customerId: heroGroups.customerId });
   if (!deleted) return missing();
+  // Unumkehrbar, deshalb mit Spur im Betrieb; ohne ID und Inhalte (Artikel XVI).
+  log.info('heroes group deleted', { route: 'group admin' });
   return { ok: true, customerId: deleted.customerId } as const;
 }

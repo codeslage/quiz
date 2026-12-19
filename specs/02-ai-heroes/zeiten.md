@@ -49,6 +49,7 @@ Methode:
 | T-25/26       | Arbeit    | 2026-12-19 06:53 | 2026-12-19 07:05 | 0:12  | Review PR-06, Korrekturen (Sonnet), unabhängige Prüfung der Abnahmetests (Sonnet), Doku                    |
 | T-16, T-27–30 | Arbeit    | 2026-12-19 07:17 | 2026-12-19 08:12 | 0:55  | Antwortablauf (PR #39) und Redaktion (Schritt 7) parallel; Zeit nur einmal gezählt, nicht je Task trennbar |
 | T-31–33       | Arbeit    | 2026-12-19 08:12 | 2026-12-19 08:42 | 0:30  | Vertrag, Abnahmetests (Sonnet), Umsetzung (Astra), Review (Opus), Grenze reports/groups ↔ contacts         |
+| T-34/35       | Arbeit    | 2026-12-19 08:42 | 2026-12-19 09:40 | 0:58  | Vertrag, Abnahmetests (Sonnet), Umsetzung (Astra), Testkorrektur, Review (Opus), Befunde                   |
 
 ## Summen
 
@@ -87,3 +88,4 @@ Nicht gemessen: Wartezeit auf die Entscheidung zu Push und PRs sowie Push und Ö
 | T-25/26 | 0:25 | 0:00 | 0:25 |
 | T-16, T-27–30 | 0:55 | 0:00 | 0:55 |
 | T-31–33 | 0:30 | 0:00 | 0:30 |
+| T-34/35 | 0:58 | 0:00 | 0:58 |

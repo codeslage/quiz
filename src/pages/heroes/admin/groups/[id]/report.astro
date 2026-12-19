@@ -54,7 +54,8 @@ if (!report) Astro.response.status = 404;
               {report.released && <p role="status">Bericht freigegeben</p>}
               {link && (
                 <p>
-                  Dieser Management-Link wird nur einmal angezeigt. Kopiere ihn jetzt.
+                  Dieser Management-Link wird nur einmal angezeigt. Kopiere ihn jetzt und lade die Seite nicht neu:
+                  Erneutes Senden erzeugt einen neuen Link.
                   <br />
                   <a href={link} rel="noreferrer">
                     {link}
