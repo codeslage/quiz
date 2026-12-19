@@ -5,7 +5,7 @@ import * as schema from './schema.ts';
 // AK-6: keine Spalten, mit denen sich Spielende wiedererkennen ließen, und keine Freitexte von Spielenden.
 const forbidden = /ip|address|agent|device|fingerprint|email|name|comment|free_?text/i;
 
-// AK-33: AI Heroes speichert keine Einzelspiele. Geprüft werden die Wortteile der Spaltennamen, damit z. B.
+// AK-33: AI Heroes speichert keine Einzelspiele dauerhaft. Geprüft werden die Wortteile der Spaltennamen, damit z. B.
 // `recipient` nicht als „ip“ gilt. `play_code` (Spiellink) und `first_plays` (Anzahl) sind erlaubt.
 const forbiddenHeroParts = new Set([
   ...['answer', 'answers', 'response', 'responses', 'run', 'runs', 'result', 'results', 'profile', 'profiles'],
@@ -32,6 +32,7 @@ describe('Datenbankschema', () => {
       'hero_customers',
       'hero_groups',
       'hero_reports',
+      'hero_saved_games',
       'hero_tallies',
       'hero_totals',
       'quiz_versions',
@@ -48,13 +49,20 @@ describe('Datenbankschema', () => {
 });
 
 describe('Datenbankschema von AI Heroes', () => {
-  it('hat in AI Heroes keine Spalten für Antworten, Spiele, Hero Cards, IP, Gerät oder Spielzeit (AK-33)', () => {
+  it('erlaubt Einzelantworten ausschließlich im befristeten Spielstand (AK-33)', () => {
     const found = heroTables.flatMap((table) =>
       table.columns
         .filter((column) => column.name.split('_').some((part) => forbiddenHeroParts.has(part)))
         .map((column) => `${table.name}.${column.name}`),
     );
-    expect(found).toEqual([]);
+    // AK-33 erlaubt nur auf Wunsch gespeicherte Antworten ohne Gruppenbezug (AK-39, ADR 0010).
+    expect(found).toEqual(['hero_saved_games.answers']);
+    expect(columnsOf('hero_saved_games').map((column) => column.name)).toEqual([
+      'code_hash',
+      'rotation',
+      'answers',
+      'expires_at',
+    ]);
   });
 
   it('zählt in AI Heroes nur Zellen und Gesamtzahl, ohne Zeitstempel (ADR 0007)', () => {

@@ -1,6 +1,6 @@
 import { inArray, lt, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client.ts';
-import { heroContacts, heroCustomers, heroGroups } from '../../db/schema.ts';
+import { heroContacts, heroCustomers, heroGroups, heroSavedGames } from '../../db/schema.ts';
 import { log } from '../log.ts';
 
 type RetentionDb = { orm: Pick<Db['orm'], 'transaction'> };
@@ -19,7 +19,8 @@ export async function runHeroesRetention(db: RetentionDb, now: Date) {
     const contacts = await tx
       .delete(heroContacts)
       .where(sql`${heroContacts.lastContactAt} + interval '12 months' < ${instant}::timestamptz`);
-    return { groups: groups.count, contacts: contacts.count };
+    const savedGames = await tx.delete(heroSavedGames).where(lt(heroSavedGames.expiresAt, now));
+    return { groups: groups.count, contacts: contacts.count, savedGames: savedGames.count };
   });
   log.info('heroes retention', counts);
   return counts;

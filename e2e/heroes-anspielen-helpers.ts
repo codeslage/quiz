@@ -10,7 +10,7 @@ type PlayState = 'card' | 'task' | 'wait';
 
 export const START = 'Ich spiele zum ersten Mal';
 export const INVITATION = 'Wie geht es für dich weiter?';
-const INVALID_STATE = 'Der gespeicherte Stand ist nicht mehr gültig. Du beginnst neu.';
+const INVALID_STATE = 'Spielcode nicht gefunden oder abgelaufen.';
 // Schutz gegen Endlosschleifen, falls die App nie zur Hero Card kommt.
 export const MAX_TASKS = 100;
 
@@ -43,40 +43,10 @@ export function missionNumber(task: Task): number {
   return index + 1;
 }
 
-export function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-export function standOf(link: string): string {
-  const stand = link.split('#s=')[1];
-  if (!stand) throw new Error(`Link ohne Stand: ${link}`);
-  return stand;
-}
-
-// Ändert ein Zeichen in der Mitte, ohne die Zeichenklasse zu verlassen.
-export function manipulate(link: string): string {
-  const stand = standOf(link);
-  const mid = Math.floor(stand.length / 2);
-  const char = stand.charAt(mid);
-  let replacement = char === 'A' ? 'B' : 'A';
-  if (/\d/.test(char)) replacement = String((Number(char) + 1) % 10);
-  else if (/[a-z]/i.test(char)) replacement = char === char.toLowerCase() ? char.toUpperCase() : char.toLowerCase();
-  const changed = stand.slice(0, mid) + replacement + stand.slice(mid + 1);
-  return link.replace(`#s=${stand}`, `#s=${changed}`);
-}
-
 export function recordRequests(context: BrowserContext): string[] {
   const seen: string[] = [];
   context.on('request', (request) => seen.push(`${request.url()}\n${request.postData() ?? ''}`));
   return seen;
-}
-
-export function expectNoLeak(seen: string[], stand: string): void {
-  for (const entry of seen) {
-    expect(entry, 'Request enthält den Stand').not.toContain(stand);
-    expect(entry, 'Request enthält den Stand (kodiert)').not.toContain(encodeURIComponent(stand));
-    expect(entry, 'Request enthält den Hash-Teil').not.toContain('#s=');
-  }
 }
 
 export async function boxOf(locator: Locator): Promise<{ x: number; y: number; width: number; height: number }> {
@@ -157,11 +127,12 @@ export async function finishAndReadCard(page: Page, fromNumber: number): Promise
   return card.innerText();
 }
 
-export async function saveLink(page: Page): Promise<string> {
+export async function saveCode(page: Page): Promise<string> {
   await page.getByRole('button', { name: 'Stand speichern' }).click();
-  const field = page.getByLabel('Weiterspiel-Link');
-  await expect(field).toBeVisible();
-  return field.inputValue();
+  const display = page.locator('[data-save-code]');
+  await expect(display).toBeVisible();
+  await expect(display).toHaveText(/^Dein Spielcode: [A-Z2-7]{5}-[A-Z2-7]{5}$/);
+  return (await display.innerText()).slice(-11);
 }
 
 export async function expectInvalidStart(page: Page): Promise<void> {
@@ -181,18 +152,21 @@ export async function expectResumedAt(page: Page, heading: string, n: number): P
 export const RESUME_NOTICE = 'Du setzt ein gespeichertes Spiel fort.';
 export const RETURNING = 'Ich habe schon einmal gespielt';
 
-// Öffnet den Weiterspiel-Link in einer neuen Seite und prüft die Erstspiel-Frage vor der Wahl.
+// Gibt den Spielcode auf einer neuen Seite ein und prüft die Erstspiel-Frage vor der Wahl.
 // Gesammelt werden die JSON-Bodies aller Step-Requests dieser Seite, damit der Test die gewählte Erstspiel-Angabe prüfen kann.
-export async function openResumeLink(
+export async function resumeWithCode(
   context: BrowserContext,
-  link: string,
+  code: string,
 ): Promise<{ page: Page; stepBodies: unknown[] }> {
   const page = await context.newPage();
   const stepBodies: unknown[] = [];
   page.on('request', (request) => {
     if (new URL(request.url()).pathname === '/api/heroes/step') stepBodies.push(request.postDataJSON());
   });
-  await page.goto(link);
+  await page.goto(DEMO);
+  await page.getByRole('button', { name: 'Spielstand fortsetzen' }).click();
+  await page.getByLabel('Spielcode').fill(code);
+  await page.getByRole('button', { name: 'Fortsetzen', exact: true }).click();
   await expect(page.getByText(RESUME_NOTICE)).toBeVisible();
   await expect(page.getByRole('button', { name: START })).toBeVisible();
   await expect(page.getByRole('button', { name: RETURNING })).toBeVisible();

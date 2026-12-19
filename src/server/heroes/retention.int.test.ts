@@ -9,10 +9,12 @@ import {
   heroCustomers,
   heroGroups,
   heroReports,
+  heroSavedGames,
   heroTallies,
   heroTotals,
 } from '../../db/schema.ts';
 import { loadConfig } from '../config.ts';
+import { hashCode, randomCode } from './codes.ts';
 import { createContact } from './contacts.ts';
 import { runHeroesRetention } from './retention.ts';
 
@@ -172,6 +174,7 @@ async function runLogged(now: Date) {
     msg: 'heroes retention',
     groups: result.groups,
     contacts: result.contacts,
+    savedGames: result.savedGames,
   });
   for (const text of forbiddenInLog) expect(line).not.toContain(text);
   log.mockRestore();
@@ -270,11 +273,25 @@ describe('runHeroesRetention', () => {
     expect(await contactState(contact.id)).toEqual({ contacts: 0, shares: 0 });
   });
 
+  it('AK-34, AK-39: löscht Spielstände erst nach Ablauf und protokolliert nur die Anzahl', async () => {
+    const expiresAt = new Date();
+    const codeHash = hashCode(randomCode());
+    forbiddenInLog.push(codeHash);
+    const saved = () => db.orm.select().from(heroSavedGames).where(eq(heroSavedGames.codeHash, codeHash));
+    await db.orm.insert(heroSavedGames).values({ codeHash, rotation: 0, answers: [], expiresAt });
+    await runLogged(expiresAt);
+    expect(await saved()).toHaveLength(1);
+    const result = await runLogged(new Date(expiresAt.getTime() + 1));
+    expect(result.savedGames).toBeGreaterThanOrEqual(1);
+    expect(await saved()).toHaveLength(0);
+  });
+
   it('AK-34: Ein Lauf ohne eigene Löschkandidaten protokolliert genau eine Zeile ohne Inhalte', async () => {
     // Die Inhaltsprüfung läuft in runLogged; hier zusätzlich ein Lauf zum heutigen Zeitpunkt.
     const result = await runLogged(new Date());
     expect(result.groups).toBeGreaterThanOrEqual(0);
     expect(result.contacts).toBeGreaterThanOrEqual(0);
+    expect(result.savedGames).toBeGreaterThanOrEqual(0);
   });
 });
 

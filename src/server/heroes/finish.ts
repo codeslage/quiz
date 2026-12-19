@@ -1,7 +1,8 @@
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client.ts';
-import { heroGroups, heroTallies, heroTotals } from '../../db/schema.ts';
+import { heroGroups, heroSavedGames, heroTallies, heroTotals } from '../../db/schema.ts';
 import type { TallyCell } from '../../domain/heroes/tally.ts';
+import { hashCode } from './codes.ts';
 
 export interface FinishContext {
   source: string;
@@ -17,6 +18,7 @@ export async function finish(
   code: string,
   cells: TallyCell[],
   context: FinishContext,
+  saveCode?: string,
 ) {
   if (!context.limiter.allow(context.source)) return 429;
   return db.orm.transaction(async (tx) => {
@@ -26,6 +28,7 @@ export async function finish(
       .where(and(eq(heroGroups.id, groupId), eq(heroGroups.playCode, code), isNull(heroGroups.closedAt)))
       .for('update');
     if (!group) return 404;
+    if (saveCode) await tx.delete(heroSavedGames).where(eq(heroSavedGames.codeHash, hashCode(saveCode)));
     if (cells.length) {
       await tx
         .insert(heroTallies)

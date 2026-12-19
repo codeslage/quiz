@@ -29,6 +29,7 @@ const heroTables = [
   'hero_customers',
   'hero_groups',
   'hero_reports',
+  'hero_saved_games',
   'hero_tallies',
   'hero_totals',
 ];

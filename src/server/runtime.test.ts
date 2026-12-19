@@ -6,7 +6,7 @@ it('Quiz und AI Heroes haben getrennte Gruppengrenzen für dieselbe IP', () => {
   vi.stubEnv('RATE_LIMIT_GROUP', '1');
   vi.stubEnv('RATE_LIMIT_PUBLIC', '2');
   try {
-    for (const kind of ['group', 'heroes'] as const) {
+    for (const kind of ['group', 'heroes', 'save', 'resume'] as const) {
       expect(getRateLimiter(kind).allow('workshop')).toBe(true);
       expect(getRateLimiter(kind).allow('workshop')).toBe(false);
     }

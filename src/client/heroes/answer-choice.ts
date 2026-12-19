@@ -28,12 +28,7 @@ function bindArrowKeys(group: HTMLElement, buttons: HTMLButtonElement[], select:
 }
 
 // `headingId` benennt die Gruppe; `onConfirm` bekommt die zuletzt gewählte Option genau einmal.
-export function answerChoice(
-  options: Option[],
-  headingId: string,
-  onConfirm: (option: Option) => void,
-  confirmedId?: string,
-) {
+export function answerChoice(options: Option[], headingId: string, onConfirm: (option: Option) => void) {
   const buttons = options.map(optionButton);
   const group = el(
     'div',
@@ -63,10 +58,6 @@ export function answerChoice(
     for (const button of buttons) button.disabled = true;
     buttons[chosen]?.append(srOnly(' (deine Wahl)'));
   };
-  if (confirmedId) {
-    select(options.findIndex((option) => option.id === confirmedId));
-    lock();
-  }
   confirm.addEventListener('click', () => {
     const option = options[chosen];
     if (!option) return;
