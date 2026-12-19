@@ -90,3 +90,10 @@ Teamrunde
 teamrunde
 einarbeitung
 Erklärvideo
+Styleguide
+Testcommit
+abgleich
+committen
+mergt
+modelle
+qwen
