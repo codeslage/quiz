@@ -36,13 +36,17 @@ Nur mit fiktiven Daten arbeiten. Die **Demo-Gruppe** bleibt offen. Für den Beri
 
    Nach einem Praxisfall beginnt die Rückmeldung je nach Antwort mit „Richtig!“, „Fast“ oder „Bessere Vorgehensweise“. Der Tipp beginnt bei „Richtig!“ mit „So geht’s:“, sonst mit „Bessere Vorgehensweise:“. Der Grund folgt immer unter „Warum:“. Am Ende zeigt „Deine Hero Card“ Rollen oder „Noch nicht genug Hinweise“ sowie Inhaltsstand und Regelwerk.
 
-3. In einem weiteren Durchgang in der zweiten Mission die Frage und ihre Nummer merken. „Stand speichern“ wählen. Den Hinweis „Der Link enthält deine bisherigen Antworten. Teile ihn nicht.“ beachten. „Link kopieren“ wählen und den Weiterspiel-Link in einem neuen Tab öffnen. Nur dort zu Ende spielen.
+3. In einem weiteren Durchgang in der zweiten Mission die Frage und ihre Nummer merken. „Stand speichern“ wählen. Den Hinweis „Der Link enthält deine bisherigen Antworten. Teile ihn nicht.“ beachten. „Link kopieren“ wählen und den Weiterspiel-Link in einem neuen Tab öffnen.
 
-   **Erwartung** – Nach „Link kopiert“ enthält die Zwischenablage den Link aus dem schreibgeschützten Feld. Der Stand steht hinter `#s=` und ist lesbar, wenn man ihn dekodiert. Den Link weder teilen noch ins Abnahmeprotokoll übernehmen. Das Spiel geht ohne Erstspiel-Frage bei derselben Frage und Mission weiter. Beim Speichern während einer Rückmeldung erscheint auch die bestätigte Wahl wieder.
+   **Erwartung** – Nach „Link kopiert“ enthält die Zwischenablage den Link aus dem schreibgeschützten Feld. Der Stand hinter `#s=` ist lesbar, wenn man ihn dekodiert. Er enthält keine Erstspiel-Angabe. Den Link weder teilen noch ins Abnahmeprotokoll übernehmen.
+
+   Im neuen Tab erscheint anstelle der Story und der Datenschutzhinweise „Du setzt ein gespeichertes Spiel fort.“ Der Fokus liegt auf diesem Text. Die Seite fragt erneut „Spielst du zum ersten Mal?“. „Ich spiele zum ersten Mal“ oder „Ich habe schon einmal gespielt“ wählen und nur in diesem Tab zu Ende spielen.
+
+   **Erwartung** – Erst nach der Wahl erscheint dieselbe Frage mit derselben Nummer und Mission. Beim Speichern während einer Rückmeldung erscheint auch die bestätigte Wahl wieder. Für die Wertung gilt die neue Erstspiel-Angabe.
 
 4. <http://127.0.0.1:3100/heroes/DEMOHEROES#s=kaputt> öffnen.
 
-   **Erwartung** – Auf der Startseite steht „Der gespeicherte Stand ist nicht mehr gültig. Du beginnst neu.“ Ein unbekannter oder geschlossener Spiel-Code liefert weiterhin 404.
+   **Erwartung** – Die normale Startseite mit Story und Datenschutzhinweisen zeigt „Der gespeicherte Stand ist nicht mehr gültig. Du beginnst neu.“ Der Text zum Fortsetzen fehlt. Das gilt auch für alte Links mit Erstspiel-Angabe. Ein unbekannter oder geschlossener Spiel-Code liefert weiterhin 404.
 
 5. Für T-39 den Demo-Link mit VoiceOver und Tastatur erneut spielen. Diesmal „Ich habe schon einmal gespielt“ wählen. Mit Tab zur Auswahl wechseln, mit Pfeiltasten die Antwort ändern und mit Tab und Eingabetaste bestätigen.
 
@@ -92,7 +96,7 @@ Nur mit fiktiven Daten arbeiten. Die **Demo-Gruppe** bleibt offen. Für den Beri
 
    **Erwartung** – Für jeden Fall erscheint die Card mit dem Inhaltsstand der Testgruppe. Jeden bestätigten Abschluss einmal abhaken. Die Redaktion zeigt vor dem Archivieren keinen Zwischenstand.
 
-   Für die Wertung zählt die Selbstauskunft beim erfolgreichen Abschluss. Dasselbe Browserfenster genügt. „Ich habe schon einmal gespielt“ liefert ebenfalls eine Card, erhöht aber die Zahl der Erstspiele nicht. Bei „Wir konnten den Abschluss nicht bestätigen“ den Fall für die Mindestzahl sicherheitshalber auslassen und einen weiteren spielen.
+   Für die Wertung zählt die Selbstauskunft beim erfolgreichen Abschluss. Dasselbe Browserfenster genügt. „Ich habe schon einmal gespielt“ liefert ebenfalls eine Card, erhöht aber die Zahl der Erstspiele nicht. Bei „Wir konnten den Abschluss nicht bestätigen“ fehlt „Stand speichern“, weil der Abschluss bereits gezählt haben kann. Den Fall für die Mindestzahl sicherheitshalber auslassen und einen weiteren spielen.
 
    `RATE_LIMIT_GROUP=60` erlaubt pro IP und Stunde 60 Abschlüsse über alle Gruppen von AI Heroes hinweg. Auch Wiederholungen zählen für dieses Limit. Bei „Zu viele Abschlüsse. Bitte später erneut versuchen.“ das Stundenfenster abwarten und „Erneut versuchen“ wählen.
 

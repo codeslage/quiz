@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { decodeGame, encodeGame } from './saved-game.ts';
 
 const answer = { taskId: randomUUID(), optionId: randomUUID() };
-const game = { rotation: 7, firstPlay: false, answers: [answer] };
+const game = { answers: [answer], rotation: 7 };
 
 describe('Weiterspiel-Link (AK-39)', () => {
-  it.each([game, { ...game, firstPlay: true, answers: [] }, { ...game, feedback: true as const }])(
+  it.each([game, { ...game, answers: [] }, { ...game, feedback: true as const }])(
     'erhält den Stand als base64url-JSON',
     (state) => {
       const encoded = encodeGame(state);
@@ -14,6 +14,12 @@ describe('Weiterspiel-Link (AK-39)', () => {
       expect(decodeGame(encoded)).toEqual(state);
     },
   );
+
+  it('übernimmt die Erstspiel-Angabe weder aus dem laufenden Spiel noch aus alten Links', () => {
+    const oldGame = { rotation: game.rotation, firstPlay: true, answers: game.answers };
+    expect(decodeGame(encodeGame(oldGame))).toEqual(game);
+    expect(decodeGame(Buffer.from(JSON.stringify(oldGame)).toString('base64url'))).toBeUndefined();
+  });
 
   it.each(['', 'kaputt', '====', 'abc+', 'abc/', 'a'.repeat(10000)])(
     'lehnt ungültige Kodierung oder JSON ab',
@@ -24,7 +30,7 @@ describe('Weiterspiel-Link (AK-39)', () => {
 
   it.each([
     { ...game, rotation: 8 },
-    { ...game, firstPlay: 1 },
+    { ...game, firstPlay: false },
     { ...game, code: 'DEMOHEROES' },
     { ...game, answers: [{ ...answer, role: 'coding' }] },
     { ...game, answers: [{ ...answer, optionId: 'best' }] },

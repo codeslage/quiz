@@ -3,14 +3,14 @@ import { StepRequest } from '../../domain/heroes/requests.ts';
 import { el } from '../dom.ts';
 
 // AK-39: Der Code bleibt im Pfad. Nur beim Speichern während der Rückmeldung ist die sichtbare Frage schon beantwortet.
-const SavedGame = StepRequest.omit({ code: true })
+const SavedGame = StepRequest.omit({ code: true, firstPlay: true })
   .extend({ feedback: z.literal(true).optional() })
   .refine((state) => !state.feedback || state.answers.length > 0);
 type SavedGame = z.infer<typeof SavedGame>;
 
 // Alle Felder des Schemas sind ASCII (UUIDs, Zahlen und Wahrheitswerte).
-export function encodeGame({ rotation, firstPlay, answers, feedback }: SavedGame): string {
-  return btoa(JSON.stringify({ rotation, firstPlay, answers, feedback }))
+export function encodeGame({ answers, rotation, feedback }: SavedGame): string {
+  return btoa(JSON.stringify({ answers, rotation, feedback }))
     .replaceAll('+', '-')
     .replaceAll('/', '_')
     .replace(/=+$/, '');

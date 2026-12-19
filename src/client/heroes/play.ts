@@ -16,7 +16,8 @@ type View = {
   panel: HTMLElement;
 };
 type Game = View & StepRequest;
-type StepResult = { ok: true; body: StepResponse } | { ok: false; message: string; status?: number };
+type StepError = { ok: false; message: string; status?: number };
+type StepResult = { ok: true; body: StepResponse } | StepError;
 
 const FALLBACK = 'Der nächste Schritt konnte nicht geladen werden.';
 const INVALID_GAME = 'Der gespeicherte Stand ist nicht mehr gültig. Du beginnst neu.';
@@ -90,44 +91,40 @@ function showTask(game: Game, { mission, task }: TaskStep, restored?: StepRespon
   focusHeading(heading);
 }
 
-const isRejection = (status?: number) => status !== undefined && status >= 400 && status < 500;
-
 async function answer(game: Game, choice: Answer, status: HTMLElement, retryOnly = false): Promise<void> {
   const answers = [...game.answers, choice];
   game.panel.setAttribute('aria-busy', 'true');
   const result = await requestStep(game, answers, game.firstPlay && !retryOnly);
   game.panel.removeAttribute('aria-busy');
-  if (!result.ok) {
-    // Vor den drei Discovery-Antworten und der Gegenprobe pro Rolle ist kein Abschluss möglich.
-    // Bei unklarem Ausgang nur diesen Schritt ohne Wertung wiederholen. Folgeschritte bleiben Erstspiel.
-    const rejected = isRejection(result.status);
-    const possibleFinish = retryOnly || (!rejected && answers.length >= roles.length * 4);
-    const message =
-      possibleFinish && !rejected
-        ? 'Wir konnten den Abschluss nicht bestätigen. Du kannst dein Ergebnis ohne erneute Wertung abrufen.'
-        : result.message;
-    const retry = el('button', { class: 'hp-btn hp-ghost', attrs: { type: 'button' } }, [
-      possibleFinish ? 'Ergebnis ohne erneute Wertung abrufen' : 'Erneut versuchen',
-    ]);
-    retry.addEventListener(
-      'click',
-      () => {
-        retry.disabled = true;
-        void answer(game, choice, status, possibleFinish);
-      },
-      { once: true },
-    );
-    status.replaceChildren(
-      el('p', { class: 'hp-error', attrs: { role: 'alert' } }, [message]),
-      retry,
-      saveButton(game),
-    );
-    retry.focus();
-    return;
-  }
+  if (!result.ok) return showAnswerError(game, choice, status, result, retryOnly);
   game.answers = answers;
   if (result.body.feedback) showFeedback(game, result.body, status);
   else showStep(game, result.body);
+}
+
+// Bei unklarem Ausgang nur diesen Schritt ohne Wertung wiederholen. Folgeschritte bleiben Erstspiel.
+function showAnswerError(game: Game, choice: Answer, status: HTMLElement, result: StepError, retryOnly: boolean) {
+  // Vor den drei Discovery-Antworten und der Gegenprobe pro Rolle ist kein Abschluss möglich.
+  const rejected = result.status !== undefined && result.status >= 400 && result.status < 500;
+  const possibleFinish = retryOnly || (!rejected && game.answers.length + 1 >= roles.length * 4);
+  const message =
+    possibleFinish && !rejected
+      ? 'Wir konnten den Abschluss nicht bestätigen. Du kannst dein Ergebnis ohne erneute Wertung abrufen.'
+      : result.message;
+  const retry = el('button', { class: 'hp-btn hp-ghost', attrs: { type: 'button' } }, [
+    possibleFinish ? 'Ergebnis ohne erneute Wertung abrufen' : 'Erneut versuchen',
+  ]);
+  retry.addEventListener(
+    'click',
+    () => {
+      retry.disabled = true;
+      void answer(game, choice, status, possibleFinish);
+    },
+    { once: true },
+  );
+  status.replaceChildren(el('p', { class: 'hp-error', attrs: { role: 'alert' } }, [message]), retry);
+  if (!possibleFinish) status.append(saveButton(game));
+  retry.focus();
 }
 
 // Lern-Rückmeldung nach einem Praxisfall (AK-8): bessere Vorgehensweise und Grund, ohne Rollenbezug.
@@ -180,44 +177,63 @@ function startError(panel: HTMLElement, message: string): void {
   panel.prepend(el('p', { class: 'hp-error', attrs: { role: 'alert', 'data-start-error': '' } }, [message]));
 }
 
-function resumeError(result: Extract<StepResult, { ok: false }>) {
-  return result.status === 400 || result.status === 409 ? INVALID_GAME : result.message;
+function readSavedGame(view: View) {
+  if (!location.hash.startsWith('#s=')) return undefined;
+  const saved = decodeGame(location.hash.slice(3));
+  history.replaceState(null, '', location.pathname + location.search);
+  if (saved) return { ...saved, restore: showResume(view) };
+  startError(view.panel, INVALID_GAME);
+  return undefined;
 }
 
-async function start(game: Game, mode: 'new' | 'task' | 'feedback' = 'new'): Promise<void> {
-  const buttons = [...game.panel.querySelectorAll<HTMLButtonElement>('[data-first-play]')];
-  for (const button of buttons) button.disabled = true;
-  const result = await requestStep(game, mode === 'feedback' ? game.answers.slice(0, -1) : game.answers);
-  if (!result.ok) startError(game.panel, mode === 'new' ? result.message : resumeError(result));
-  else if (result.body.kind !== 'task') startError(game.panel, INVALID_GAME);
-  else if (mode === 'feedback') await restoreFeedback(game, result.body);
-  else showTask(game, result.body);
-  for (const button of buttons) button.disabled = false;
+function showResume(view: View) {
+  const { tag, title, intro } = view.stage;
+  const story = title.parentElement!;
+  const privacy = view.panel.querySelector<HTMLElement>('[data-privacy]')!;
+  const heading = el('h1', { attrs: { tabindex: '-1' } }, ['Du setzt ein gespeichertes Spiel fort.']);
+  story.replaceChildren(heading);
+  privacy.hidden = true;
+  focusHeading(heading);
+  return () => {
+    story.replaceChildren(tag, title, intro);
+    privacy.hidden = false;
+  };
 }
 
-// Die bestätigte Wahl nochmals nachrechnen, ohne einen möglichen Abschluss erneut als Erstspiel zu zählen.
-async function restoreFeedback(game: Game, task: TaskStep): Promise<void> {
-  const result = await requestStep(game, game.answers, false);
-  if (!result.ok) startError(game.panel, resumeError(result));
-  else if (!result.body.feedback) startError(game.panel, INVALID_GAME);
-  else showTask(game, task, result.body);
+type StartResult = { task: TaskStep; restored?: StepResponse } | StepError | { invalid: true };
+
+async function loadStart(game: Game, feedback: boolean): Promise<StartResult> {
+  const result = await requestStep(game, feedback ? game.answers.slice(0, -1) : game.answers);
+  if (!result.ok) return result;
+  if (result.body.kind !== 'task') return { invalid: true };
+  if (!feedback) return { task: result.body };
+  // Für die Rückmeldung brauchen wir die Aufgabe vor und das Ergebnis nach der bestätigten Wahl.
+  const restored = await requestStep(game, game.answers);
+  if (!restored.ok) return restored;
+  if (!restored.body.feedback) return { invalid: true };
+  return { task: result.body, restored: restored.body };
 }
 
 function initialize(view: View): void {
-  for (const button of view.panel.querySelectorAll<HTMLButtonElement>('[data-first-play]')) {
-    button.addEventListener('click', () => {
-      void start({ ...view, rotation: randomRotation(), firstPlay: button.dataset.firstPlay === 'true', answers: [] });
+  let saved = readSavedGame(view);
+  const buttons = view.panel.querySelectorAll<HTMLButtonElement>('[data-first-play]');
+  for (const button of buttons) {
+    button.addEventListener('click', async () => {
+      for (const item of buttons) item.disabled = true;
+      const { rotation, answers, feedback } = saved ?? { rotation: randomRotation(), answers: [] };
+      const game = { ...view, rotation, answers, firstPlay: button.dataset.firstPlay === 'true' };
+      const result = await loadStart(game, !!feedback);
+      for (const item of buttons) item.disabled = false;
+      if ('message' in result && (!saved || (result.status !== 400 && result.status !== 409))) {
+        startError(view.panel, result.message);
+        return;
+      }
+      saved?.restore();
+      saved = undefined;
+      if ('task' in result) showTask(game, result.task, result.restored);
+      else startError(view.panel, INVALID_GAME);
     });
   }
-  if (!location.hash.startsWith('#s=')) return;
-  const saved = decodeGame(location.hash.slice(3));
-  history.replaceState(null, '', location.pathname + location.search);
-  if (!saved) {
-    startError(view.panel, INVALID_GAME);
-    return;
-  }
-  const { feedback, ...state } = saved;
-  void start({ ...view, ...state }, feedback ? 'feedback' : 'task');
 }
 
 const root = document.querySelector<HTMLElement>('[data-heroes-play]');
