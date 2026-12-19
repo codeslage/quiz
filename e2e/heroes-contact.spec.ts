@@ -13,7 +13,21 @@ for (const open of [false, true]) {
       const invite = page.getByRole('region', { name: 'Wie geht es für dich weiter?' });
       await expect(invite).toContainText('Community');
       await expect(invite).toContainText('Mentoring');
-      if (!open) {
+      if (open) {
+        await expect(page.locator('[data-hero-card]')).toContainText('Noch nicht genug Hinweise');
+        await expect(page.locator('[data-role]')).toHaveCount(0);
+        await expect(invite.getByRole('checkbox')).toHaveCount(0);
+      } else {
+        for (const name of [
+          'Coding Hero – Ich möchte andere begleiten.',
+          'Prompt Master – Ich wünsche mir Begleitung.',
+        ]) {
+          const wish = invite.getByRole('checkbox', { name });
+          await expect(wish).not.toBeChecked();
+          await wish.check();
+          await expect(wish).toBeChecked();
+          await wish.uncheck();
+        }
         const coding = invite.getByRole('group', { name: /Coding Hero/ });
         const prompt = invite.getByRole('group', { name: /Prompting/ });
         await expect(invite).toContainText(demoContent.roles.find((r) => r.role === 'coding')!.offer);

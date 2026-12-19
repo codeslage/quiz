@@ -44,12 +44,11 @@ export function invitation(card: HeroCard) {
       section.append(
         el('h3', {}, [question]),
         el('p', {}, [offer]),
-        el('p', {}, [
-          hero
-            ? 'Wenn du möchtest, kannst du andere beim Einstieg begleiten.'
-            : 'Auf Wunsch sucht das Beratungsteam jemanden, der dich beim Einstieg begleitet.',
-        ]),
         choice(question, 'Ja, gern'),
+        el('label', { class: 'hc-mentor' }, [
+          el('input', { attrs: { type: 'checkbox', autocomplete: 'off' } }),
+          roleNames[role] + (hero ? ' – Ich möchte andere begleiten.' : ' – Ich wünsche mir Begleitung.'),
+        ]),
       );
     }
   }
