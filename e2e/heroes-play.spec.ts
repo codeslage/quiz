@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { HeroTask } from '../src/domain/heroes/content.ts';
+import { roles, type Role } from '../src/domain/heroes/ruleset.ts';
 import { DEMO, demoContent, playToCard, ROLE_NAMES } from './heroes.ts';
 import { insertClosedGroup, removeGroup } from './heroes-db.ts';
 
@@ -142,4 +143,82 @@ test('mit der Tastatur spielbar, nach einem Praxisfall weiter mit Enter', async 
     }
   }
   expect(feedbackSeen).toBe(true);
+});
+
+// T-18, AK-10, AK-14, AK-15. P3 aus reference-profiles.json.
+test('P3 zeigt Hero und Rising gleichrangig und druckt die Card ohne Namen', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  test.setTimeout(120_000);
+  await page.goto(DEMO);
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(new URL(request.url()).pathname));
+  let promptCases = 0;
+  const played = await playToCard(page, ({ role, dimension }) => {
+    if (dimension === 'experience') return 0;
+    if (role === 'coding') return 3;
+    if (role !== 'prompt') return 0;
+    if (dimension === 'interest') return 3;
+    // Discovery, Gegenprobe, Vertiefung, Validation.
+    return ([2, 2, 1, 0] as const)[promptCases++]!;
+  });
+  const card = page.locator('[data-hero-card]');
+  await expect(card.locator('[data-role]')).toHaveCount(2);
+  for (const [role, name, competence] of [
+    ['coding', 'Coding Hero', 'bestätigt'],
+    ['prompt', 'Rising · Prompt Master', 'im Aufbau'],
+  ] as const) {
+    const entry = card.locator(`[data-role="${role}"]`);
+    await expect(entry.getByRole('heading', { level: 3 })).toHaveText(name);
+    const { nextStep } = demoContent.roles.find((r) => r.role === role)!;
+    await expect(entry.locator('dt')).toHaveText(['Kompetenz', 'Erfahrung', 'Interesse']);
+    await expect(entry.locator('dd')).toHaveText([competence, 'noch nie', 'sehr gern']);
+    await expect(entry.getByRole('heading', { name: 'Nächster Schritt' })).toBeVisible();
+    await expect(entry).toContainText(nextStep);
+  }
+  await expect(card).toContainText(/Inhaltsstand\D*\d+/);
+  await expect(card).toContainText(/Regelwerk\D*1\.0\.0/);
+  await expect(card).toContainText('Orientierung, keine Beurteilung');
+  // Nur Start und Antworten, auch während der Anzeige keine weitere Anfrage.
+  expect(requests).toEqual(Array<string>(played.length + 1).fill('/api/heroes/step'));
+
+  await page.emulateMedia({ media: 'print' });
+  await expect(card).toBeVisible();
+  for (const title of ['Deine Hero Card', 'Coding Hero', 'Rising · Prompt Master'])
+    await expect(card.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  await expect(page.getByText('Hero Card drucken')).toBeHidden();
+  expect(await page.locator('body').innerText()).not.toMatch(/\b(Vorname|Nachname|Name|Spielername)\b/i);
+  await expect(page.locator('input:visible, textarea:visible')).toHaveCount(0);
+});
+
+test('P5 zeigt im offenen Profil alle Interessen und Angebote ohne Rollenzuweisung', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  test.setTimeout(120_000);
+  await page.goto(DEMO);
+  await playToCard(page, () => 1);
+  const card = page.locator('[data-hero-card]');
+  await expect(card).toContainText('Noch nicht genug Hinweise');
+  await expect(card.locator('[data-role]')).toHaveCount(0);
+  const interests = card.locator('[data-interest]');
+  await expect(interests).toHaveCount(roles.length);
+  for (const { offer } of demoContent.roles)
+    await expect(interests.filter({ hasText: offer })).toContainText('eher weniger');
+});
+
+test('P6 zeigt nur die zweite Rolle der Rotation als Hero trotz Interesse an der ersten', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  test.setTimeout(120_000);
+  await page.goto(DEMO);
+  let first: Role | undefined;
+  let second: Role | undefined;
+  await playToCard(page, ({ role, dimension }) => {
+    first ??= role;
+    second ??= roles[(roles.indexOf(first) + 1) % roles.length]!;
+    if (dimension === 'interest' && role === first) return 3;
+    return dimension === 'competence' && role === second ? 3 : 0;
+  });
+  const entry = page.locator('[data-hero-card] [data-role]');
+  await expect(entry).toHaveCount(1);
+  await expect(entry).toHaveAttribute('data-role', second!);
+  await expect(entry.locator('h3')).toHaveText(ROLE_NAMES[roles.indexOf(second!)]!);
+  await expect(entry).toContainText('bestätigt');
 });

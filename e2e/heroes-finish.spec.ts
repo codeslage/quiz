@@ -29,7 +29,7 @@ test('Doppelklick und verlorene Abschlussantwort zählen nur einmal', async ({ p
     expect(await firstPlays(code)).toBe(1);
     await page.getByRole('button', { name: 'Ergebnis ohne erneute Wertung abrufen' }).click();
     await page.getByRole('button', { name: 'Weiter', exact: true }).click();
-    await expect(page.locator('[data-hero-card]')).toBeVisible();
+    await expect(page.locator('[data-hero-card] [data-interest]')).toHaveCount(8);
     expect(finals).toEqual([true, false]);
     expect(await firstPlays(code)).toBe(1);
     expect(cookies).toEqual([]);

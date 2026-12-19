@@ -15,6 +15,7 @@ type CardRole = Readonly<{
   experience: (typeof experienceWords)[number];
   interest: (typeof interestWords)[number];
   nextStep: string;
+  offer: string;
 }>;
 
 // Offenes Profil („noch nicht genug Hinweise“, R5): Interesse und Angebot je Rolle (AK-13).
@@ -64,6 +65,7 @@ function cardRole(content: PublishedContent, role: Role, kind: 'hero' | 'rising'
     experience: word(experienceWords, evidence.experience, role),
     interest: word(interestWords, evidence.interest, role),
     nextStep: roleText(content, role).nextStep,
+    offer: roleText(content, role).offer,
   };
 }
 
