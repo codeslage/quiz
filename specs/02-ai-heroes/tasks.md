@@ -239,7 +239,7 @@ Festgelegt am 2026-12-19 von Opus 5.5 nach der Entscheidung des Inhabers vom sel
 - **Wegfall:** Der Weiterspiel-Link (`#s=`, `saved-game.ts` samt Tests) entfällt; ein alter Link mit `#s=` wird ignoriert (normale Startseite, keine Meldung). Die AK-39-Tests aus Schritt 11 werden durch die neuen ersetzt (Spec-Änderung).
 - **Hinweistext Startseite:** Der Satz „Deine einzelnen Antworten und deine Hero Card speichern wir nicht.“ wird zu „Deine einzelnen Antworten und deine Hero Card speichern wir nicht – außer du wählst „Stand speichern“; dann nur bis zum Abschluss, höchstens 7 Tage, ohne Bezug zu dir oder deiner Gruppe.“
 
-**Abnahmetests Schritt 12:** Testautor Claude Sonnet 5.5 (nur Vertrag und AKs, kein Code); Umsetzung GPT-6.3 Astra; Ausweichen Opus 5.5.
+**Abnahmetests Schritt 12:** Testautor Claude Sonnet 5.5 (nur Vertrag und AKs, kein Code), Commit `e786603`; Dateien `src/server/heroes/saved-games.int.test.ts` (AK-33, AK-39; Aufruf `pnpm test:integration saved-games`) und `e2e/heroes-spielcode-acceptance.spec.ts` (AK-33, AK-39). Vor der Umsetzung rot: `saved-games.ts` und `heroSavedGames` fehlen; die 8 E2E-Tests scheitern an fehlender Spielcode-Anzeige, fehlendem Fortsetzen, der Meldung beim alten `#s=`-Link und dem alten Hinweistext. Umsetzung: GPT-6.3 Astra; Ausweichen Opus 5.5.
 
 ### Schritt 12 – Spielcode statt Weiterspiel-Link
 
