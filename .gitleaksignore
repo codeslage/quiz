@@ -14,3 +14,8 @@ e0647a522850a587cf89b869e98d5f77ac00352c:specs/01-quiz/reviews/T-19.md:generic-a
 71925e8388d4e6620463823e5b0cb39950d56748:src/server/config.test.ts:codeslage-email:87
 # Commit e41dac1 (PR #34) wiederholte diese Adresse im Kommentar oben; dort ersetzt. Entfällt ebenfalls nach dem Squash-Merge.
 e41dac1d1365e4bc7352c9204d63e47b7c615e72:.gitleaksignore:codeslage-email:10
+# Commit 48a28ba (Branch feature/lokaler-passwort-login): Loopback-Adresse aus dem Testfall für den Startabbruch des
+# lokalen Passwort-Logins (Change 2026-12-19); keine echte oder private Adresse.
+48a28ba641b4e541b798f9d1d75cce65e7bfc16e:src/server/config.test.ts:codeslage-ipv4:62
+48a28ba641b4e541b798f9d1d75cce65e7bfc16e:changes/2026-12-19-lokaler-passwort-login.md:codeslage-ipv4:41
+48a28ba641b4e541b798f9d1d75cce65e7bfc16e:changes/2026-12-19-lokaler-passwort-login.md:codeslage-ipv4:93
