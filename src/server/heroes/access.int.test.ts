@@ -70,7 +70,8 @@ describe('Anlegen von Konten', () => {
 
 // Kontaktwege (T-26, AK-20): Liste und Detail einer Kontaktanfrage nur für das Beratungsteam.
 const contactPages = ['/heroes/admin/contacts', '/heroes/admin/contacts/00000000-0000-4000-8000-000000000000'];
-const heroesPages = ['/heroes/admin', '/heroes/admin/customers', ...contactPages];
+const customerPages = ['/heroes/admin/customers', '/heroes/admin/customers/00000000-0000-4000-8000-000000000000'];
+const heroesPages = ['/heroes/admin', ...customerPages, ...contactPages];
 const heroesApi = ['/api/heroes/admin', '/api/heroes/admin/customers'];
 const quizPages = ['/admin', '/admin/quizzes'];
 const quizApi = ['/api/admin/quizzes'];
