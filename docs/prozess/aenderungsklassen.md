@@ -1,6 +1,6 @@
 # Änderungsklassen
 
-> Status: **Freigegeben** am 2026-11-05 · Stand: 2026-12-05 (Verweis auf die Ausnahmen vom Auto-Merge bei M); 2026-11-18 (Abschnitt „Abhängigkeits-Updates per Dependabot“, GitHub Actions bleiben M)
+> Status: **Freigegeben** am 2026-11-05 · Stand: 2026-12-18 (Review mit Sol, Qwen nicht mehr im Review, Review nach Klasse und Merge im Auftrag, Modellwahl gilt in jeder Klasse); 2026-12-05 (Verweis auf die Ausnahmen vom Auto-Merge bei M); 2026-11-18 (Abschnitt „Abhängigkeits-Updates per Dependabot“, GitHub Actions bleiben M)
 > Verbindlich über `CONSTITUTION.md`, Artikel I. Änderungen nach `docs/prozess/governance.md`.
 
 ## Ziel
@@ -36,7 +36,8 @@ Befehle: M braucht keinen eigenen Befehl, K läuft über `/change`, V über `/sd
 Die Klassen verkürzen den **Prozess**, nie die Grundsätze:
 
 - Tests beweisen die Änderung (Artikel II) – bei Bugfixes zuerst ein Test, der den Fehler zeigt.
-- Review-Agent läuft immer (`code-review.md`).
+- Review nach `code-review.md` in frischem Kontext. In jeder Klasse prüft das Review-Modell nach `code-review.md`. Jeder Befund nennt das Modell.
+- Das ausführende Modell wird nach `sdd-ablauf.md` („Modellwahl“) gewählt; Daten bestimmen den Anbieter, Secrets nur lokal.
 - Keine Secrets, keine zerstörerischen Aktionen ohne Freigabe (Artikel V, VI).
 - Doku im selben PR (Artikel XII).
 

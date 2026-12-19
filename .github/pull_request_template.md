@@ -24,4 +24,4 @@
 - [ ] **Kein unnötiger Code:** kein toter Code; neue Abhängigkeiten sind begründet, und `pnpm-workspace.yaml` enthält keine neue Ausnahme (XI, XV)
 - [ ] **Neue CI-Jobs** stehen in `needs` von `ci-ok`, dem einzigen Pflicht-Check
 - [ ] **Doku im selben PR:** Specs, Tasks, Protokolle, Runbooks, Changelog (bei M Pflicht) (XII)
-- [ ] **Review-Agent** `code-reviewer` gelaufen, kein offenes 🔴, Ergebnis abgelegt (`docs/prozess/code-review.md`)
+- [ ] **Review nach Klasse** gelaufen, kein offenes 🔴, Ergebnis mit Modell abgelegt (`docs/prozess/code-review.md`)
