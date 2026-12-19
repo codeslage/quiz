@@ -19,3 +19,7 @@ e41dac1d1365e4bc7352c9204d63e47b7c615e72:.gitleaksignore:codeslage-email:10
 48a28ba641b4e541b798f9d1d75cce65e7bfc16e:src/server/config.test.ts:codeslage-ipv4:62
 48a28ba641b4e541b798f9d1d75cce65e7bfc16e:changes/2026-12-19-lokaler-passwort-login.md:codeslage-ipv4:41
 48a28ba641b4e541b798f9d1d75cce65e7bfc16e:changes/2026-12-19-lokaler-passwort-login.md:codeslage-ipv4:93
+# Squash-Commit f7e5ba1 (PR #46) übernimmt dieselbe Loopback-Adresse aus dem Testfall; keine echte Adresse.
+f7e5ba1603ac44599e6f118256624f91a8f25b3e:src/server/config.test.ts:codeslage-ipv4:62
+f7e5ba1603ac44599e6f118256624f91a8f25b3e:changes/2026-12-19-lokaler-passwort-login.md:codeslage-ipv4:41
+f7e5ba1603ac44599e6f118256624f91a8f25b3e:changes/2026-12-19-lokaler-passwort-login.md:codeslage-ipv4:93
