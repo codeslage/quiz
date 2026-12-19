@@ -84,9 +84,12 @@ export async function getContact(db: Db, id: string) {
     .orderBy(asc(heroContactShares.sharedAt), asc(heroContactShares.id));
   // Nach einem Widerruf muss jede frühere Weitergabe als „Empfänger informiert“ vermerkt werden (AK-19).
   const revoked = contact.shareRevokedAt !== null;
+  const open = shares.filter((s) => s.revocationNotifiedAt === null);
   return {
     ...contact,
     shares: shares.map((s) => ({ ...s, noticeDue: revoked && s.revocationNotifiedAt === null })),
+    // Löschen geht erst, wenn kein Empfänger mehr ohne Nachricht ist: erst widerrufen, dann Empfänger informieren.
+    deleteBlock: open.length === 0 ? undefined : revoked ? ('inform' as const) : ('revoke' as const),
   };
 }
 
@@ -150,11 +153,32 @@ function markInformed(db: Db, id: string, shareId: string): Promise<ActionOutcom
   });
 }
 
-// Löschen auf Wunsch der Person (AK-34); die Weitergaben gehen per Kaskade mit.
-async function deleteContact(db: Db, id: string): Promise<ActionOutcome> {
-  const deleted = await db.orm.delete(heroContacts).where(eq(heroContacts.id, id)).returning({ id: heroContacts.id });
-  if (deleted.length === 0) return rejectAction(404, 'unknown contact', NOT_FOUND);
-  return { ok: true, deleted: true };
+// Löschen auf Wunsch der Person (AK-34); die Weitergaben gehen per Kaskade mit. Ohne den Vermerk, dass die Empfänger
+// vom Widerruf wissen, bliebe nicht nachweisbar, dass sie informiert wurden (AK-19, Art. 17 Abs. 2, Art. 19 DSGVO).
+function deleteContact(db: Db, id: string): Promise<ActionOutcome> {
+  return db.orm.transaction(async (tx) => {
+    const contact = await lockContact(tx, id);
+    if (!contact) return rejectAction(404, 'unknown contact', NOT_FOUND);
+    const [open] = await tx
+      .select({ id: heroContactShares.id })
+      .from(heroContactShares)
+      .where(and(eq(heroContactShares.contactId, id), isNull(heroContactShares.revocationNotifiedAt)))
+      .limit(1);
+    if (open && contact.shareRevokedAt) {
+      return rejectAction(
+        409,
+        'recipients not informed',
+        'Erst alle Empfänger über den Widerruf informieren und vermerken.',
+      );
+    }
+    if (open) {
+      return rejectAction(409, 'share consent active', 'Erst die Zustimmung widerrufen und die Empfänger informieren.');
+    }
+    await tx.delete(heroContacts).where(eq(heroContacts.id, id));
+    // Ohne ID und Inhalte (Artikel XVI).
+    log.info('heroes contact deleted', { route: 'contact admin' });
+    return { ok: true, deleted: true };
+  });
 }
 
 // Formular der Detailseite: erst das Schema (AK-32), dann die Aktion.

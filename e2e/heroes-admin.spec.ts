@@ -75,7 +75,16 @@ test.describe('Kontaktanfragen', () => {
 
     await page.getByLabel('Empfänger').fill('Teamleitung');
     await page.getByRole('button', { name: 'Weitergabe erfassen' }).click();
+    // AK-19: Solange die Zustimmung besteht oder ein Empfänger nicht informiert ist, wird nichts gelöscht.
+    await page.goto(`${page.url()}?confirm=delete`);
+    await expect(page.getByText('Löschen noch nicht möglich')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Endgültig löschen' })).toHaveCount(0);
+    await page.getByRole('link', { name: 'Zurück' }).click();
     await page.getByRole('button', { name: 'Zustimmung widerrufen' }).click();
+    await page.goto(`${page.url()}?confirm=delete`);
+    await expect(page.getByText('Zuerst alle Empfänger über den Widerruf informieren')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Endgültig löschen' })).toHaveCount(0);
+    await page.getByRole('link', { name: 'Zurück' }).click();
     await page.getByRole('button', { name: 'Empfänger informiert' }).click();
     await expect(page.getByRole('button', { name: 'Empfänger informiert' })).toHaveCount(0);
     await expect(page.getByText(/über den Widerruf informiert am/)).toBeVisible();
@@ -86,4 +95,78 @@ test.describe('Kontaktanfragen', () => {
     await expect(page.getByRole('button', { name: 'Endgültig löschen' })).toHaveCount(0);
     await expect(page.getByText(email)).toBeVisible();
   });
+});
+
+// AK-19, AK-32: Direkte Formular-POSTs mit Team-Sitzung und Markierungen in Namen und Empfängern.
+const stamp = Date.now();
+const emails = [`hardening-a-${stamp}@example.org`, `hardening-b-${stamp}@example.org`];
+const marker = '<img src=x onerror="window.__xss=1"><script>window.__xss=1</script>';
+const base = { code: 'DEMOHEROES', wishes: [], roles: [], consentContact: true };
+
+test.afterAll(async () => {
+  await withSql(async (sql) => {
+    await sql`delete from hero_contacts where email in ${sql(emails)}`;
+  });
+});
+
+async function idOf(email: string): Promise<string> {
+  return withSql(async (sql) => {
+    const [row] = await sql<{ id: string }[]>`select id from hero_contacts where email = ${email}`;
+    return row!.id;
+  });
+}
+
+async function expectTextOnly(page: import('@playwright/test').Page): Promise<void> {
+  await expect(page.locator('main :is(img, script)')).toHaveCount(0);
+  expect(await page.evaluate(() => '__xss' in window)).toBe(false);
+}
+
+test('AK-19 direkter POST einer Weitergabe ohne Zustimmung wird mit 409 abgelehnt', async ({
+  page,
+  context,
+  request,
+}) => {
+  const body = { ...base, name: `Ohne Zustimmung ${stamp}`, email: emails[0], consentShare: false };
+  expect((await request.post('/api/heroes/contact', { data: body })).status()).toBe(201);
+  await signIn(context, TEAM);
+  const id = await idOf(emails[0]!);
+  await page.goto(`/heroes/admin/contacts/${id}`);
+  // Wie das Formular: gleiche Herkunft, URL-kodierter Body, ohne die Schaltfläche der Seite (die es nicht gibt).
+  const status = await page.evaluate(async () => {
+    const response = await fetch(location.href, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ intent: 'share', recipient: 'Teamleitung' }),
+    });
+    return response.status;
+  });
+  expect(status).toBe(409);
+  const shares = await withSql(async (sql) => sql`select 1 from hero_contact_shares where contact_id = ${id}`);
+  expect(shares).toHaveLength(0);
+});
+
+test('AK-32 HTML im Namen und im Empfänger bleibt in Liste und Detail reiner Text', async ({
+  page,
+  context,
+  request,
+}) => {
+  const name = `Mia ${marker} ${stamp}`;
+  const body = { ...base, name, email: emails[1], consentShare: true };
+  expect((await request.post('/api/heroes/contact', { data: body })).status()).toBe(201);
+  await signIn(context, TEAM);
+  const id = await idOf(emails[1]!);
+
+  await page.goto('/heroes/admin/contacts');
+  await expect(page.getByText(name)).toBeVisible();
+  await expectTextOnly(page);
+
+  await page.goto(`/heroes/admin/contacts/${id}`);
+  await expect(page.getByText(name).first()).toBeVisible();
+  await expectTextOnly(page);
+
+  await page.getByLabel('Empfänger').fill(marker);
+  await page.getByRole('button', { name: 'Weitergabe erfassen' }).click();
+  await page.reload();
+  await expect(page.getByText(marker, { exact: true })).toBeVisible();
+  await expectTextOnly(page);
 });

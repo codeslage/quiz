@@ -186,7 +186,7 @@ Für `hero_groups`, `hero_tallies`, `hero_totals` und `hero_reports` gilt eine L
 | ------------------------------------------ | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | `GET /heroes/<code>`                       | Link          | Start: Story, Hinweis (Gespeichertes, Empfänger, Fristen, `PRIVACY_URL`), Erstspiel-Frage; unbekannt/geschlossen → 404                                                                                     | AK-1, AK-24        |
 | `POST /api/heroes/step`                    | Link          | `{code, rotation, firstPlay, answers}` → nächste Aufgabe mit Rückmeldung oder Hero Card; 400, 404, 413 (keine Grenze je Schritt, begrenzt werden Abschlüsse in T-23; Entscheidung des Inhabers 2026-12-18) | AK-2–AK-10, AK-32  |
-| `POST /api/heroes/contact`                 | Link          | Kontaktanfrage (strikt), 201, 400 oder 413 (über 4 KiB); der Code ermittelt nur den Kunden, auch nach dem Teilnahmeschluss                                                                                 | AK-18, AK-19       |
+| `POST /api/heroes/contact`                 | Link          | Kontaktanfrage (strikt), 201, 400, 413 (über 4 KiB) oder 429 (IP-Grenze wie beim Spielabschluss, Bereich „heroes“); der Code ermittelt nur den Kunden, auch nach dem Teilnahmeschluss                      | AK-18, AK-19       |
 | `GET /heroes/r/<token>`                    | Management    | freigegebener Bericht                                                                                                                                                                                      | AK-21–AK-25        |
 | `/heroes/admin/**`, `/api/heroes/admin/**` | Beratungsteam | Kunden, Redaktion, Veröffentlichen, Gruppen, Berichte, Kontakte                                                                                                                                            | AK-26–AK-31, AK-20 |
 
@@ -238,7 +238,7 @@ Abschluss zählt Discovery-Zellen nur bei Erstspiel und offener Gruppe, Meldesch
 
 **Modellwahl** – Astra 6.3 für Datenschutz und Kontaktablauf.
 
-Formular nach der Einladung (Rollen nicht vorausgewählt, zwei getrennte Einwilligungen), `POST /api/heroes/contact`, Liste und Detail für das Beratungsteam, Weitergabe erfassen, Widerruf, „Empfänger informiert“, Löschen auf Wunsch. → AK-18, AK-19, AK-20, AK-34 (Löschen auf Wunsch)
+Formular nach der Einladung (Rollen nicht vorausgewählt, zwei getrennte Einwilligungen), `POST /api/heroes/contact`, Liste und Detail für das Beratungsteam, Weitergabe erfassen, Widerruf, „Empfänger informiert“, Löschen auf Wunsch. → AK-18, AK-19, AK-20, AK-34 (Löschen auf Wunsch) Löschen auf Wunsch erst, wenn alle Empfänger früherer Weitergaben über den Widerruf informiert sind (sonst 409); Reihenfolge: widerrufen, informieren, löschen (Review PR-06, AK-19).
 
 ### Schritt 7 – Redaktion und Veröffentlichen
 

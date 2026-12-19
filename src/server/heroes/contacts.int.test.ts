@@ -180,6 +180,16 @@ describe('Kontakte für das Beratungsteam', () => {
   });
 });
 
+describe('Widerruf ohne Zustimmung', () => {
+  it('lehnt den Widerruf ohne erteilte Zustimmung mit 409 ab und ändert nichts', async () => {
+    const row = await created({ consentShare: false });
+    expect(await applyContactAction(db, row.id, { intent: 'revoke' })).toMatchObject({ ok: false, status: 409 });
+    const [after] = await rowsByEmail(row.email);
+    expect(after).toMatchObject({ consentShare: false, shareRevokedAt: null });
+    expect(await sharesOf(row.id)).toEqual([]);
+  });
+});
+
 describe('Weitergabe, Widerruf und „Empfänger informiert“', () => {
   it('lehnt die Weitergabe ohne Zustimmung ab', async () => {
     const row = await created({ consentShare: false });
@@ -254,13 +264,50 @@ describe('Formulare des Beratungsteams und Löschen auf Wunsch', () => {
     expect(await sharesOf(row.id)).toEqual([]);
     expect((await rowsByEmail(row.email))[0]).toEqual(row);
   });
+});
 
-  it('löscht auf Wunsch den Kontakt samt Weitergaben', async () => {
+describe('Löschen auf Wunsch', () => {
+  it('löscht auf Wunsch den Kontakt samt Weitergaben, wenn alle Empfänger informiert sind', async () => {
+    const logs = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     const row = await created({ consentShare: true });
     await applyContactAction(db, row.id, { intent: 'share', recipient: 'Teamleitung' });
+    await applyContactAction(db, row.id, { intent: 'revoke' });
+    const [share] = await sharesOf(row.id);
+    await applyContactAction(db, row.id, { intent: 'informed', shareId: share!.id });
+    logs.mockClear();
     expect(await applyContactAction(db, row.id, { intent: 'delete' })).toEqual({ ok: true, deleted: true });
     expect(await rowsByEmail(row.email)).toEqual([]);
     expect(await sharesOf(row.id)).toEqual([]);
+    // Die Zeile nennt weder Kontakt-ID noch Name, E-Mail oder Empfänger (Artikel XVI).
+    expect(logs).toHaveBeenCalledOnce();
+    const line = String(logs.mock.calls[0]![0]);
+    expect(JSON.parse(line)).toMatchObject({ msg: 'heroes contact deleted', route: 'contact admin' });
+    for (const secret of [row.id, row.name, EMAIL_SUFFIX, 'Teamleitung', share!.id]) expect(line).not.toContain(secret);
     expect(await applyContactAction(db, row.id, { intent: 'delete' })).toMatchObject({ ok: false, status: 404 });
+  });
+
+  it('löscht ohne Weitergaben, auch bei bestehender Zustimmung', async () => {
+    const row = await created({ consentShare: true });
+    expect(await applyContactAction(db, row.id, { intent: 'delete' })).toEqual({ ok: true, deleted: true });
+    expect(await rowsByEmail(row.email)).toEqual([]);
+  });
+
+  it('lehnt das Löschen ab, solange nach dem Widerruf ein Empfänger nicht informiert ist (AK-19)', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const row = await created({ consentShare: true });
+    await applyContactAction(db, row.id, { intent: 'share', recipient: 'Teamleitung' });
+    await applyContactAction(db, row.id, { intent: 'revoke' });
+    expect(await applyContactAction(db, row.id, { intent: 'delete' })).toMatchObject({ ok: false, status: 409 });
+    expect(await rowsByEmail(row.email)).toHaveLength(1);
+    expect(await sharesOf(row.id)).toHaveLength(1);
+  });
+
+  it('lehnt das Löschen ab, solange die Zustimmung besteht und Weitergaben erfasst sind (AK-19)', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const row = await created({ consentShare: true });
+    await applyContactAction(db, row.id, { intent: 'share', recipient: 'Teamleitung' });
+    expect(await applyContactAction(db, row.id, { intent: 'delete' })).toMatchObject({ ok: false, status: 409 });
+    expect(await rowsByEmail(row.email)).toHaveLength(1);
+    expect(await sharesOf(row.id)).toHaveLength(1);
   });
 });

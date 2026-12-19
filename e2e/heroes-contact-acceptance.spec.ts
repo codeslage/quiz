@@ -241,6 +241,12 @@ test.describe('Kontaktverwaltung des Beratungsteams', () => {
     await recordShare(page, 'Netzwerk Mitte');
     expect(await sharesOf(c.id)).toHaveLength(1);
 
+    // AK-19: Vor dem Löschen werden Empfänger früherer Weitergaben informiert und das dokumentiert; sonst ginge der
+    // Nachweis mit dem Kontakt verloren (Review PR-06, Befund 3). Deshalb erst widerrufen und informieren.
+    await page.getByRole('button', { name: 'Zustimmung widerrufen' }).click();
+    await page.getByRole('button', { name: 'Empfänger informiert' }).click();
+    await expect(page.getByRole('button', { name: 'Empfänger informiert' })).toHaveCount(0);
+
     await page.getByRole('button', { name: 'Kontakt löschen' }).click();
     await page.getByRole('button', { name: 'Endgültig löschen' }).click();
 

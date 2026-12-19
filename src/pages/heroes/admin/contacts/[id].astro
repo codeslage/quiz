@@ -117,20 +117,39 @@ const roleText = contact ? list(contact.roles, roleNames satisfies Record<Role, 
 
       <h2>Löschen auf Wunsch</h2>
       {confirmDelete ? (
-        <section class="card notice warn" aria-labelledby="confirm-delete">
-          <h3 id="confirm-delete">Kontakt endgültig löschen?</h3>
-          <p>
-            Gelöscht werden die Kontaktanfrage und {contact.shares.length} erfasste Weitergabe(n). Das lässt sich nicht
-            rückgängig machen.
-          </p>
-          <form method="post">
-            <input type="hidden" name="intent" value="delete" />
-            <button class="btn" type="submit">
-              Endgültig löschen
-            </button>
-            <a href={Astro.url.pathname}>Abbrechen</a>
-          </form>
-        </section>
+        contact.deleteBlock ? (
+          <section class="card notice warn" aria-labelledby="confirm-delete">
+            <h3 id="confirm-delete">Löschen noch nicht möglich</h3>
+            <p>
+              {contact.deleteBlock === 'revoke'
+                ? 'Die Zustimmung zur Weitergabe besteht noch. Zuerst den Widerruf erfassen und danach die Empfänger informieren.'
+                : 'Zuerst alle Empfänger über den Widerruf informieren und das hier vermerken.'}
+            </p>
+            <ul>
+              {contact.shares
+                .filter((share) => share.revocationNotifiedAt === null)
+                .map((share) => (
+                  <li>{share.recipient}</li>
+                ))}
+            </ul>
+            <a href={Astro.url.pathname}>Zurück</a>
+          </section>
+        ) : (
+          <section class="card notice warn" aria-labelledby="confirm-delete">
+            <h3 id="confirm-delete">Kontakt endgültig löschen?</h3>
+            <p>
+              Gelöscht werden die Kontaktanfrage und {contact.shares.length} erfasste Weitergabe(n). Das lässt sich
+              nicht rückgängig machen.
+            </p>
+            <form method="post">
+              <input type="hidden" name="intent" value="delete" />
+              <button class="btn" type="submit">
+                Endgültig löschen
+              </button>
+              <a href={Astro.url.pathname}>Abbrechen</a>
+            </form>
+          </section>
+        )
       ) : (
         <form method="get">
           <input type="hidden" name="confirm" value="delete" />

@@ -61,13 +61,13 @@ function fields() {
     contact: consent(
       'Kontakt erlauben',
       'consentContact',
-      'Das Beratungsteam darf mich zu dieser Anfrage kontaktieren. Ohne diese Einwilligung kann die Anfrage nicht gesendet werden.',
+      'Das Beratungsteam darf dich zu dieser Anfrage kontaktieren. Ohne diese Einwilligung kann die Anfrage nicht gesendet werden.',
       true,
     ),
     share: consent(
       'Weitergabe erlauben',
       'consentShare',
-      'Freiwillig: Das Beratungsteam darf meinen Namen und die gewählten Rollen an meine Führungskraft oder das Management weitergeben. Ohne diese Zustimmung bleibt die Anfrage beim Beratungsteam. Du kannst sie jederzeit beim Beratungsteam widerrufen; bereits Gelesenes kann aber nicht zurückgeholt werden.',
+      'Freiwillig: Das Beratungsteam darf deinen Namen und die gewählten Rollen an deine Führungskraft oder das Management weitergeben. Ohne diese Zustimmung bleibt die Anfrage beim Beratungsteam. Du kannst sie jederzeit beim Beratungsteam widerrufen; bereits Gelesenes kann aber nicht zurückgeholt werden.',
       false,
     ),
   };
