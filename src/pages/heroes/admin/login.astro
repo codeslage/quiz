@@ -1,0 +1,32 @@
+---
+import Heroes from '../../../layouts/Heroes.astro';
+
+// Anmeldung für die Redaktion von AI Heroes (AK-26, ADR 0005). `unable_to_create_user` heißt, das Konto steht in
+// keiner der beiden Listen oder ist unbestätigt; alles andere ist ein allgemeiner Anmeldefehler (wie /admin/login).
+const error = Astro.url.searchParams.get('error');
+const message =
+  error === null
+    ? null
+    : error === 'unable_to_create_user'
+      ? 'Dieses Konto ist für die Redaktion nicht freigeschaltet.'
+      : 'Die Anmeldung hat nicht geklappt. Bitte noch einmal versuchen.';
+---
+
+<Heroes>
+  <h1>Redaktion – Anmeldung</h1>
+  {message && (
+    <p class="card notice warn" role="alert">
+      {message}
+    </p>
+  )}
+  <p class="mut">Nur für das Beratungsteam.</p>
+  <p class="start">
+    <button class="btn" type="button" data-sign-in="/heroes/admin">
+      Mit Google anmelden
+    </button>
+  </p>
+</Heroes>
+
+<script>
+  import '../../../client/admin-auth.ts';
+</script>

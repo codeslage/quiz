@@ -1,6 +1,6 @@
 # Runbook: Quiz lokal starten
 
-> Stand: 2026-11-30 · Bezug: `specs/01-quiz/plan.md` (Schritt 1, AK-25), ADR 0001, ADR 0003; in `codeslage/werkstatt`: ADR 0009 (dev = lokal), ADR 0010 (Docker Desktop)
+> Stand: 2026-12-18 · Bezug: `specs/01-quiz/plan.md` (Schritt 1, AK-25), `specs/02-ai-heroes/plan.md` (Schritt 2, AK-36), ADR 0001, ADR 0003; in `codeslage/werkstatt`: ADR 0009 (dev = lokal), ADR 0010 (Docker Desktop)
 > Wer: der Inhaber oder eine Claude-Sitzung, im Checkout von `codeslage/quiz`
 
 ## 1. Voraussetzungen
@@ -31,9 +31,19 @@ Stoppt alles. Die Daten bleiben im Volume `quiz_db-data` erhalten. Endgültig l�
 
 ## 4. Einstellungen
 
-Alle Einstellungen stehen mit Erklärung in `.env.example`. Für den Admin-Login braucht es einen eigenen Google-OAuth-Client (Runbook `admin-login.md`). `BETTER_AUTH_SECRET` muss immer gesetzt sein (`openssl rand -hex 32`), sonst bricht `pnpm dev:up` mit dem Namen der Variable ab. Für die Google-Werte reichen bis zum Anlegen des Clients die Platzhalter aus `.env.example`; dann startet die App, nur die Anmeldung mit Google geht nicht. Wer eine `.env` von vor PR-6 hat, übernimmt die neuen Zeilen aus `.env.example`. Beim Start prüft die App sie und bricht mit dem Namen der fehlerhaften Variable ab. Für das Rate-Limit gelten `RATE_LIMIT_PUBLIC` (Standard 10 Einsendungen je IP und Stunde) und `RATE_LIMIT_GROUP` für Gruppen-Links (Standard 60, damit ein Workshop hinter einer Firmen-IP durchkommt). Gezählt wird nur im Arbeitsspeicher, ein Neustart setzt die Zähler zurück (ADR 0004). Wer lokal oft hintereinander spielt, stößt deshalb an die Grenze: dann `RATE_LIMIT_PUBLIC` in `.env` erhöhen und `pnpm dev:up` neu ausführen.
+Alle Einstellungen stehen mit Erklärung in `.env.example`. Für den Admin-Login braucht es einen eigenen Google-OAuth-Client (Runbook `admin-login.md`). `BETTER_AUTH_SECRET` muss immer gesetzt sein (`openssl rand -hex 32`), sonst bricht `pnpm dev:up` mit dem Namen der Variable ab. Für die Google-Werte reichen bis zum Anlegen des Clients die Platzhalter aus `.env.example`; dann startet die App, nur die Anmeldung mit Google geht nicht. Wer eine `.env` von vor PR-6 hat, übernimmt die neuen Zeilen aus `.env.example`. Seit AI Heroes (Schritt 2) ist auch `HEROES_TEAM_EMAILS` Pflicht, selbst wenn nur das Quiz genutzt wird: mindestens eine Adresse des Beratungsteams, sonst bricht `pnpm dev:up` mit „HEROES_TEAM_EMAILS fehlt“ ab. Beim Start prüft die App sie und bricht mit dem Namen der fehlerhaften Variable ab. Für das Rate-Limit gelten `RATE_LIMIT_PUBLIC` (Standard 10 Einsendungen je IP und Stunde) und `RATE_LIMIT_GROUP` für Gruppen-Links (Standard 60, damit ein Workshop hinter einer Firmen-IP durchkommt). Gezählt wird nur im Arbeitsspeicher, ein Neustart setzt die Zähler zurück (ADR 0004). Wer lokal oft hintereinander spielt, stößt deshalb an die Grenze: dann `RATE_LIMIT_PUBLIC` in `.env` erhöhen und `pnpm dev:up` neu ausführen.
 
-## 5. Schema ändern
+## 5. AI Heroes mit Demo-Daten
+
+Für die lokale Abnahme von AI Heroes (Spec 02, AK-36) in `.env` `HEROES_DEMO=true` setzen und `pnpm dev:up` ausführen. Beim Start legt die App dann nach den Migrationen an:
+
+- den fiktiven Demo-Kunden „Demo: Kieselbach Gartenmöbel GmbH (fiktiv)“,
+- einen Inhaltsstand aus dem freigegebenen Demo-Inhalt `seed/ai-heroes-demo/content.json`, veröffentlicht wie in der Redaktion: Regelwerk kopiert, IDs durch zufällige UUIDs ersetzt, Kompetenz-Optionen gemischt,
+- eine offene Gruppe mit dem festen Demo-Code `DEMOHEROES`.
+
+Das passiert genau einmal: Gibt es die Gruppe mit dem Demo-Code schon, ändert ein weiterer Start nichts. Die Log-Zeile `heroes demo ready` bestätigt den Schritt; ist der Demo-Inhalt ungültig, bricht der Start mit `start aborted` und Pfad und Grund ab. Prüfen: `docker compose exec db psql -U quiz -d quiz -c "select label, play_code from hero_groups"` zeigt `DEMOHEROES`. Spielbar ist der Demo-Link `/heroes/DEMOHEROES` ab Schritt 3 (Startseite und Spiel). `pnpm test:e2e` startet immer mit `HEROES_DEMO=true`. Außerhalb von lokal und E2E bleibt `HEROES_DEMO=false`.
+
+## 6. Schema ändern
 
 Nach einer Änderung an `src/db/schema.ts`:
 
@@ -43,7 +53,7 @@ pnpm db:generate
 
 Die neue Migration in `drizzle/` kommt in denselben PR. Migrationen, die Daten löschen, sind im PR zu markieren und brauchen die Freigabe des Inhabers.
 
-## 6. Wenn etwas schiefgeht
+## 7. Wenn etwas schiefgeht
 
 - **App startet nicht, Log nennt eine Einstellung:** `.env` prüfen; die Meldung nennt nur den Namen, nie den Wert.
 - **Port belegt:** `lsof -i :3100` bzw. `:5433` zeigt, wer ihn nutzt. Andere Sitzungen oder Projekte nicht einfach stoppen, sondern nachfragen.

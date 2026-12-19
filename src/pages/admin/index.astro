@@ -9,7 +9,7 @@ const admin = Astro.locals.admin;
   <h1>Admin</h1>
   <p data-admin>Angemeldet als {admin?.email}</p>
   <p class="start">
-    <button class="btn ghost" type="button" data-sign-out>
+    <button class="btn ghost" type="button" data-sign-out="/admin/login">
       Abmelden
     </button>
   </p>
