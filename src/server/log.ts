@@ -6,6 +6,14 @@
 type Level = 'info' | 'warn' | 'error';
 type Fields = Record<string, string | number | boolean | undefined>;
 
+// Drizzle verpackt Datenbankfehler. Nur Postgres-Code oder Fehlerklasse übernehmen, nie Abfrage oder Parameter.
+export function errorKind(error: unknown): string {
+  const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error;
+  if (!(cause instanceof Error)) return 'unknown';
+  if ('code' in cause && typeof cause.code === 'string' && /^[A-Z0-9]{5}$/.test(cause.code)) return cause.code;
+  return /^[A-Za-z]+$/.test(cause.name) ? cause.name : 'unknown';
+}
+
 const GROUP_CODE = /(\/q\/[^/\s?#"]+\/g\/)[^/\s?#"]+/g;
 const REPORT_TOKEN = /(\/r\/)[^/\s?#"]+/g;
 const HERO_CODE = /(?<!\/api)(\/heroes\/)(?!(?:r|admin)(?:[/\s?#"]|$))[^/\s?#"]+/g;

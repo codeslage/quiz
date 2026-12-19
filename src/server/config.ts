@@ -54,6 +54,7 @@ export function loadPublicConfig(env: Env): PublicConfig {
 const AuthEnvSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
+  LOCAL_LOGIN_PASSWORD: z.union([z.literal(''), z.string().min(12)]).optional(),
   GOOGLE_CLIENT_ID: z.string().min(1),
   GOOGLE_CLIENT_SECRET: z.string().min(1),
   ADMIN_EMAILS: z
@@ -68,16 +69,21 @@ export interface AuthConfig {
   googleClientId: string;
   googleClientSecret: string;
   adminEmails: string[];
+  localLoginPassword?: string;
 }
 
 export function loadAuthConfig(env: Env): AuthConfig {
   const data = parseEnv(AuthEnvSchema, env);
+  if (data.LOCAL_LOGIN_PASSWORD && !['127.0.0.1', 'localhost'].includes(new URL(data.BETTER_AUTH_URL).hostname)) {
+    throw new Error('LOCAL_LOGIN_PASSWORD erfordert BETTER_AUTH_URL mit 127.0.0.1 oder localhost');
+  }
   return {
     secret: data.BETTER_AUTH_SECRET,
     baseUrl: data.BETTER_AUTH_URL,
     googleClientId: data.GOOGLE_CLIENT_ID,
     googleClientSecret: data.GOOGLE_CLIENT_SECRET,
     adminEmails: data.ADMIN_EMAILS,
+    ...(data.LOCAL_LOGIN_PASSWORD && { localLoginPassword: data.LOCAL_LOGIN_PASSWORD }),
   };
 }
 
