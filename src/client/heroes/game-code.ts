@@ -42,13 +42,14 @@ export function saveButton(game: View & StepRequest) {
     // Bis der Code vorliegt, darf kein weiterer Schritt (insbesondere kein Abschluss) gesendet werden.
     game.panel.inert = true;
     output.replaceChildren();
-    const { code, rotation, answers, saveCode } = game;
-    const result = await postGame(
-      'save',
-      { code, rotation, answers, saveCode },
-      SaveResponse,
-      'Speichern fehlgeschlagen.',
-    );
+    const { code, rotation, answers } = game;
+    const save = () =>
+      postGame('save', { code, rotation, answers, saveCode: game.saveCode }, SaveResponse, 'Speichern fehlgeschlagen.');
+    let result = await save();
+    if (!result.ok && result.status === 404 && game.saveCode) {
+      delete game.saveCode;
+      result = await save();
+    }
     game.panel.inert = false;
     if (!result.ok) {
       output.append(alertMessage(result.message));
@@ -80,7 +81,7 @@ export function resumeControl(view: View, onResume: (state: ResumedGame) => void
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     view.panel.inert = true;
-    const saveCode = field.value;
+    const saveCode = field.value.trim();
     error.replaceChildren();
     const result = await postGame('resume', { code: view.code, saveCode }, GameProgress, 'Fortsetzen fehlgeschlagen.');
     view.panel.inert = false;
