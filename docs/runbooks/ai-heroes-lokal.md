@@ -96,7 +96,7 @@ Nur mit fiktiven Daten arbeiten. Die **Demo-Gruppe** bleibt offen. Für den Beri
 
    **Erwartung** – Für jeden Fall erscheint die Card mit dem Inhaltsstand der Testgruppe. Jeden bestätigten Abschluss einmal abhaken. Die Redaktion zeigt vor dem Archivieren keinen Zwischenstand.
 
-   Für die Wertung zählt die Selbstauskunft beim erfolgreichen Abschluss. Dasselbe Browserfenster genügt. „Ich habe schon einmal gespielt“ liefert ebenfalls eine Card, erhöht aber die Zahl der Erstspiele nicht. Bei „Wir konnten den Abschluss nicht bestätigen“ fehlt „Stand speichern“, weil der Abschluss bereits gezählt haben kann. Den Fall für die Mindestzahl sicherheitshalber auslassen und einen weiteren spielen.
+   Für die Wertung zählt die Selbstauskunft beim erfolgreichen Abschluss. Dasselbe Browserfenster genügt. „Ich habe schon einmal gespielt“ liefert ebenfalls eine Card, erhöht aber die Zahl der Erstspiele nicht. Bei „Wir konnten den Abschluss nicht bestätigen“ und in der Rückmeldung zur letzten Frage fehlt „Stand speichern“, weil der Abschluss bereits gezählt haben kann. Den Fall für die Mindestzahl sicherheitshalber auslassen und einen weiteren spielen.
 
    `RATE_LIMIT_GROUP=60` erlaubt pro IP und Stunde 60 Abschlüsse über alle Gruppen von AI Heroes hinweg. Auch Wiederholungen zählen für dieses Limit. Bei „Zu viele Abschlüsse. Bitte später erneut versuchen.“ das Stundenfenster abwarten und „Erneut versuchen“ wählen.
 

@@ -141,7 +141,11 @@ function showFeedback(game: Game, body: StepResponse, status: HTMLElement): void
     el('p', {}, [el('b', {}, [prefix]), feedback.better]),
     el('p', {}, [el('b', {}, ['Warum: ']), feedback.reason]),
   ]);
-  status.replaceChildren(box, el('div', { class: 'hp-nav' }, [next]), saveButton({ ...game, feedback: true }));
+  const nav = el('div', { class: 'hp-nav' }, [next]);
+  // Kommt mit der Rückmeldung schon die Card, ist der Abschluss gebucht; ein gespeicherter Stand könnte ihn beim
+  // Fortsetzen als Erstspiel ein zweites Mal buchen (Review PR-11, AK-24).
+  if (body.kind === 'task') status.replaceChildren(box, nav, saveButton({ ...game, feedback: true }));
+  else status.replaceChildren(box, nav);
   box.focus();
 }
 

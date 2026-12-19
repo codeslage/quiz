@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { chooseAnswer } from './heroes.ts';
+import { chooseAnswer, DEMO, playToCard } from './heroes.ts';
 import {
   RESUME_NOTICE,
   RETURNING,
@@ -80,4 +80,24 @@ test('AK-39: nach verlorener Abschlussantwort lässt sich kein Stand speichern',
   await chooseAnswer(page, optionFor(task, 0).text);
   await expect(page.getByRole('alert')).toContainText('Wir konnten den Abschluss nicht bestätigen');
   await expect(page.getByRole('button', { name: 'Stand speichern' })).toHaveCount(0);
+});
+
+// Kommt mit der Rückmeldung zur letzten Frage schon die Card, ist der Abschluss gebucht: kein „Stand speichern“
+// (Review PR-11, AK-24). Bei allen anderen Rückmeldungen bleibt das Speichern möglich.
+test('AK-39: Rückmeldung zur letzten Frage bietet kein „Stand speichern“', async ({ page }) => {
+  const kinds: string[] = [];
+  page.on('response', async (response) => {
+    if (new URL(response.url()).pathname === '/api/heroes/step') kinds.push((await response.json()).kind);
+  });
+  const checked: string[] = [];
+  await page.goto(DEMO);
+  await playToCard(page, ({ role }) => (role === 'coding' ? 3 : 0), {
+    onFeedback: async () => {
+      await expect.poll(() => kinds.length).toBeGreaterThan(checked.length);
+      const kind = kinds.at(-1)!;
+      checked.push(kind);
+      await expect(page.getByRole('button', { name: 'Stand speichern' })).toHaveCount(kind === 'card' ? 0 : 1);
+    },
+  });
+  expect(checked.at(-1)).toBe('card');
 });
