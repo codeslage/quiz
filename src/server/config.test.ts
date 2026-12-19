@@ -90,7 +90,19 @@ describe('loadHeroesConfig', () => {
     expect(loadHeroesConfig(env)).toEqual({
       teamEmails: ['team@example.com', 'zweite@example.org'],
       demo: false,
+      burstLimit: 50,
     });
+  });
+
+  it('liest die Meldeschwelle für Abschlüsse je Fenster', () => {
+    expect(loadHeroesConfig({ ...env, HEROES_BURST_LIMIT: '20' }).burstLimit).toBe(20);
+    expect(loadHeroesConfig({ ...env, HEROES_BURST_LIMIT: '1' }).burstLimit).toBe(1);
+  });
+
+  it('lehnt eine ungültige Meldeschwelle ab, statt sie zu reparieren', () => {
+    for (const value of ['0', '-5', '2.5', 'viele', '', '100001']) {
+      expect(() => loadHeroesConfig({ ...env, HEROES_BURST_LIMIT: value })).toThrow(/HEROES_BURST_LIMIT/);
+    }
   });
 
   it('liest HEROES_DEMO nur als true oder false', () => {
