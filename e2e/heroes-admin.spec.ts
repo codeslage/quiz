@@ -1,5 +1,8 @@
 import { expect, test, type BrowserContext } from '@playwright/test';
 import { adminSessionCookie, withSql } from './db.ts';
+import { makePlayCode } from './heroes-bericht-helpers.ts';
+import { withHeroGroup } from './heroes-db.ts';
+import { demoContent } from './heroes.ts';
 
 // AK-26, ADR 0005: Die Redaktion von AI Heroes öffnet sich nur mit einer Sitzung des Beratungsteams
 // (HEROES_TEAM_EMAILS aus playwright.config.ts). Sitzungen entstehen direkt in der E2E-Datenbank.
@@ -171,4 +174,30 @@ test('AK-32 HTML im Namen und im Empfänger bleibt in Liste und Detail reiner Te
   await page.reload();
   await expect(page.getByText(marker, { exact: true })).toBeVisible();
   await expectTextOnly(page);
+});
+
+// Bei einer archivierten Gruppe ist der Spiel-Link bereits vor dem Löschen ungültig.
+test('AK-31: Abbrechen erhält den offenen Spiel-Link, endgültiges Löschen entwertet ihn', async ({
+  page,
+  context,
+  request,
+}) => {
+  const code = makePlayCode(1);
+  await withHeroGroup(code, demoContent, async () => {
+    const [group] = await withSql(
+      async (sql) => sql<{ id: string }[]>`select id from hero_groups where play_code = ${code}`,
+    );
+    await signIn(context, TEAM);
+    const path = `/heroes/admin/groups/${group!.id}/delete`;
+    await page.goto(path);
+    await expect(page.getByText('Bericht nicht vorhanden.')).toBeVisible();
+    await page.getByRole('link', { name: 'Abbrechen' }).click();
+    await expect(page.getByRole('heading', { name: 'Redaktion' })).toBeVisible();
+    expect((await request.get('/heroes/' + code)).status()).toBe(200);
+    await page.goto(path);
+    await page.getByLabel('Bestätigung').fill('Löschen');
+    await page.getByRole('button', { name: 'Endgültig löschen' }).click();
+    await expect(page.getByRole('status')).toHaveText('Gruppe gelöscht');
+    expect((await request.get('/heroes/' + code)).status()).toBe(404);
+  });
 });

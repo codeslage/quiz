@@ -11,7 +11,13 @@ export interface FinishContext {
 
 // Dieselbe Gruppe unter Sperre erneut prüfen: Zwischen Nachspielen und Abschluss können
 // Archivierung oder Linkwechsel liegen. Auch Wiederholungen zählen für die Meldeschwelle.
-export async function finish(db: Db, groupId: string, code: string, cells: TallyCell[], context: FinishContext) {
+export async function finish(
+  db: { orm: Pick<Db['orm'], 'transaction'> },
+  groupId: string,
+  code: string,
+  cells: TallyCell[],
+  context: FinishContext,
+) {
   if (!context.limiter.allow(context.source)) return 429;
   return db.orm.transaction(async (tx) => {
     const [group] = await tx

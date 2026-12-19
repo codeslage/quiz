@@ -1,6 +1,7 @@
 ---
+import GroupConfirmation from '../../../../../components/heroes/GroupConfirmation.astro';
 import Heroes from '../../../../../layouts/Heroes.astro';
-import { flatFields } from '../../../../../server/heroes/editor-form.ts';
+import { readFlatForm } from '../../../../../server/heroes/editor-form.ts';
 import { archiveGroup, groupToArchive } from '../../../../../server/heroes/groups.ts';
 import { getDb } from '../../../../../server/runtime.ts';
 
@@ -9,7 +10,7 @@ const db = getDb();
 const customerUrl = (customerId: string) => `/heroes/admin/customers/${customerId}#groups`;
 let error: string | undefined;
 if (Astro.request.method === 'POST') {
-  const fields = flatFields(await Astro.request.formData().catch(() => new FormData()));
+  const fields = await readFlatForm(Astro.request);
   const result = await archiveGroup(db.orm, id, fields);
   if (result.ok) return Astro.redirect(customerUrl(result.customerId), 303);
   Astro.response.status = result.status;
@@ -33,35 +34,17 @@ if (!group) Astro.response.status = 404;
         Beim Archivieren entsteht der Abschlussbericht. Die Zähler werden gelöscht. Die Angaben zu Erstspielen beruhen
         auf Selbstauskünften. Mehrfachzählungen sind daher möglich.
       </p>
-      <form method="post" class="card">
-        <p id="instruction">Gib zur Bestätigung genau „Teilnahmeschluss“ ein.</p>
-        <label for="confirmation">Bestätigung</label>
-        <input id="confirmation" name="confirmation" aria-describedby="instruction" autocomplete="off" />
-        {error && (
-          <p role="alert" class="notice warn">
-            {error}
-          </p>
-        )}
-        <button type="submit" class="btn">
-          Endgültig archivieren
-        </button>
-        <a href={customerUrl(group.customerId)}>Abbrechen</a>
-      </form>
+      <GroupConfirmation
+        word="Teilnahmeschluss"
+        submit="Endgültig archivieren"
+        cancelUrl={customerUrl(group.customerId)}
+        error={error}
+      />
     </>
   )}
 </Heroes>
 <style>
   strong {
     overflow-wrap: anywhere;
-  }
-  input {
-    display: block;
-    font: inherit;
-    width: 100%;
-    padding: 8px;
-    margin-bottom: 16px;
-  }
-  button {
-    margin: 0 12px 8px 0;
   }
 </style>

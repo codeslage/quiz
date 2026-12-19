@@ -17,6 +17,7 @@ import { log } from '../log.ts';
 
 const GroupAction = z.union([GroupRequest, z.strictObject({ groupId: z.uuid() })]);
 const Archive = confirmation('Teilnahmeschluss');
+const Delete = confirmation('Löschen');
 const Cells = z.array(
   z.strictObject({
     role: z.enum(roles),
@@ -122,4 +123,30 @@ export async function archiveGroup(db: Pick<Db['orm'], 'transaction'>, groupId: 
     await tx.delete(heroTotals).where(totals);
     return { ok: true, customerId: closed.customerId } as const;
   });
+}
+
+export async function groupToDelete(db: Db, groupId: string) {
+  if (!z.uuid().safeParse(groupId).success) return undefined;
+  const { id, label, customerId } = heroGroups;
+  const [group] = await db.orm
+    .select({ label, customerId, reportId: heroReports.groupId })
+    .from(heroGroups)
+    .leftJoin(heroReports, eq(heroReports.groupId, id))
+    .where(eq(id, groupId));
+  return group;
+}
+
+export async function deleteGroup(db: Db, groupId: string, input: unknown) {
+  const missing = () => reject(404, 'Gruppe nicht gefunden.');
+  if (!z.uuid().safeParse(groupId).success) return missing();
+  if (!Delete.safeParse(input).success) return reject(400, 'Bitte gib genau „Löschen“ ein.');
+  // Die Fremdschlüssel entfernen Zähler, Gesamtzahl und Bericht in derselben Anweisung.
+  const [deleted] = await db.orm
+    .delete(heroGroups)
+    .where(eq(heroGroups.id, groupId))
+    .returning({ customerId: heroGroups.customerId });
+  if (!deleted) return missing();
+  // Unumkehrbar, deshalb mit Spur im Betrieb; ohne ID und Inhalte (Artikel XVI).
+  log.info('heroes group deleted', { route: 'group admin' });
+  return { ok: true, customerId: deleted.customerId } as const;
 }

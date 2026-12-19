@@ -1,0 +1,81 @@
+---
+import { roleNames } from '../../../../../client/heroes/role-names.ts';
+import Report from '../../../../../components/heroes/Report.astro';
+import Heroes from '../../../../../layouts/Heroes.astro';
+import { readFlatForm } from '../../../../../server/heroes/editor-form.ts';
+import { changeReport, teamReport } from '../../../../../server/heroes/reports.ts';
+import { getAppOrigin, getDb } from '../../../../../server/runtime.ts';
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+const id = Astro.params.id ?? '';
+const db = getDb();
+let error: string | undefined;
+let link: string | undefined;
+if (Astro.request.method === 'POST') {
+  const fields = await readFlatForm(Astro.request);
+  const result = await changeReport(db, id, fields);
+  if (!result.ok) {
+    Astro.response.status = result.status;
+    error = result.message;
+  } else if (result.token) {
+    link = getAppOrigin() + '/heroes/r/' + result.token;
+  } else {
+    return Astro.redirect(Astro.url.pathname, 303);
+  }
+}
+const report = await teamReport(db, id);
+if (!report) Astro.response.status = 404;
+---
+
+<Heroes>
+  {!report ? (
+    <h1 role="alert">Bericht nicht gefunden</h1>
+  ) : (
+    <>
+      <p>
+        <a href={`/heroes/admin/customers/${report.customerId}#groups`}>Zurück zu den Gruppen</a>
+      </p>
+      <Report label={report.label} content={report.content} roleNames={roleNames}>
+        {error && (
+          <p role="alert" class="notice warn">
+            {error}
+          </p>
+        )}
+        {report.blocked ? (
+          <form method="post" class="card">
+            <p>Auffällig viele Abschlüsse in kurzer Zeit – bitte prüfen</p>
+            <button type="submit" class="btn" name="intent" value="review">
+              Als geprüft bestätigen
+            </button>
+          </form>
+        ) : (
+          report.content.kind === 'report' && (
+            <form method="post" class="card">
+              {report.released && <p role="status">Bericht freigegeben</p>}
+              {link && (
+                <p>
+                  Dieser Management-Link wird nur einmal angezeigt. Kopiere ihn jetzt und lade die Seite nicht neu:
+                  Erneutes Senden erzeugt einen neuen Link.
+                  <br />
+                  <a href={link} rel="noreferrer">
+                    {link}
+                  </a>
+                </p>
+              )}
+              {report.released && <p>Eine erneute Freigabe macht den bisherigen Link ungültig.</p>}
+              <button type="submit" class="btn" name="intent" value="release">
+                Freigeben
+              </button>
+            </form>
+          )
+        )}
+      </Report>
+    </>
+  )}
+</Heroes>
+<style>
+  form {
+    margin-bottom: 16px;
+    overflow-wrap: anywhere;
+  }
+</style>
