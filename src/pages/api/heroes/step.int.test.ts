@@ -15,7 +15,10 @@ function captureLog() {
   return lines;
 }
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
 
 describe('POST /api/heroes/step', () => {
   it('lehnt kaputtes JSON mit 400 ab und protokolliert nur den Grund', async () => {
@@ -36,6 +39,7 @@ describe('POST /api/heroes/step', () => {
 
   it('antwortet auf eine gültige Anfrage mit unbekanntem Code mit 404 als JSON', async () => {
     captureLog();
+    vi.stubEnv('HEROES_TEAM_EMAILS', 'team@example.org');
     const response = await post(JSON.stringify({ code: 'UNBEKANNT2', rotation: 0, firstPlay: true, answers: [] }));
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: 'Diesen Spiel-Link gibt es nicht oder nicht mehr.' });
