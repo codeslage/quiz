@@ -10,7 +10,7 @@ Die Redaktion von AI Heroes (`/heroes/admin`, Anmeldung unter `/heroes/admin/log
 ## Lokale Abnahme ohne OAuth-Client
 
 1. In der lokalen `.env` die Adressen für `ADMIN_EMAILS` und `HEROES_TEAM_EMAILS` eintragen. Für Zugang zu beiden Bereichen dieselbe Adresse in beide Listen aufnehmen. Die Google-Platzhalter aus `.env.example` dürfen stehen bleiben. Für `BETTER_AUTH_SECRET` einen eigenen Wert erzeugen (`openssl rand -hex 32`).
-2. `BETTER_AUTH_URL=http://127.0.0.1:3100` verwenden. Für `LOCAL_LOGIN_PASSWORD` ein eigenes Passwort mit mindestens zwölf Zeichen setzen. Es gilt für alle Adressen in beiden Listen. Bei einem anderen Host als `127.0.0.1` oder `localhost` bricht der Start ab.
+2. `BETTER_AUTH_URL=http://127.0.0.1:3100` verwenden. Mit `openssl rand -base64 18` ein Zufallspasswort erzeugen und die Ausgabe in der lokalen `.env` als `LOCAL_LOGIN_PASSWORD` eintragen (mindestens zwölf Zeichen). Es gilt für alle Adressen in beiden Listen. Bei einem anderen Host als `127.0.0.1` oder `localhost` bricht der Start ab.
 3. `pnpm dev:up` ausführen. Auf <http://127.0.0.1:3100/admin/login> oder <http://127.0.0.1:3100/heroes/admin/login> „E-Mail“ und „Passwort“ ausfüllen und „Anmelden“ wählen. Die Adresse muss in der Liste des jeweiligen Bereichs stehen. Für eine andere lokale Instanz Host und Port wie in `BETTER_AUTH_URL` verwenden.
 4. Zum Wechseln das Passwort in der lokalen `.env` ändern und `pnpm dev:up` wiederholen. Zum Abschalten zuerst abmelden, dann `LOCAL_LOGIN_PASSWORD` leeren und neu starten. Das Formular verschwindet. Bereits laufende Sitzungen enden durch die Änderung allein nicht.
 
@@ -64,6 +64,7 @@ pnpm dev:up
 
 ## 5. Wenn etwas schiefgeht
 
+- **„Zu viele Anmeldeversuche“ (HTTP 429):** Beide Bereiche teilen sich zehn Passwort-Anmeldungen pro 15 Minuten. Auch erfolgreiche Versuche zählen. Bis 15 Minuten nach dem ersten Versuch warten und dann erneut anmelden.
 - **Anmeldeseite meldet „Die Anmeldung hat nicht geklappt“:** Bei Google abgebrochen, oder die Seite wurde über `localhost` statt `127.0.0.1` geöffnet (dann passt das Sitzungs-Cookie nicht). Über `http://127.0.0.1:3100/admin` neu beginnen. „Nicht freigeschaltet“ heißt dagegen: Das Konto steht nicht in `ADMIN_EMAILS` oder ist bei Google unbestätigt.
 - **„redirect_uri_mismatch“ bei Google:** Die Weiterleitungs-URI in Schritt 1.3 muss exakt `http://127.0.0.1:3100/api/auth/callback/google` sein. `localhost` statt `127.0.0.1` zählt als andere Adresse.
 - **App startet nicht, Log nennt eine Einstellung:** `.env` prüfen. Die Meldung nennt nur den Namen der Variable.

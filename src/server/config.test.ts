@@ -55,6 +55,15 @@ describe('loadPublicConfig: Rate-Limit', () => {
   });
 });
 
+const rejectedLoginUrls = [
+  'https://quiz.example.org',
+  'http://localhost.example.org',
+  'http://127.0.0.1@example.org',
+  'http://127.0.0.2',
+  'http://[::1]',
+  'http://localhost.',
+];
+
 describe('loadAuthConfig', () => {
   const env = {
     BETTER_AUTH_SECRET: 'x'.repeat(32),
@@ -82,14 +91,11 @@ describe('loadAuthConfig', () => {
     ).toBe(password);
   });
 
-  it.each(['https://quiz.example.org', 'http://localhost.example.org', 'http://127.0.0.1@example.org'])(
-    'bricht den Start mit lokalem Passwort auf %s ohne Preisgabe des Passworts ab',
-    (url) => {
-      const load = () => loadAuthConfig({ ...env, BETTER_AUTH_URL: url, LOCAL_LOGIN_PASSWORD: 'nur-zum-testen' });
-      expect(load).toThrow(/LOCAL_LOGIN_PASSWORD/);
-      expect(load).toThrow(expect.objectContaining({ message: expect.not.stringContaining('nur-zum-testen') }));
-    },
-  );
+  it.each(rejectedLoginUrls)('bricht den Start mit lokalem Passwort auf %s ohne Preisgabe des Passworts ab', (url) => {
+    const load = () => loadAuthConfig({ ...env, BETTER_AUTH_URL: url, LOCAL_LOGIN_PASSWORD: 'nur-zum-testen' });
+    expect(load).toThrow(/LOCAL_LOGIN_PASSWORD/);
+    expect(load).toThrow(expect.objectContaining({ message: expect.not.stringContaining('nur-zum-testen') }));
+  });
 
   it('lehnt elf Zeichen ab', () => {
     expect(() => loadAuthConfig({ ...env, LOCAL_LOGIN_PASSWORD: 'x'.repeat(11) })).toThrow(/LOCAL_LOGIN_PASSWORD/);

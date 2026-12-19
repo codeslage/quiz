@@ -59,6 +59,35 @@ it.each([
   expect(await checkAccess(denied, headers, load)).toMatchObject({ kind: 'denied' });
 });
 
+it('meldet ADMIN@example.org mit dem bestehenden Konto an', async () => {
+  const response = await post(auth, 'ADMIN@example.org', password);
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ user: { email: admin } });
+});
+
+it('begrenzt Passwort-Anmeldungen für beide Bereiche zusammen auf zehn Versuche je 15 Minuten', async ({
+  onTestFinished,
+}) => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const start = Date.now();
+  const limited = createAuth(db, local, [team]);
+  for (let attempt = 0; attempt < 10; attempt++) {
+    expect((await post(limited, admin, 'falsch')).status).toBe(401);
+  }
+  vi.setSystemTime(start + 15 * 60 * 1000 - 1);
+  const blocked = await post(limited, team, password);
+  expect(blocked.status).toBe(429);
+  expect(blocked.headers.has('set-cookie')).toBe(false);
+  const unknown = await post(limited, 'fremd@example.org', password);
+  expect(unknown.status).toBe(429);
+  expect(await blocked.json()).toEqual(await unknown.json());
+  vi.setSystemTime(start + 15 * 60 * 1000);
+  expect((await post(limited, team, password)).status).toBe(200);
+});
+
 it('lehnt falsche und unbekannte Angaben gleich ab und protokolliert ohne Adresse', async () => {
   const info = vi.spyOn(log, 'info');
   try {

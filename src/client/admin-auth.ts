@@ -48,6 +48,7 @@ localLogin?.addEventListener('submit', async (event) => {
   });
   if (result.ok) window.location.assign(signIn?.dataset.signIn ?? '/');
   else if (result.status === 401) showError('E-Mail oder Passwort ist falsch.');
+  else if (result.status === 429) showError('Zu viele Anmeldeversuche. Bitte später erneut versuchen.');
   else showError('Die Anmeldung hat nicht geklappt. Bitte noch einmal versuchen.');
 });
 

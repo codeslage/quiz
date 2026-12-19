@@ -6,6 +6,25 @@ import { authAccount, authSession, authUser, authVerification } from '../db/sche
 import { isAllowedAdmin } from './admin.ts';
 import type { AuthConfig } from './config.ts';
 import { log } from './log.ts';
+import { createRateLimiter } from './rate-limit.ts';
+
+function localLoginHooks(enabled: boolean) {
+  // Ein gemeinsames Fenster für beide Bereiche, ohne IP-Adresse oder Kontonamen (ADR 0009).
+  const limiter = createRateLimiter({ limit: 10, windowMs: 15 * 60 * 1000 });
+  return {
+    before: createAuthMiddleware(async (ctx) => {
+      if (enabled && ctx.path === '/sign-in/email' && !limiter.allow(ctx.path)) {
+        log.info('local login rejected', { reason: 'rate limit' });
+        throw new APIError('TOO_MANY_REQUESTS', {
+          message: 'Zu viele Anmeldeversuche. Bitte später erneut versuchen.',
+        });
+      }
+    }),
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === '/sign-in/email' && isAPIError(ctx.context.returned)) log.info('local login rejected');
+    }),
+  };
+}
 
 // Admin-Login mit Google über Better Auth (ADR 0002, AK-13). Lokal optional mit Passwort (ADR 0009). Konten, die weder in
 // ADMIN_EMAILS noch in HEROES_TEAM_EMAILS (ADR 0005, AK-26) stehen oder unbestätigt sind, werden nicht angelegt.
@@ -27,11 +46,7 @@ export function createAuth(db: Db, config: AuthConfig, heroesTeamEmails: string[
       requireEmailVerification: true,
       maxPasswordLength: Math.max(128, config.localLoginPassword?.length ?? 0),
     },
-    hooks: {
-      after: createAuthMiddleware(async (ctx) => {
-        if (ctx.path === '/sign-in/email' && isAPIError(ctx.context.returned)) log.info('local login rejected');
-      }),
-    },
+    hooks: localLoginHooks(Boolean(config.localLoginPassword)),
     telemetry: { enabled: false },
     advanced: { ipAddress: { disableIpTracking: true } },
     // Google-Tokens werden nach der Anmeldung nicht gebraucht; gespeichert nur verschlüsselt (Review PR-6).

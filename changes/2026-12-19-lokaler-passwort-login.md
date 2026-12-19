@@ -14,7 +14,8 @@ Für die lokale Abnahme sollen sich Admin und Beratungsteam ohne eigenen Google-
 - **Nur lokal:** Ist `LOCAL_LOGIN_PASSWORD` gesetzt und zeigt `BETTER_AUTH_URL` nicht auf `127.0.0.1` oder `localhost`, bricht der Start mit dem Namen der Variable ab.
 - **Better Auth `emailAndPassword`:** Ist sie aktiv, gilt `disableSignUp: true`. Es gibt kein neues Paket. Beim Start legt die App für jede Adresse aus `ADMIN_EMAILS` und `HEROES_TEAM_EMAILS` ein bestätigtes Konto mit Passwort-Zugang an oder aktualisiert es. Gespeichert wird nur der Hash, den Better Auth erzeugt. Andere Adressen können sich nicht registrieren und nicht anmelden. Die bestehende Prüfung je Bereich (`access.ts`) bleibt.
 - **Login-Seiten** `/admin/login` und `/heroes/admin/login`: Bei aktivem lokalem Login gibt es zusätzlich ein Formular mit den Feldern „E-Mail“ und „Passwort“ und dem Knopf „Anmelden“. Falsche Angaben ergeben eine Meldung mit `role="alert"`, ohne zu verraten, ob die Adresse existiert.
-- **Compose und Doku:** Compose reicht `LOCAL_LOGIN_PASSWORD` durch. Neuer ADR 0009 „Lokaler Passwort-Login“ (ergänzt ADR 0002). Runbooks `admin-login.md`, `lokal-starten.md` und `ai-heroes-lokal.md` werden ergänzt. Die E2E-Konfiguration bleibt beim bisherigen Weg.
+- **Compose und Doku:** Compose reicht `LOCAL_LOGIN_PASSWORD` durch. Neuer ADR 0009 „Lokaler Passwort-Login“ (ergänzt ADR 0002). Runbooks `admin-login.md`, `lokal-starten.md` und `ai-heroes-lokal.md` werden ergänzt. Die CI prüft die Anmeldeformulare in einem zweiten Compose-Lauf mit zufälligem Testpasswort.
+- **Begrenzung:** Beide Bereiche teilen sich pro Prozess zehn Passwort-Anmeldeversuche je 15 Minuten. Der Zähler erfasst keine IP-Adressen.
 - **Tests zuerst:**
   - Unit (Konfiguration): Start bricht bei gesetztem Passwort und fremder Adresse ab; ein zu kurzes Passwort wird abgelehnt.
   - Integration:
@@ -35,12 +36,14 @@ Für die lokale Abnahme sollen sich Admin und Beratungsteam ohne eigenen Google-
 
 ## Nachweis
 
-| Prüfung                                                                                   | Testart                     | Ergebnis                                                                                                             |
-| ----------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Start bricht bei gesetztem Passwort und fremder Adresse ab, Mindestlänge                  | automatisiert (Unit)        | 356 grün. Auch der direkte Aufruf von `src/start.ts` bricht in beiden Fällen mit Status 1 und dem Variablennamen ab. |
-| Anmeldung erlaubt/abgelehnt, keine Registrierung, aus ohne Einstellung, Bereiche getrennt | automatisiert (Integration) | 229 grün, darunter 7 zum Passwort-Login mit Passwortwechsel, bestehender Google-Verknüpfung und entferntem Zugang.   |
-| Formular nur bei aktivem lokalem Login                                                    | automatisiert (E2E)         | 160 grün ohne Passwort, beide Formulare fehlen. Zusätzlich 2 grün mit Testpasswort, Fehlermeldung und Anmeldung.     |
-| Anmeldung in der Demo-Instanz mit der Adresse des Inhabers                                | manuell                     | Offen, die automatisierten Läufe verwenden ausschließlich Testkonten.                                                |
+| Prüfung                                                                                   | Testart                                  | Ergebnis                                                                                                                                                           |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Start bricht bei gesetztem Passwort und fremder Adresse ab, Mindestlänge                  | automatisiert (Unit)                     | 360 grün. Direkter Start mit fremdem Host, `127.0.0.2`, `[::1]`, `localhost.` oder zu kurzem Passwort endet vor der Migration mit Status 1 und dem Variablennamen. |
+| Anmeldung erlaubt/abgelehnt, keine Registrierung, aus ohne Einstellung, Bereiche getrennt | automatisiert (Integration)              | 231 grün, darunter 9 zum Passwort-Login mit Großschreibung, Passwortwechsel, Google-Verknüpfung und entferntem Zugang.                                             |
+| Gemeinsames Limit für beide Bereiche                                                      | automatisiert (Integration)              | Vor der Korrektur gelang Versuch 11 mit HTTP 200. Jetzt liefert er HTTP 429 ohne Sitzung. Nach 15 Minuten gelingt die Anmeldung wieder.                            |
+| Fehler beim Einrichten lokaler Konten                                                     | Unit und Start mit eigener Testdatenbank | Erzwungener Postgres-Fehler führt zu Status 1. Das Log enthält den Code `23514` ohne Abfrageparameter, Adresse oder Passwort.                                      |
+| Formular nur bei aktivem lokalem Login                                                    | automatisiert (E2E)                      | 160 grün ohne Passwort, beide Formulare fehlen. Zusätzlich 2 grün mit Testpasswort, Fehlermeldung und Anmeldung.                                                   |
+| Anmeldung in der Demo-Instanz mit der Adresse des Inhabers                                | manuell                                  | Offen, die automatisierten Läufe verwenden ausschließlich Testkonten.                                                                                              |
 
 Rotlauf vor der Umsetzung (`6c1f741`) mit sechs fehlgeschlagenen Unit-Tests, abgebrochener Integrationssuite (Einrichtung der Konten fehlte) und zwei fehlenden E-Mail-Feldern im aktiven E2E-Lauf. Die getrennten Compose-Läufe vermeiden Konflikte mit den direkt angelegten Sitzungen der regulären Tests. Aufruf im [Runbook](../docs/runbooks/lokal-starten.md#3-prüfen).
 
@@ -50,10 +53,11 @@ Auch Lint, TypeScript, Astro, Knip, Dependency Cruiser, Rechtschreibung und Form
 
 Umsetzung: GPT-6.3 Astra (Ausweichen Claude Opus 5.5), Tests zuerst. Review: Claude Opus 5.5 (`code-reviewer`).
 
-| Was                 | Modell        | Start    | Ende     | Dauer   |
-| ------------------- | ------------- | -------- | -------- | ------- |
-| Change-Seite        | Opus 5.5      | 14:24    | 14:30    | 0:06    |
-| Umsetzung und Tests | GPT-6.3 Astra | 14:42:58 | 14:50:57 | 0:07:59 |
+| Was                          | Modell        | Start    | Ende     | Dauer   |
+| ---------------------------- | ------------- | -------- | -------- | ------- |
+| Change-Seite                 | Opus 5.5      | 14:24    | 14:30    | 0:06    |
+| Umsetzung und Tests          | GPT-6.3 Astra | 14:42:58 | 14:50:57 | 0:07:59 |
+| Review-Befunde und Prüfungen | GPT-6.3 Astra | 14:56:21 | 15:04:58 | 0:08:37 |
 
 ## Constitution-Kurzcheck
 
@@ -66,7 +70,27 @@ Umsetzung: GPT-6.3 Astra (Ausweichen Claude Opus 5.5), Tests zuerst. Review: Cla
 
 ## Review
 
-Kurzreview nach `code-review.md` mit Modell und Umsetzung je Befund.
+Claude Opus 5.5 prüfte `8cb5655` und meldete fünf Befunde, davon zwei blockierend.
+
+- 🔴 `e2e/local-login.spec.ts:11–15` und `.github/workflows/ci.yml:95` · Ohne `E2E_LOCAL_LOGIN_PASSWORD` prüft die CI weder das sichtbare Formular noch die Fehlermeldung oder das Absenden.
+
+  Umsetzung: Der E2E-Job führt im CWK-Projektblock nach dem regulären Lauf beide Formulartests mit einem pro Lauf zufällig erzeugten Passwort aus.
+
+- 🔴 `specs/01-quiz/spec.md:82` und `docs/adr/0002-admin-login-better-auth.md:3–4` · AK-13 erlaubt ausschließlich die Google-Anmeldung. Der Verweis auf die lokale Ausnahme fehlt.
+
+  Umsetzung: AK-13 nennt die freigegebene Ausnahme mit Links auf ADR 0009 und diese Änderung. Die Spec dokumentiert die Freigabe des Inhabers und ADR 0002 verweist auf ADR 0009.
+
+- 🟡 `src/server/auth.ts` · Ohne IP-Erfassung begrenzt Better Auth die Versuche auf `/sign-in/email` nicht.
+
+  Umsetzung: Ein gemeinsamer Zähler vor der Passwortprüfung erlaubt zehn Versuche in 15 Minuten. Danach erhalten beide Bereiche HTTP 429 mit derselben Meldung. Der Integrationstest prüft die Sperre und deren Ablauf. Runbook, `.env.example` und ADR 0009 geben `openssl rand -base64 18` vor.
+
+- 🔵 `src/start.ts:20–24` · Bei einem Fehler in `ensureLocalAccounts` fehlte die Ursache im Startprotokoll.
+
+  Umsetzung: Die Meldung nennt den Postgres-Code oder die Fehlerklasse. Abfrage, Parameter und Adressen bleiben aus dem Log.
+
+- 🔵 `src/server/config.test.ts` und `src/server/local-login.int.test.ts` · Testfälle für ähnliche Hostnamen und Großschreibung der Adresse fehlten.
+
+  Umsetzung: Die Konfigurationstests lehnen `127.0.0.2`, `http://[::1]` und `localhost.` ab. Der Integrationstest meldet `ADMIN@example.org` am bestehenden Konto an.
 
 ## Freigabe
 

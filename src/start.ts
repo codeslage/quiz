@@ -3,7 +3,7 @@ import { ensureLocalAccounts } from './server/auth.ts';
 import { loadAuthConfig, loadConfig, loadHeroesConfig, loadPublicConfig } from './server/config.ts';
 import { ensureHeroesDemo } from './server/heroes/demo.ts';
 import { startHeroesRetention } from './server/heroes/retention.ts';
-import { log } from './server/log.ts';
+import { errorKind, log } from './server/log.ts';
 import { getAuth, getDb } from './server/runtime.ts';
 
 // Nur dieser Einstieg startet den Löschlauf, damit weder Build noch einzelne Anfragen Timer anlegen.
@@ -20,7 +20,7 @@ try {
     try {
       await ensureLocalAccounts(getAuth(), auth, heroes.teamEmails);
     } catch (cause) {
-      throw new Error('Lokale Passwort-Zugänge konnten nicht eingerichtet werden', { cause });
+      throw new Error(`Lokale Passwort-Zugänge konnten nicht eingerichtet werden (${errorKind(cause)})`, { cause });
     }
   }
   if (heroes.demo) {
