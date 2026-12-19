@@ -1,8 +1,8 @@
 import { eq, inArray } from 'drizzle-orm';
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { createDb } from '../../db/client.ts';
-import { heroContentVersions, heroCustomers, heroGroups } from '../../db/schema.ts';
+import { heroContentVersions, heroCustomers, heroGroups, heroTallies, heroTotals } from '../../db/schema.ts';
 import { heroCard } from '../../domain/heroes/card.ts';
 import { HeroDraft, type HeroContent, type HeroTask, type PublishedContent } from '../../domain/heroes/content.ts';
 import type { Answer } from '../../domain/heroes/evidence.ts';
@@ -10,13 +10,24 @@ import type { Level } from '../../domain/heroes/ruleset.ts';
 import { testContent } from '../../domain/heroes/test-content.ts';
 import { loadConfig } from '../config.ts';
 import { publishContent } from './content.ts';
-import { playStep, playStory } from './play.ts';
+import { createRateLimiter } from '../rate-limit.ts';
+import { createBurstCounter } from './burst.ts';
+import { playStep as step, playStory } from './play.ts';
 
 // T-14 (AK-3, AK-7, AK-10, AK-32): Der Server rechnet den Ablauf bei jedem Schritt nach. Die Antwort enthält nur
 // Anzeigetexte, nie Rolle, Phase, Dimension, Stufe oder redaktionelle IDs; am Ende dieselbe Card wie heroCard.
 const db = createDb(loadConfig(process.env).databaseUrl);
 const OPEN = 'OFFEN23456';
 const CLOSED = 'ZU23456723';
+let groupId = '';
+function limits(limit = 100, burstLimit = 50) {
+  return {
+    source: '192.0.2.1',
+    limiter: createRateLimiter({ limit, windowMs: 3600000 }),
+    burst: createBurstCounter({ limit: burstLimit, windowMs: 60000, now: Date.now }),
+  };
+}
+const playStep = (connection: typeof db, input: unknown) => step(connection, input, limits());
 let customerId = '';
 let content: PublishedContent;
 let versionNumber = 0;
@@ -70,11 +81,11 @@ const request = (answers: Answer[], extra: Record<string, unknown> = {}) => ({
 });
 
 // Spielt über den Server bis zur Card und hält jede Antwort des Servers fest.
-async function playThrough(rule: (task: HeroTask) => Level) {
+async function playThrough(rule: (task: HeroTask) => Level, context = limits()) {
   const answers: Answer[] = [];
   const bodies: z.infer<typeof Body>[] = [];
   for (let i = 0; i <= content.ruleset.max; i++) {
-    const outcome = await playStep(db, request(answers));
+    const outcome = await step(db, request(answers), context);
     expect(outcome.status).toBe(200);
     const body = Body.parse(outcome.body);
     bodies.push(body);
@@ -99,10 +110,14 @@ beforeAll(async () => {
     .where(eq(heroContentVersions.id, published.id));
   const parsed = HeroDraft.parse(row!.content);
   content = { ...parsed, ruleset: parsed.ruleset! };
-  await db.orm.insert(heroGroups).values([
-    { customerId, contentVersionId: published.id, label: 'Offen', playCode: OPEN },
-    { customerId, contentVersionId: published.id, label: 'Geschlossen', playCode: CLOSED, closedAt: new Date() },
-  ]);
+  const [open] = await db.orm
+    .insert(heroGroups)
+    .values([
+      { customerId, contentVersionId: published.id, label: 'Offen', playCode: OPEN },
+      { customerId, contentVersionId: published.id, label: 'Geschlossen', playCode: CLOSED, closedAt: new Date() },
+    ])
+    .returning({ id: heroGroups.id });
+  groupId = open!.id;
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -222,5 +237,74 @@ describe('playStory', () => {
 
   it.each(['UNBEKANNT2', CLOSED, 'offen23456', 'ZU KURZ'])('liefert für %s nichts', async (code) => {
     expect(await playStory(db, code)).toBeUndefined();
+  });
+});
+
+// Auch neue hero_-Tabellen einbeziehen. Der veröffentlichte Inhalt enthält selbst alle Options-IDs,
+// deshalb vergleichen wir den gesamten Bestand vor und nach dem Spiel.
+async function snapshot() {
+  const tables = await db.sql<{ table_name: string }[]>`select table_name from information_schema.tables
+    where table_schema = current_schema() and starts_with(table_name, 'hero_') order by table_name`;
+  const rows: Record<string, string[]> = {};
+  for (const { table_name } of tables) {
+    if (table_name === 'hero_tallies' || table_name === 'hero_totals') continue;
+    const data = await db.sql<
+      { row: string }[]
+    >`select to_jsonb(t)::text as row from ${db.sql(table_name)} t order by 1`;
+    rows[table_name] = data.map((r) => r.row);
+  }
+  return rows;
+}
+
+describe('Abschluss (AK-24, AK-33)', () => {
+  beforeEach(async () => {
+    await db.orm.delete(heroTallies).where(eq(heroTallies.groupId, groupId));
+    await db.orm.delete(heroTotals).where(eq(heroTotals.groupId, groupId));
+    await db.orm.update(heroGroups).set({ releaseBlocked: false }).where(eq(heroGroups.id, groupId));
+  });
+  const cells = () => db.orm.select().from(heroTallies).where(eq(heroTallies.groupId, groupId));
+  const totals = () => db.orm.select().from(heroTotals).where(eq(heroTotals.groupId, groupId));
+  const blocked = async () =>
+    (await db.orm.select().from(heroGroups).where(eq(heroGroups.id, groupId)))[0]!.releaseBlocked;
+
+  it('speichert nur 24 Discovery-Zellen und die Gesamtzahl, ohne Log', async () => {
+    captureLog();
+    const before = await snapshot();
+    let i = 0;
+    const { answers } = await playThrough(() => ([3, 1, 0, 2, 2, 0, 3] as const)[i++ % 7]!);
+    expect(await snapshot()).toEqual(before);
+    expect(await totals()).toEqual([{ groupId, firstPlays: 1 }]);
+    const counts = await cells();
+    expect(counts).toHaveLength(24);
+    for (const answer of answers.slice(0, 24)) {
+      const task = findTask(answer.taskId);
+      const level = task.options.find((o) => o.id === answer.optionId)!.level;
+      expect(counts).toContainEqual({ groupId, role: task.role, dimension: task.dimension, level, count: 1 });
+    }
+    expect(lines).toEqual([]);
+  });
+
+  it('zählt vier Erstspiele und bezieht sechs Wiederholungen nur in die Meldeschwelle ein', async () => {
+    const context = limits(100, 10);
+    const { answers } = await playThrough(codingHero, context);
+    const finish = (firstPlay: boolean) => step(db, request(answers, { firstPlay }), context);
+    const outcomes = await Promise.all(Array.from({ length: 8 }, (_, i) => finish(i < 3)));
+    expect(outcomes.every((o) => o.status === 200)).toBe(true);
+    expect(await blocked()).toBe(false);
+    expect((await finish(false)).status).toBe(200);
+    expect(await blocked()).toBe(true);
+    expect(await totals()).toEqual([{ groupId, firstPlays: 4 }]);
+    expect((await cells()).map((c) => c.count)).toEqual(Array(24).fill(4));
+  });
+
+  it('begrenzt nur Abschlüsse je IP, einschließlich Wiederholungen', async () => {
+    captureLog();
+    const { answers } = await playThrough(codingHero);
+    const context = limits(1);
+    expect((await step(db, request([]), context)).status).toBe(200);
+    expect((await step(db, request(answers, { firstPlay: false }), context)).status).toBe(200);
+    expect((await step(db, request(answers), context)).status).toBe(429);
+    expect((await step(db, request(answers), { ...context, source: '192.0.2.2' })).status).toBe(200);
+    expect(await totals()).toEqual([{ groupId, firstPlays: 2 }]);
   });
 });

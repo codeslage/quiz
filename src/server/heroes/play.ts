@@ -6,11 +6,13 @@ import { HeroDraft, type HeroContent, type HeroTask, type PublishedContent } fro
 import { nextStep, stepAnswers, type Step, type StepAnswer } from '../../domain/heroes/engine.ts';
 import type { Answer } from '../../domain/heroes/evidence.ts';
 import { StepRequest } from '../../domain/heroes/requests.ts';
+import { tally } from '../../domain/heroes/tally.ts';
+import { finish, type FinishContext } from './finish.ts';
 import { log } from '../log.ts';
 
 // Ein Schritt des Spiels (Plan „Endpunkte und Seiten“, ADR 0006): Der Server rechnet den Ablauf aus den gesendeten
 // Antworten von vorn nach und liefert die nächste Aufgabe oder die Hero Card. Die Antwort enthält nur Anzeigetexte,
-// nie Rolle, Phase, Dimension oder Stufe (AK-7). Gespeichert und protokolliert wird bei Erfolg nichts (ADR 0008).
+// nie Rolle, Phase, Dimension oder Stufe (AK-7). Nur aggregierte Zähler beim Abschluss, kein Protokoll bei Erfolg (ADR 0008).
 type Feedback = NonNullable<HeroTask['feedback']>;
 type StepBody =
   | {
@@ -21,11 +23,11 @@ type StepBody =
     }
   | { kind: 'card'; card: HeroCard; feedback?: Feedback };
 
-type StepOutcome = { status: 200; body: StepBody } | { status: 400 | 404; body: { error: string } };
+type StepOutcome = { status: 200; body: StepBody } | { status: 400 | 404 | 429; body: { error: string } };
 
 const INVALID = 'Ungültige Anfrage.';
 
-function reject(status: 400 | 404, reason: string, error = INVALID): StepOutcome {
+function reject(status: 400 | 404 | 429, reason: string, error = INVALID): StepOutcome {
   // Nur Grund und Art des Wegs, ohne Code, Antworten oder IP (ADR 0008).
   log.info('heroes request rejected', { route: 'step', reason, status });
   return { status, body: { error } };
@@ -35,14 +37,14 @@ function reject(status: 400 | 404, reason: string, error = INVALID): StepOutcome
 // Regelwerk (ADR 0006), auch wenn ruleset.ts inzwischen weiter ist.
 async function openGroupContent(db: Db, code: string) {
   const [row] = await db.orm
-    .select({ content: heroContentVersions.content, number: heroContentVersions.number })
+    .select({ id: heroGroups.id, content: heroContentVersions.content, number: heroContentVersions.number })
     .from(heroGroups)
     .innerJoin(heroContentVersions, eq(heroContentVersions.id, heroGroups.contentVersionId))
     .where(and(eq(heroGroups.playCode, code), isNull(heroGroups.closedAt)));
   if (!row) return undefined;
   const content = HeroDraft.parse(row.content);
   if (!content.ruleset) throw new Error(`Inhaltsstand ${row.number} ohne Regelwerk`);
-  return { content: { ...content, ruleset: content.ruleset }, version: String(row.number) };
+  return { id: row.id, content: { ...content, ruleset: content.ruleset }, version: String(row.number) };
 }
 
 // Startseite `/heroes/<code>` (AK-1): Story einer offenen Gruppe. Ungültig, unbekannt oder geschlossen ergibt
@@ -81,7 +83,7 @@ function missionOf(content: PublishedContent, task: HeroTask) {
 const feedbackFor = (task?: HeroTask) =>
   task?.dimension === 'competence' && task.feedback ? { feedback: task.feedback } : {};
 
-export async function playStep(db: Db, input: unknown): Promise<StepOutcome> {
+export async function playStep(db: Db, input: unknown, context: FinishContext): Promise<StepOutcome> {
   const parsed = StepRequest.safeParse(input);
   if (!parsed.success) return reject(400, 'invalid request');
   const { code, rotation, answers } = parsed.data;
@@ -92,7 +94,12 @@ export async function playStep(db: Db, input: unknown): Promise<StepOutcome> {
   if (!result.ok) return reject(400, result.reason);
   const feedback = feedbackFor(result.last);
   if (result.step.kind === 'end') {
-    return { status: 200, body: { kind: 'card', card: heroCard(content, answers, version), ...feedback } };
+    const card = heroCard(content, answers, version);
+    const cells = parsed.data.firstPlay ? tally(content, answers) : [];
+    const status = await finish(db, group.id, code, cells, context);
+    if (status === 429) return reject(429, 'rate limit', 'Zu viele Abschlüsse. Bitte später erneut versuchen.');
+    if (status === 404) return reject(404, 'unknown group', 'Diesen Spiel-Link gibt es nicht oder nicht mehr.');
+    return { status: 200, body: { kind: 'card', card, ...feedback } };
   }
   const { task } = result.step;
   return {

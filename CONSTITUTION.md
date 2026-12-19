@@ -1,10 +1,10 @@
 # codeslage – Constitution
 
-> Version: **1.1.0** · Status: **Freigegeben** am 2026-11-05 · Stand: 2026-11-05
+> Version: **1.2.1** · Status: **Freigegeben** am 2026-11-05 · Stand: 2026-12-18 (Stufenzahl im Prozessverweis aktualisiert)
 > Diese Constitution gilt für **alle** codeslage-Repos, Specs, Pläne, PRs und KI-Sitzungen.
 > Rangfolge bei Widersprüchen: **Constitution > Prozesse > Spec > Plan > Tasks > Code** (siehe `docs/prozess/governance.md`).
 
-Die Artikel sind kurz und überprüfbar. Jede Spec und jeder Plan enthält einen **Constitution-Check**, der jeden Artikel mit ✅ (erfüllt), ⚠️ (Abweichung, begründet) oder – (nicht relevant) bewertet.
+Die Artikel sind kurz und überprüfbar. Jede Spec enthält einen **Constitution-Check** mit den Artikeln, die das Vorhaben berührt: ✅ (erfüllt) oder ⚠️ (Abweichung, mit Begründung). Nicht genannte Artikel gelten als nicht berührt. Der Plan prüft, ob er weitere Artikel berührt, und ergänzt dann den Check in der Spec.
 
 ---
 
@@ -70,7 +70,7 @@ Bausteine werden so gekapselt, dass sie in Kundenprojekten wiederverwendbar sind
 
 ## XIV. Messen statt schätzen
 
-Geschätzte und tatsächliche Zeiten werden festgehalten (Soll/Ist), ebenso die Kosten. Entscheidungen stützen sich auf Daten, wo es welche gibt.
+Geschätzte und tatsächliche Zeiten werden je Vorhaben festgehalten (Soll/Ist), ebenso die Kosten. Geschätzt wird grob je Vorhaben, nicht je Task; erfasst wird nur Arbeitszeit. Entscheidungen stützen sich auf Daten, wo es welche gibt.
 
 ## XV. Kein unnötiger Code, kein Spaghetti-Code
 
@@ -97,7 +97,7 @@ Die Artikel oben sind die Grundsätze. Wie sie im Alltag umgesetzt werden, regel
 
 | Dokument                                                                 | Regelt                                                                                  | Bezug                              |
 | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ---------------------------------- |
-| [`docs/prozess/sdd-ablauf.md`](docs/prozess/sdd-ablauf.md)               | die 8 Stufen von Specify bis Retro, Gates, Vorlagen, Befehle                            | Artikel I, II, III                 |
+| [`docs/prozess/sdd-ablauf.md`](docs/prozess/sdd-ablauf.md)               | die 5 Stufen von Specify bis Retro, Gates, Vorlagen, Befehle                            | Artikel I, II, III                 |
 | [`docs/prozess/code-review.md`](docs/prozess/code-review.md)             | was ein Code-Review prüft, wer es macht, wann ein PR mergen darf                        | Artikel II, V–IX, XI, XII, XV, XVI |
 | [`docs/prozess/aenderungsklassen.md`](docs/prozess/aenderungsklassen.md) | wie viel Prozess eine Änderung braucht (M · K · V), Notfall-Änderungen                  | Artikel I, II, V                   |
 | [`docs/prozess/release.md`](docs/prozess/release.md)                     | Branches, Umgebungen dev · int · prod, Releases, Hotfixes, Rückweg                      | Artikel III, V, X                  |

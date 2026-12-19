@@ -42,6 +42,7 @@ Methode:
 | T-19    | Arbeit    | 2026-12-19 01:51 | 2026-12-19 01:52 | 0:01  | Entwurf von Opus, Textfreigabe offen                                                                 |
 | T-18    | Arbeit    | 2026-12-19 01:52 | 2026-12-19 01:55 | 0:03  | Hero Card und Tests                                                                                  |
 | T-20    | Arbeit    | 2026-12-19 01:55 | 2026-12-19 01:57 | 0:02  | Einladung und Tests im Browser                                                                       |
+| T-21–24 | Arbeit    | 2026-12-19 02:01 | 2026-12-19 02:04 | 0:03  | Zählung, Meldeschwelle, Transaktion und Wiederholung parallel                                        |
 
 ## Summen
 
@@ -71,6 +72,7 @@ Methode:
 | T-19    | 0:01   | 0:00      | 0:01   |
 | T-18    | 0:03   | 0:00      | 0:03   |
 | T-20    | 0:02   | 0:00      | 0:02   |
+| T-21–24 | 0:03   | 0:00      | 0:03   |
 
 Für T-14 bis T-16 fehlen genaue Startzeiten nach dem Sitzungswechsel.
 
