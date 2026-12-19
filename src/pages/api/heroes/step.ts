@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { createBurstCounter } from '../../../server/heroes/burst.ts';
-import { loadHeroesConfig } from '../../../server/config.ts';
+import { loadBurstLimit } from '../../../server/config.ts';
 import { log } from '../../../server/log.ts';
 import { playStep } from '../../../server/heroes/play.ts';
 import { clientIp } from '../../../server/client-ip.ts';
@@ -8,7 +8,7 @@ import { getDb, getPublicConfig, getRateLimiter } from '../../../server/runtime.
 
 let burst: ReturnType<typeof createBurstCounter> | undefined;
 function getHeroesBurstCounter() {
-  burst ??= createBurstCounter({ limit: loadHeroesConfig(process.env).burstLimit, windowMs: 60_000, now: Date.now });
+  burst ??= createBurstCounter({ limit: loadBurstLimit(process.env), windowMs: 60_000, now: Date.now });
   return burst;
 }
 
@@ -60,7 +60,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!parsed.ok) return reject(400, 'invalid json', 'Ungültige Anfrage.');
   const outcome = await playStep(getDb(), parsed.body, {
     source: clientIp(request, clientAddress, getPublicConfig().trustProxy),
-    limiter: getRateLimiter('group'),
+    limiter: getRateLimiter('heroes'),
     burst: getHeroesBurstCounter(),
   });
   return Response.json(outcome.body, { status: outcome.status });

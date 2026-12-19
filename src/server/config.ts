@@ -92,6 +92,12 @@ const HeroesEnvSchema = z.object({
   HEROES_BURST_LIMIT: z.coerce.number().int().min(1).max(100_000).default(50),
 });
 
+// Der öffentliche Abschluss braucht keine Liste der Konten des Teams.
+const BurstEnvSchema = HeroesEnvSchema.pick({ HEROES_BURST_LIMIT: true });
+export function loadBurstLimit(env: Env): number {
+  return parseEnv(BurstEnvSchema, env).HEROES_BURST_LIMIT;
+}
+
 export interface HeroesConfig {
   teamEmails: string[];
   demo: boolean;
