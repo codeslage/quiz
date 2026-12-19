@@ -48,3 +48,28 @@ for (const open of [false, true]) {
     },
   );
 }
+
+// T-25 (AK-18): Das Formular erscheint erst nach „Ja“, verschwindet bei „Heute nicht“ mit erhaltenen Eingaben und
+// zeigt eine Ablehnung des Servers an, ohne den Eingang zu bestätigen. Der Rest steht in den Abnahmetests
+// (heroes-contact-acceptance.spec.ts).
+test('Kontaktformular nur nach „Ja“, Eingaben bleiben, Ablehnung des Servers sichtbar', async ({ page }) => {
+  await page.goto(DEMO);
+  await playToCard(page, () => 0);
+  const community = page.getByRole('group', { name: 'Community und Mentoring' });
+  await community.getByText('Ja, ich möchte mehr erfahren').click();
+  await page.getByLabel('Name').fill('Nora Beispiel');
+  await community.getByText('Heute nicht').click();
+  await expect(page.getByLabel('Name')).toHaveCount(0);
+  await community.getByText('Ja, ich möchte mehr erfahren').click();
+  await expect(page.getByLabel('Name')).toHaveValue('Nora Beispiel');
+
+  await page.route('/api/heroes/contact', (route) =>
+    route.fulfill({ status: 400, json: { error: 'Die Kontaktanfrage ist unvollständig oder ungültig.' } }),
+  );
+  await page.getByLabel('E-Mail').fill('nora@example.org');
+  await page.getByLabel('Kontakt erlauben').check();
+  await page.getByRole('button', { name: 'Kontaktanfrage senden' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Die Kontaktanfrage ist unvollständig oder ungültig.');
+  await expect(page.getByText('Kontaktanfrage eingegangen')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Kontaktanfrage senden' })).toBeEnabled();
+});

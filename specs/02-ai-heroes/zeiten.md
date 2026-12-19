@@ -44,6 +44,9 @@ Methode:
 | T-20    | Arbeit    | 2026-12-19 01:55 | 2026-12-19 01:57 | 0:02  | Einladung und Tests im Browser                                                                       |
 | T-18–20 | Arbeit    | 2026-12-19 02:00 | 2026-12-19 02:01 | 0:01  | Korrekturen nach Review und Test der Mentoring-Auswahl                                               |
 | T-21–24 | Arbeit    | 2026-12-19 02:01 | 2026-12-19 02:04 | 0:03  | Zählung, Meldeschwelle, Transaktion und Wiederholung parallel                                        |
+| T-19    | Wartezeit | 2026-12-19 06:38 | 2026-12-19 06:40 | 0:02  | Textfreigabe eingetragen, PR #37                                                                     |
+| T-25/26 | Arbeit    | 2026-12-19 06:40 | 2026-12-19 06:53 | 0:13  | Opus-Agent statt Astra, Abnahmetests grün                                                            |
+| T-25/26 | Arbeit    | 2026-12-19 06:53 | 2026-12-19 07:05 | 0:12  | Review PR-06, Korrekturen (Sonnet), unabhängige Prüfung der Abnahmetests (Sonnet), Doku              |
 
 ## Summen
 
@@ -79,3 +82,4 @@ Methode:
 Für T-14 bis T-16 fehlen genaue Startzeiten nach dem Sitzungswechsel.
 
 Nicht gemessen: Wartezeit auf die Entscheidung zu Push und PRs sowie Push und Öffnen von #31–#33 (zwischen 19:44 und 20:33, Uhr nicht abgelesen).
+| T-25/26 | 0:25 | 0:00 | 0:25 |

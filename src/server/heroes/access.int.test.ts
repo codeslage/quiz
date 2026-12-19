@@ -68,7 +68,9 @@ describe('Anlegen von Konten', () => {
   });
 });
 
-const heroesPages = ['/heroes/admin', '/heroes/admin/customers'];
+// Kontaktwege (T-26, AK-20): Liste und Detail einer Kontaktanfrage nur für das Beratungsteam.
+const contactPages = ['/heroes/admin/contacts', '/heroes/admin/contacts/00000000-0000-4000-8000-000000000000'];
+const heroesPages = ['/heroes/admin', '/heroes/admin/customers', ...contactPages];
 const heroesApi = ['/api/heroes/admin', '/api/heroes/admin/customers'];
 const quizPages = ['/admin', '/admin/quizzes'];
 const quizApi = ['/api/admin/quizzes'];
@@ -149,7 +151,7 @@ describe('Zugang je Weg mit Quiz-Admin- bzw. Team-Sitzung', () => {
 });
 
 describe('Offene Wege', () => {
-  it.each(['/heroes/admin/login', '/admin/login', '/heroes/demo', '/api/heroes/step'])(
+  it.each(['/heroes/admin/login', '/admin/login', '/heroes/demo', '/api/heroes/step', '/api/heroes/contact'])(
     'braucht für %s keine Sitzung und lädt nichts',
     async (path) => {
       const load = () => {

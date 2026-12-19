@@ -2,13 +2,16 @@
 import Heroes from '../../../layouts/Heroes.astro';
 
 // Startseite der Redaktion (AK-26). Erreichbar nur für das Beratungsteam über die Prüfung in src/middleware.ts;
-// Inhalte folgen mit T-25 ff.
+// Kontaktanfragen seit T-26, die Redaktion folgt mit T-28 ff.
 const account = Astro.locals.heroesTeam;
 ---
 
 <Heroes>
   <h1>Redaktion</h1>
   <p data-account>Angemeldet als {account?.email}</p>
+  <p>
+    <a href="/heroes/admin/contacts">Kontaktanfragen</a>
+  </p>
   <p class="start">
     <button class="btn ghost" type="button" data-sign-out="/heroes/admin/login">
       Abmelden
