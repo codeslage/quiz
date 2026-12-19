@@ -37,10 +37,10 @@ Methode:
 | T-11    | Arbeit    | 2026-12-18 20:43 | 2026-12-18 20:49 | 0:06  | Opus-Agent statt Astra; E2E gegen temporäre Postgres                                                 |
 | T-13    | Arbeit    | 2026-12-18 20:49 | 2026-12-18 20:55 | 0:06  | Opus-Agent statt Astra                                                                               |
 | T-09–13 | Arbeit    | 2026-12-18 20:55 | 2026-12-18 21:00 | 0:05  | Review PR-2 und Befunde eingearbeitet, Docker-Build geprüft                                          |
+| T-17    | Arbeit    | 2026-12-18 22:12 | 2026-12-18 22:15 | 0:03  | Sicherheit und Tastaturtests                                                                         |
+| T-14–17 | Arbeit    | 2026-12-18 22:15 | 2026-12-18 22:18 | 0:03  | Review, Korrekturen und Nachprüfung durch Astra wegen Opus-Limit                                     |
 
-| T-17 | Arbeit | 2026-12-18 22:12 | 2026-12-18 22:15 | 0:03 | Sicherheit und Tastaturtests |
-
-| T-14–17 | Arbeit | 2026-12-18 22:15 | 2026-12-18 22:18 | 0:03 | Review, Korrekturen und Nachprüfung durch Astra wegen Opus-Limit |
+| T-21–24 | Arbeit | 2026-12-19 02:01 | 2026-12-19 02:04 | 0:03 | Zählung, Meldeschwelle, Transaktion und Wiederholung parallel |
 
 ## Summen
 
@@ -67,6 +67,7 @@ Methode:
 | T-09–13 | 0:05   | 0:00      | 0:05   |
 | T-17    | 0:03   | 0:00      | 0:03   |
 | T-14–17 | 0:03   | 0:00      | 0:03   |
+| T-21–24 | 0:03   | 0:00      | 0:03   |
 
 Für T-14 bis T-16 fehlen genaue Startzeiten nach dem Sitzungswechsel.
 

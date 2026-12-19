@@ -81,14 +81,22 @@ export function loadAuthConfig(env: Env): AuthConfig {
   };
 }
 
-// AI Heroes (Spec 02): Team-Adressen dürfen das Tool nutzen, HEROES_DEMO schaltet den Demo-Modus ein.
+// AI Heroes (Spec 02): Team-Adressen dürfen das Tool nutzen, HEROES_DEMO schaltet den Demo-Modus ein,
+// HEROES_BURST_LIMIT ist die Zahl der Abschlüsse je Gruppe und Fenster, ab der die Freigabe gesperrt wird (AK-24).
 const HeroesEnvSchema = z.object({
   HEROES_TEAM_EMAILS: z
     .string()
     .transform((value) => value.split(',').map((email) => email.trim().toLowerCase()))
     .pipe(z.array(z.email()).min(1)),
   HEROES_DEMO: z.enum(['true', 'false']).default('false'),
+  HEROES_BURST_LIMIT: z.coerce.number().int().min(1).max(100_000).default(50),
 });
+
+// Der öffentliche Abschluss braucht keine Liste der Konten des Teams.
+const BurstEnvSchema = HeroesEnvSchema.pick({ HEROES_BURST_LIMIT: true });
+export function loadBurstLimit(env: Env): number {
+  return parseEnv(BurstEnvSchema, env).HEROES_BURST_LIMIT;
+}
 
 export interface HeroesConfig {
   teamEmails: string[];
@@ -97,5 +105,8 @@ export interface HeroesConfig {
 
 export function loadHeroesConfig(env: Env): HeroesConfig {
   const data = parseEnv(HeroesEnvSchema, env);
-  return { teamEmails: data.HEROES_TEAM_EMAILS, demo: data.HEROES_DEMO === 'true' };
+  return {
+    teamEmails: data.HEROES_TEAM_EMAILS,
+    demo: data.HEROES_DEMO === 'true',
+  };
 }

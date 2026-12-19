@@ -23,7 +23,7 @@ interface Game {
   panel: HTMLElement;
 }
 
-type StepResult = { ok: true; body: StepBody } | { ok: false; message: string };
+type StepResult = { ok: true; body: StepBody } | { ok: false; message: string; rejected?: boolean };
 
 const FALLBACK = 'Der nächste Schritt konnte nicht geladen werden.';
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -95,17 +95,21 @@ function isTask(task: unknown): task is Task {
   );
 }
 
-async function requestStep(game: Game, answers: Answer[]): Promise<StepResult> {
+async function requestStep(game: Game, answers: Answer[], firstPlay = game.firstPlay): Promise<StepResult> {
   try {
     const response = await fetch('/api/heroes/step', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ code: game.code, rotation: game.rotation, firstPlay: game.firstPlay, answers }),
+      body: JSON.stringify({ code: game.code, rotation: game.rotation, firstPlay, answers }),
     });
     const body: unknown = await response.json().catch(() => ({}));
     if (response.ok) return isStepBody(body) ? { ok: true, body } : { ok: false, message: FALLBACK };
     const error = isRecord(body) ? body.error : undefined;
-    return { ok: false, message: typeof error === 'string' ? error : `${FALLBACK} (Fehler ${response.status})` };
+    return {
+      ok: false,
+      rejected: response.status >= 400 && response.status < 500,
+      message: typeof error === 'string' ? error : `${FALLBACK} (Fehler ${response.status})`,
+    };
   } catch (error) {
     console.error('heroes step failed', error);
     return { ok: false, message: `${FALLBACK} Keine Verbindung zum Server.` };
@@ -149,22 +153,31 @@ function showTask(game: Game, mission: Mission, task: Task): void {
   focusHeading(heading);
 }
 
-async function answer(game: Game, choice: Answer, status: HTMLElement): Promise<void> {
+async function answer(game: Game, choice: Answer, status: HTMLElement, retryOnly = false): Promise<void> {
   const answers = [...game.answers, choice];
   game.panel.setAttribute('aria-busy', 'true');
-  const result = await requestStep(game, answers);
+  const result = await requestStep(game, answers, game.firstPlay && !retryOnly);
   game.panel.removeAttribute('aria-busy');
   if (!result.ok) {
-    const retry = el('button', { class: 'hp-btn hp-ghost', attrs: { type: 'button' } }, ['Erneut versuchen']);
+    // Vor den drei Discovery-Antworten und der Gegenprobe pro Rolle ist kein Abschluss möglich.
+    // Bei unklarem Ausgang nur diesen Schritt ohne Wertung wiederholen. Folgeschritte bleiben Erstspiel.
+    const possibleFinish = retryOnly || (!result.rejected && answers.length >= roles.length * 4);
+    const message =
+      possibleFinish && !result.rejected
+        ? 'Wir konnten den Abschluss nicht bestätigen. Du kannst dein Ergebnis ohne erneute Wertung abrufen.'
+        : result.message;
+    const retry = el('button', { class: 'hp-btn hp-ghost', attrs: { type: 'button' } }, [
+      possibleFinish ? 'Ergebnis ohne erneute Wertung abrufen' : 'Erneut versuchen',
+    ]);
     retry.addEventListener(
       'click',
       () => {
         retry.disabled = true;
-        void answer(game, choice, status);
+        void answer(game, choice, status, possibleFinish);
       },
       { once: true },
     );
-    status.replaceChildren(el('p', { class: 'hp-error', attrs: { role: 'alert' } }, [result.message]), retry);
+    status.replaceChildren(el('p', { class: 'hp-error', attrs: { role: 'alert' } }, [message]), retry);
     retry.focus();
     return;
   }

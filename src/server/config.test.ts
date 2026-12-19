@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadAuthConfig, loadConfig, loadHeroesConfig, loadPublicConfig } from './config.ts';
+import { loadAuthConfig, loadBurstLimit, loadConfig, loadHeroesConfig, loadPublicConfig } from './config.ts';
 
 describe('loadConfig', () => {
   it('liest eine gültige Umgebung', () => {
@@ -91,6 +91,18 @@ describe('loadHeroesConfig', () => {
       teamEmails: ['team@example.com', 'zweite@example.org'],
       demo: false,
     });
+  });
+
+  it('liest die Meldeschwelle für Abschlüsse je Fenster', () => {
+    expect(loadBurstLimit({})).toBe(50);
+    expect(loadBurstLimit({ HEROES_BURST_LIMIT: '20' })).toBe(20);
+    expect(loadBurstLimit({ HEROES_BURST_LIMIT: '1' })).toBe(1);
+  });
+
+  it('lehnt eine ungültige Meldeschwelle ab, statt sie zu reparieren', () => {
+    for (const value of ['0', '-5', '2.5', 'viele', '', '100001']) {
+      expect(() => loadBurstLimit({ HEROES_BURST_LIMIT: value })).toThrow(/HEROES_BURST_LIMIT/);
+    }
   });
 
   it('liest HEROES_DEMO nur als true oder false', () => {
