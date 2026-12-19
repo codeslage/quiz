@@ -74,6 +74,33 @@ describe('loadAuthConfig', () => {
     });
   });
 
+  it.each(['localhost', '127.0.0.1'])('erlaubt zwölf Zeichen auf %s', (host) => {
+    const password = 'x'.repeat(12);
+    expect(
+      loadAuthConfig({ ...env, BETTER_AUTH_URL: `http://${host}:3100`, LOCAL_LOGIN_PASSWORD: password })
+        .localLoginPassword,
+    ).toBe(password);
+  });
+
+  it.each(['https://quiz.example.org', 'http://localhost.example.org', 'http://127.0.0.1@example.org'])(
+    'bricht den Start mit lokalem Passwort auf %s ohne Preisgabe des Passworts ab',
+    (url) => {
+      const load = () => loadAuthConfig({ ...env, BETTER_AUTH_URL: url, LOCAL_LOGIN_PASSWORD: 'nur-zum-testen' });
+      expect(load).toThrow(/LOCAL_LOGIN_PASSWORD/);
+      expect(load).toThrow(expect.objectContaining({ message: expect.not.stringContaining('nur-zum-testen') }));
+    },
+  );
+
+  it('lehnt elf Zeichen ab', () => {
+    expect(() => loadAuthConfig({ ...env, LOCAL_LOGIN_PASSWORD: 'x'.repeat(11) })).toThrow(/LOCAL_LOGIN_PASSWORD/);
+  });
+
+  it('lässt den Passwort-Login bei leerer oder fehlender Einstellung auch außerhalb von localhost aus', () => {
+    const remote = { ...env, BETTER_AUTH_URL: 'https://quiz.example.org' };
+    expect(loadAuthConfig(remote).localLoginPassword).toBeUndefined();
+    expect(loadAuthConfig({ ...remote, LOCAL_LOGIN_PASSWORD: '' }).localLoginPassword).toBeUndefined();
+  });
+
   it('nennt fehlende oder ungültige Werte mit Namen, ohne Werte', () => {
     expect(() => loadAuthConfig({ ...env, BETTER_AUTH_SECRET: 'kurz' })).toThrow(/BETTER_AUTH_SECRET/);
     expect(() => loadAuthConfig({ ...env, ADMIN_EMAILS: 'keine-adresse' })).toThrow(/ADMIN_EMAILS/);
