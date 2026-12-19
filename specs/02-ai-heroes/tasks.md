@@ -186,3 +186,7 @@ Fragen an den Inhaber (blockieren nicht):
 T-24 benötigt nur die Ergebnisübergabe aus T-16. Nach Zusammenführung mit T-18 läuft der Abschlusstest erneut gegen die vollständige Hero Card. Quiz und AI Heroes haben getrennte Zähler mit derselben Grenze je IP.
 
 Beide Prüfungen zu T-21 bis T-24 liefen mit Claude Opus 5.5 in getrennten Sitzungen.
+
+### Abnahmetests PR-6
+
+Claude Opus 5.5 entwirft die unabhängigen Abnahmetests für T-25 und T-26 in `e2e/heroes-contact-acceptance.spec.ts`. Astra 6.3 übernimmt die Umsetzung, Sonnet 5.5 ist Ersatz. Die Tests laufen mit `pnpm exec playwright test heroes-contact-acceptance`. Der Zweig baut lokal auf der noch unveröffentlichten Einladung auf.
