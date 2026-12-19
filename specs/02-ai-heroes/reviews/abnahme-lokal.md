@@ -24,26 +24,26 @@
 
 ## AK-36 – Start mit einem Befehl
 
-| Prüfung                                                                       | Ergebnis | Abweichung |
-| ----------------------------------------------------------------------------- | -------- | ---------- |
-| Start nach Runbook mit einem Befehl, Log zeigt `heroes demo ready`            |          |            |
-| Demo-Link öffnet die Startseite mit Hinweis und Erstspiel-Frage               |          |            |
-| Spiel bis zur Hero Card durchspielbar                                         |          |            |
-| Redaktion: Kunde anlegen, Entwurf bearbeiten, veröffentlichen                 |          |            |
+| Prüfung                                                                          | Ergebnis | Abweichung |
+| -------------------------------------------------------------------------------- | -------- | ---------- |
+| Start nach Runbook mit einem Befehl, Log zeigt `heroes demo ready`               |          |            |
+| Demo-Link öffnet die Startseite mit Hinweis und Erstspiel-Frage                  |          |            |
+| Spiel bis zur Hero Card durchspielbar                                            |          |            |
+| Redaktion: Kunde anlegen, Entwurf bearbeiten, veröffentlichen                    |          |            |
 | Gruppe anlegen, ≥ 10 Erstspiele, archivieren, Bericht, Freigabe, Management-Link |          |            |
-| Gruppe löschen, Links danach 404                                              |          |            |
-| Log zeigt `heroes retention` nach dem Start                                   |          |            |
+| Gruppe löschen, Links danach 404                                                 |          |            |
+| Log zeigt `heroes retention` nach dem Start                                      |          |            |
 
 ## AK-37 – Tastatur, Fokus, Darstellung
 
-| Prüfung                                                                 | Safari | Chrome | Abweichung |
-| ----------------------------------------------------------------------- | ------ | ------ | ---------- |
-| Ganzes Spiel nur mit der Tastatur bedienbar                             |        |        |            |
-| Fokus springt beim Aufgabenwechsel auf die neue Aufgabe                 |        |        |            |
-| Fokus immer sichtbar (auch im Dunkelmodus)                              |        |        |            |
-| Hellmodus lesbar, Kontraste ausreichend                                 |        |        |            |
-| Dunkelmodus lesbar, Kontraste ausreichend                               |        |        |            |
-| „Bewegung reduzieren“: keine Animationen beim Wechsel und beim Reveal   |        |        |            |
+| Prüfung                                                               | Safari | Chrome | Abweichung |
+| --------------------------------------------------------------------- | ------ | ------ | ---------- |
+| Ganzes Spiel nur mit der Tastatur bedienbar                           |        |        |            |
+| Fokus springt beim Aufgabenwechsel auf die neue Aufgabe               |        |        |            |
+| Fokus immer sichtbar (auch im Dunkelmodus)                            |        |        |            |
+| Hellmodus lesbar, Kontraste ausreichend                               |        |        |            |
+| Dunkelmodus lesbar, Kontraste ausreichend                             |        |        |            |
+| „Bewegung reduzieren“: keine Animationen beim Wechsel und beim Reveal |        |        |            |
 
 ## AK-37 – VoiceOver (Safari)
 
@@ -58,11 +58,11 @@
 
 ## AK-15 – Hero Card speichern und drucken
 
-| Prüfung                                                            | Safari | Chrome | Abweichung |
-| ------------------------------------------------------------------ | ------ | ------ | ---------- |
-| Drucken (⌘ P): Card vollständig, ohne Navigation und Knöpfe        |        |        |            |
-| Als PDF sichern: lesbar, eine Seite oder sinnvoll umbrochen        |        |        |            |
-| Card enthält keinen Namen                                          |        |        |            |
+| Prüfung                                                                                    | Safari | Chrome | Abweichung |
+| ------------------------------------------------------------------------------------------ | ------ | ------ | ---------- |
+| Drucken (⌘ P): Card vollständig, ohne Navigation und Knöpfe                                |        |        |            |
+| Als PDF sichern: lesbar, eine Seite oder sinnvoll umbrochen                                |        |        |            |
+| Card enthält keinen Namen                                                                  |        |        |            |
 | Ohne eigenes Zutun keine Übermittlung (Netzwerk-Tab: keine Anfrage beim Speichern/Drucken) |        |        |            |
 
 ## Entscheidung
