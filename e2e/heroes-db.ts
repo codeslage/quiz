@@ -62,3 +62,11 @@ export async function withHeroGroup(code: string, draft: HeroContent, play: () =
     }
   });
 }
+
+export function firstPlays(code: string) {
+  return withSql(async (sql) => {
+    const [row] = await sql<{ first_plays: number }[]>`
+      select first_plays from hero_totals t join hero_groups g on g.id=t.group_id where g.play_code=${code}`;
+    return row?.first_plays ?? 0;
+  });
+}
