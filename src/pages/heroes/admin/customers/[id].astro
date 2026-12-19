@@ -1,0 +1,258 @@
+---
+import Heroes from '../../../../layouts/Heroes.astro';
+import EditorTask from '../../../../components/heroes/EditorTask.astro';
+import Issues from '../../../../components/heroes/EditorIssues.astro';
+import Field from '../../../../components/heroes/EditorField.astro';
+import Action from '../../../../components/heroes/EditorAction.astro';
+import { roleNames } from '../../../../client/heroes/role-names.ts';
+import { phases, roles } from '../../../../domain/heroes/ruleset.ts';
+import { editCustomer, getCustomer } from '../../../../server/heroes/customers.ts';
+import { getDb } from '../../../../server/runtime.ts';
+
+const id = Astro.params.id ?? '';
+const db = getDb();
+const errors = new Map<string, string[]>();
+const result =
+  Astro.request.method === 'POST'
+    ? await editCustomer(db, id, await Astro.request.formData().catch(() => new FormData()))
+    : undefined;
+if (result?.ok && result.saved) {
+  const page = result.number ? '?published=' + result.number : '?saved=1';
+  return Astro.redirect(Astro.url.pathname + page, 303);
+}
+if (result && !result.ok) {
+  Astro.response.status = result.status;
+  for (const { path, message } of result.issues) {
+    const key = path.join('.');
+    errors.set(key, [...(errors.get(key) ?? []), message]);
+  }
+}
+const sections = new Map([
+  ['story', 'Story'],
+  ['missions', 'Missionen'],
+  ['contexts', 'Kontexte'],
+  ['tasks', 'Aufgaben'],
+  ['roles', 'Rollen-Texte'],
+  ['versions', 'Versionen'],
+]);
+const customer = await getCustomer(db, id);
+if (!customer) Astro.response.status = 404;
+const draft = result?.draft ?? customer?.draft;
+const published = customer?.versions.find((v) => String(v.number) === Astro.url.searchParams.get('published'));
+const saved = Astro.url.searchParams.get('saved') === '1';
+const roleChoices = roles.map((value) => ({ value, label: roleNames[value] }));
+const phaseChoices = phases.map((value) => ({ value, label: value[0]!.toUpperCase() + value.slice(1) }));
+const missions = draft?.missions.map((m, i) => ({ value: m.id, label: m.title || 'Mission ' + (i + 1) })) ?? [];
+const contexts = [
+  { value: '', label: 'Bitte wählen' },
+  ...(draft?.contexts.map((c, i) => ({ value: c.id, label: c.name || 'Kontext ' + (i + 1) })) ?? []),
+];
+---
+
+<Heroes>
+  <p>
+    <a href="/heroes/admin/customers">Zur Kundenliste</a>
+  </p>
+  {!customer || !draft ? (
+    <h1>Kunde nicht gefunden</h1>
+  ) : (
+    <>
+      <h1>Redaktion</h1>
+      <p class="customer">
+        <strong>{customer.label}</strong>
+      </p>
+      {result ? (
+        result.ok ? (
+          <p role="status">Änderungen noch nicht gespeichert.</p>
+        ) : (
+          <div class="card notice warn" role="alert">
+            <strong>Bitte die Eingaben prüfen. Es wurde nichts gespeichert.</strong>
+            {result.draft ? (
+              <ul>
+                {Array.from(sections, ([key, label]) => {
+                  const paths = Array.from(errors.keys()).filter((path) => path === key || path.startsWith(key + '.'));
+                  const first = paths[0]?.replace(/\.id$/, '');
+                  return (
+                    first && (
+                      <li>
+                        <a href={'#' + first}>
+                          {label} ({paths.length} {paths.length === 1 ? 'Stelle' : 'Stellen'})
+                        </a>
+                      </li>
+                    )
+                  );
+                })}
+              </ul>
+            ) : (
+              result.issues.map((issue) => (
+                <p>
+                  {issue.path.join(' · ')} {issue.message}
+                </p>
+              ))
+            )}
+          </div>
+        )
+      ) : published ? (
+        <p role="status">Version {published.number} veröffentlicht</p>
+      ) : (
+        saved && <p role="status">Entwurf gespeichert</p>
+      )}
+      <nav aria-label="Abschnitte" id="sections">
+        {Array.from(sections, ([key, label]) => (
+          <a href={'#' + key}>{label}</a>
+        ))}
+      </nav>
+      <form method="post" action={Astro.url.pathname} data-editor>
+        <p>Hinzufügen und Entfernen ändern nur das Formular. Speichere den Entwurf vor dem Verlassen der Seite.</p>
+        <div class="save">
+          <button class="btn" type="submit" name="intent" value="save">
+            Entwurf speichern
+          </button>
+          <a href="#sections">Zum Menü</a>
+        </div>
+        <h2 id="story">Story</h2>
+        <Field errors={errors} name="story.title" label="Titel" value={draft.story.title} />
+        <Field errors={errors} name="story.intro" label="Einleitung" rows={4} value={draft.story.intro} />
+        <Field errors={errors} name="story.notice" label="Hinweis" rows={3} value={draft.story.notice} />
+
+        <h2 id="missions">Missionen</h2>
+        {draft.missions.map((m, i) => {
+          const path = 'missions.' + i;
+          const used = draft.tasks.some((t) => t.missionId === m.id);
+          return (
+            <fieldset class="card" id={path}>
+              <legend>Mission {i + 1}</legend>
+              <Issues errors={errors} path={path + '.id'} />
+              <input type="hidden" name={path + '.id'} value={m.id} />
+              <Field errors={errors} name={path + '.phase'} label="Phase" choices={phaseChoices} value={m.phase} />
+              <Field errors={errors} name={path + '.title'} label="Titel" value={m.title} />
+              <Field errors={errors} name={path + '.intro'} label="Einleitung" rows={3} value={m.intro} />
+              {used ? (
+                <span class="mut">In Aufgaben verwendet</span>
+              ) : (
+                <Action path="missions" label="Mission" index={i} remove />
+              )}
+            </fieldset>
+          );
+        })}
+        <Action path="missions" label="Mission" index={draft.missions.length} />
+
+        <h2 id="contexts">Kontexte</h2>
+        {draft.contexts.map((c, i) => (
+          <fieldset class="card" id={'contexts.' + i}>
+            <legend>Kontext {i + 1}</legend>
+            <Issues errors={errors} path={`contexts.${i}.id`} />
+            <input type="hidden" name={`contexts.${i}.id`} value={c.id} />
+            <Field errors={errors} name={`contexts.${i}.name`} label="Name des Kontexts" value={c.name} />
+            {draft.tasks.some((t) => t.contextId === c.id) ? (
+              <span class="mut">In Aufgaben verwendet</span>
+            ) : (
+              <Action path="contexts" label="Kontext" index={i} remove />
+            )}
+          </fieldset>
+        ))}
+        <Action path="contexts" label="Kontext" index={draft.contexts.length} />
+
+        <h2 id="tasks">Aufgaben</h2>
+        <Issues errors={errors} path={'tasks'} />
+        {draft.tasks.length > 0 && (
+          <p>
+            <a href="#new-task">Zum Ende der Aufgaben</a>
+          </p>
+        )}
+        {draft.tasks.map((task, i) => (
+          <EditorTask
+            task={task}
+            index={i}
+            errors={errors}
+            roleChoices={roleChoices}
+            missions={missions}
+            contexts={contexts}
+          />
+        ))}
+        {!missions.length && <p>Lege zuerst eine Mission an.</p>}
+        <div id="new-task">
+          <Action path="tasks" label="Aufgabe" index={draft.tasks.length} disabled={!missions.length} />
+        </div>
+
+        <h2 id="roles">Rollen-Texte</h2>
+        <Issues errors={errors} path={'roles'} />
+        {draft.roles.map((r, i) => (
+          <fieldset class="card" id={'roles.' + i}>
+            <legend>Rollen-Text {i + 1}</legend>
+            <Field
+              errors={errors}
+              name={`roles.${i}.role`}
+              label="Rolle für den Text"
+              choices={roleChoices}
+              value={r.role}
+            />
+            <Field errors={errors} name={`roles.${i}.nextStep`} label="Nächster Schritt" rows={3} value={r.nextStep} />
+            <Field errors={errors} name={`roles.${i}.offer`} label="Angebot" rows={3} value={r.offer} />
+            <Action path="roles" label="Rollen-Text" index={i} remove />
+          </fieldset>
+        ))}
+        {draft.roles.length < roles.length && <Action path="roles" label="Rollen-Text" index={draft.roles.length} />}
+        <h2 id="versions">Versionen</h2>
+        <p>Veröffentlichen speichert den aktuellen Entwurf und erstellt eine unveränderliche Version.</p>
+        <button class="btn" type="submit" name="intent" value="publish">
+          Veröffentlichen
+        </button>
+        <ul>
+          {customer.versions.map((v) => (
+            <li>
+              Version {v.number} ·{' '}
+              <time datetime={v.publishedAt.toISOString()}>
+                {v.publishedAt.toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' })}
+              </time>
+            </li>
+          ))}
+        </ul>
+      </form>
+    </>
+  )}
+</Heroes>
+<script>
+  import '../../../../client/heroes/editor-hints.ts';
+</script>
+<style>
+  .customer,
+  li {
+    overflow-wrap: anywhere;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 18px 0;
+  }
+  .save {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: var(--bg);
+    padding: 8px 0;
+  }
+  @media (min-height: 480px) and (min-width: 380px) {
+    .save {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    form :global([id]) {
+      scroll-margin-top: 5rem;
+    }
+  }
+  h2 {
+    margin-top: 32px;
+  }
+  form :global(fieldset) {
+    margin: 0 0 16px;
+    min-width: 0;
+    border: 1px solid var(--line);
+  }
+  form :global(legend) {
+    font-weight: 700;
+  }
+</style>

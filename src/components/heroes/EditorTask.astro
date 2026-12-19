@@ -1,0 +1,103 @@
+---
+import Issues from './EditorIssues.astro';
+import Field from './EditorField.astro';
+import Action from './EditorAction.astro';
+import type { HeroTask } from '../../domain/heroes/content.ts';
+import { dimensions } from '../../domain/heroes/ruleset.ts';
+
+type Choices = { value: string; label: string }[];
+interface Props {
+  task: HeroTask;
+  index: number;
+  errors: Map<string, string[]>;
+  roleChoices: Choices;
+  missions: Choices;
+  contexts: Choices;
+}
+const { task, index: i, errors, roleChoices, missions, contexts } = Astro.props;
+const path = 'tasks.' + i;
+const names = { interest: 'Interesse', experience: 'Erfahrung', competence: 'Kompetenz' };
+const dimensionChoices = dimensions.map((value) => ({ value, label: names[value] }));
+const levels = ['0', '1', '2', '3'].map((value) => ({ value, label: value }));
+---
+
+<fieldset class="card" id={path} data-task>
+  <legend>Aufgabe {i + 1}</legend>
+  <Issues errors={errors} path={path + '.id'} />
+  <input type="hidden" name={path + '.id'} value={task.id} />
+  <Field errors={errors} name={path + '.missionId'} label="Mission" choices={missions} value={task.missionId} />
+  <div class="pair">
+    <Field errors={errors} name={path + '.role'} label="Rolle" choices={roleChoices} value={task.role} />
+    <Field
+      errors={errors}
+      name={path + '.dimension'}
+      label="Dimension"
+      choices={dimensionChoices}
+      value={task.dimension}
+    />
+  </div>
+  <p data-capacity aria-live="polite"></p>
+  <Field errors={errors} name={path + '.text'} label="Aufgabentext" rows={4} words={80} value={task.text} />
+  <h3 id={path + '.options'}>Optionen</h3>
+  <Issues errors={errors} path={path + '.options'} />
+  {task.options.map((o, j) => {
+    const prefix = path + '.options.' + j;
+    return (
+      <fieldset id={prefix}>
+        <legend>Option {j + 1}</legend>
+        <Issues errors={errors} path={prefix + '.id'} />
+        <input type="hidden" name={prefix + '.id'} value={o.id} />
+        <div class="option-fields">
+          <Field errors={errors} name={prefix + '.text'} label="Antwort" rows={2} words={20} value={o.text} />
+          <Field errors={errors} name={prefix + '.level'} label="Stufe" choices={levels} value={String(o.level)} />
+        </div>
+        {task.options.length > 2 && <Action path={path + '.options'} label="Option" index={j} remove />}
+      </fieldset>
+    );
+  })}
+  <Action path={path + '.options'} label="Option" index={task.options.length} />
+  <div class="competence" id={path + '.feedback'}>
+    <h3>Rückmeldung</h3>
+    <Issues errors={errors} path={path + '.feedback'} />
+    <Field errors={errors} name={path + '.contextId'} label="Kontext" choices={contexts} value={task.contextId ?? ''} />
+    <Field
+      errors={errors}
+      name={path + '.feedback.better'}
+      label="Bessere Vorgehensweise"
+      rows={3}
+      value={task.feedback?.better ?? ''}
+    />
+    <Field
+      errors={errors}
+      name={path + '.feedback.reason'}
+      label="Warum"
+      rows={3}
+      value={task.feedback?.reason ?? ''}
+    />
+    <span class="mut" aria-live="polite" data-feedback></span>
+  </div>
+  <hr />
+  <Action path="tasks" label="Aufgabe" index={i} remove />
+</fieldset>
+
+<style>
+  hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 18px 0;
+  }
+  [data-task]:not(:has(select[name$='.dimension'] option[value='competence']:checked)) .competence {
+    display: none;
+  }
+  @media (min-width: 540px) {
+    .pair,
+    .option-fields {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr 1fr;
+    }
+    .option-fields {
+      grid-template-columns: 1fr 6rem;
+    }
+  }
+</style>

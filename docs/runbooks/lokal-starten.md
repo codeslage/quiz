@@ -43,6 +43,13 @@ Für die lokale Abnahme von AI Heroes (Spec 02, AK-36) in `.env` `HEROES_DEMO=tr
 
 Das passiert genau einmal: Gibt es die Gruppe mit dem Demo-Code schon, ändert ein weiterer Start nichts. Die Log-Zeile `heroes demo ready` bestätigt den Schritt; ist der Demo-Inhalt ungültig, bricht der Start mit `start aborted` und Pfad und Grund ab. Prüfen: `docker compose exec db psql -U quiz -d quiz -c "select label, play_code from hero_groups"` zeigt `DEMOHEROES`. Gespielt wird unter <http://127.0.0.1:3100/heroes/DEMOHEROES> (ohne Anmeldung; Startseite mit Hinweis und Erstspiel-Frage, danach das Spiel bis zur Übergabe an die Hero Card). `pnpm test:e2e` startet immer mit `HEROES_DEMO=true`. Außerhalb von lokal und E2E bleibt `HEROES_DEMO=false`.
 
+### Redaktion prüfen
+
+1. Als Mitglied des Beratungsteams unter `/heroes/admin/login` anmelden (siehe `admin-login.md`). Unter „Kunden“ einen fiktiven Kunden mit Beratungsende anlegen. Über den Namen den leeren Entwurf öffnen.
+2. Zuerst eine Mission mit Phase anlegen, dann Aufgaben zuordnen. Für Kompetenz einen Kontext, die Rückmeldung und mindestens eine Option mit Stufe 3 eintragen. Hinzufügen und Entfernen ändern zunächst nur das Formular. Mit „Entwurf speichern“ lässt sich auch ein unvollständiger Stand sichern.
+3. Ohne JavaScript funktionieren die Formulare ebenfalls. Nur die Hinweise zur Wortzahl und zu den 48 Plätzen entfallen. Sie blockieren das Speichern nie.
+4. Unter „Versionen“ auf „Veröffentlichen“ klicken. Bei einer Ablehnung den Hinweisen zu den Feldern folgen. Für eine erfolgreiche Probe den vollständigen Demo-Entwurf verwenden. Eine erfolgreiche Veröffentlichung speichert den Formularinhalt und legt eine neue Version an. Die neueste steht oben. Bestehende Versionen und die Zuordnung der Demo-Gruppe bleiben unverändert.
+
 ## 6. Schema ändern
 
 Nach einer Änderung an `src/db/schema.ts`:
