@@ -1,6 +1,6 @@
 # Governance
 
-> Status: **Freigegeben** am 2026-11-05 · Stand: 2026-11-27 (CWK-Sync automatisch nur in öffentliche Repos; Scan in privaten Repos nur auf Secrets, Plan 05); 2026-11-18 (lokaler Pfad zu `codeslage/internal` für den Mac)
+> Status: **Freigegeben** am 2026-11-05 · Stand: 2026-12-18 (Review nach Klasse und Merge im Auftrag, Constitution-Check nur in Specs, nur betroffene Artikel); 2026-11-27 (CWK-Sync automatisch nur in öffentliche Repos; Scan in privaten Repos nur auf Secrets, Plan 05); 2026-11-18 (lokaler Pfad zu `codeslage/internal` für den Mac)
 > Verbindlich über `CONSTITUTION.md`, Abschnitt „Verbindliche Prozesse“.
 
 ## Rangfolge
@@ -11,13 +11,15 @@ Bei Widersprüchen gilt das höhere Dokument. Der Widerspruch wird behoben, nich
 
 ## Änderungen
 
-| Was                        | Wie                                                   | Freigabe              |
-| -------------------------- | ----------------------------------------------------- | --------------------- |
-| Constitution               | PR mit Begründung, Version und Stand im Kopf anpassen | Inhaber, ausdrücklich |
-| Prozessdokumente           | PR mit Begründung                                     | Inhaber               |
-| Vorlagen, `/sdd-*`-Befehle | PR, Bezug auf das Prozessdokument, das sie umsetzen   | Inhaber               |
+| Was                        | Wie                                                   | Freigabe                     |
+| -------------------------- | ----------------------------------------------------- | ---------------------------- |
+| Constitution               | PR mit Begründung, Version und Stand im Kopf anpassen | Inhaber ausdrücklich im Chat |
+| Prozessdokumente           | PR mit Begründung                                     | Inhaber im Chat              |
+| Vorlagen, `/sdd-*`-Befehle | PR, Bezug auf das Prozessdokument, das sie umsetzen   | Inhaber im Chat              |
 
-Änderungsvorschläge entstehen meist in der Retro (SDD-Stufe 8) und werden dort festgehalten.
+Die zustimmende Antwort im Chat gilt als Freigabe für die beschriebene Änderung. Der Agent dokumentiert sie, fasst den PR kurz zusammen und mergt nach `code-review.md` selbst. Veröffentlichungen und ihre Vorgaben bleiben dem Inhaber vorbehalten.
+
+Änderungsvorschläge entstehen meist in der Retro (SDD-Stufe 5) und werden dort festgehalten.
 
 ## Versionierung der Constitution
 
@@ -25,7 +27,7 @@ Bei Widersprüchen gilt das höhere Dokument. Der Widerspruch wird behoben, nich
 - **MINOR:** Artikel neu oder erweitert, Prozess neu ausgelagert
 - **PATCH:** nur Formulierung
 
-Nach einer Änderung werden die Constitution-Bezüge (`vX.Y.Z`) in offenen Specs und Plänen geprüft. Bei MAJOR- und MINOR-Änderungen wird der Constitution-Check laufender Vorhaben neu bewertet.
+Nach einer Änderung werden die Constitution-Bezüge (`vX.Y.Z`) in offenen Specs und Plänen geprüft. Bei MAJOR- und MINOR-Änderungen wird der Constitution-Check laufender Specs neu bewertet.
 
 ## Geltungsbereich
 
@@ -63,8 +65,8 @@ Wird trotzdem etwas veröffentlicht: Secret sofort widerrufen bzw. neu erzeugen.
 
 ## Prüfung
 
-| Wo              | Was                                                                                             |
-| --------------- | ----------------------------------------------------------------------------------------------- |
-| Specs und Pläne | Constitution-Check mit allen Artikeln                                                           |
-| PRs             | Checkliste im PR-Template, Code-Review nach `code-review.md`                                    |
-| CI              | Pflichtabschnitte der Specs, Secret- und Öffentlich-Scan (s. o.), Code-Qualität nach Artikel XV |
+| Wo    | Was                                                                                             |
+| ----- | ----------------------------------------------------------------------------------------------- |
+| Specs | Constitution-Check mit den betroffenen Artikeln, ⚠️ begründet                                   |
+| PRs   | Checkliste im PR-Template, Code-Review nach `code-review.md`                                    |
+| CI    | Pflichtabschnitte der Specs, Secret- und Öffentlich-Scan (s. o.), Code-Qualität nach Artikel XV |
