@@ -14,7 +14,7 @@ import { testContent } from '../../domain/heroes/test-content.ts';
 import { loadConfig } from '../config.ts';
 import { publishContent } from './content.ts';
 import { finish } from './finish.ts';
-import { archiveGroup, changeGroup, listGroups } from './groups.ts';
+import { archiveGroup, changeGroup, deleteGroup, listGroups } from './groups.ts';
 import { playStory } from './play.ts';
 
 const db = createDb(loadConfig(process.env).databaseUrl);
@@ -114,14 +114,7 @@ it('AK-25: ein gleichzeitiger Abschluss wartet auf die Archivierung und wird dan
     expect(await archiveGroup(tx, id, confirmed)).toMatchObject({ ok: true });
     const [session] = await tx.execute<{ pid: number }>(sql`select pg_backend_pid() as pid`);
     pending = finish(db, id, code, [{ role: 'data', dimension: 'experience', level: 2 }], context);
-    await expect
-      .poll(async () => {
-        const [row] = await db.sql`select exists (
-        select from pg_stat_activity where ${session!.pid} = any(pg_blocking_pids(pid))
-      ) as waiting`;
-        return row?.waiting;
-      })
-      .toBe(true);
+    await expectWaiting(session!.pid);
   });
   expect(await pending).toBe(404);
   expect((await reports(id)).map((r) => r.content)).toEqual([{ kind: 'too-few' }]);
@@ -140,4 +133,63 @@ it('AK-25: scheitert der Bericht, bleiben Gruppe und Zähler unverändert', asyn
   expect(await db.orm.select().from(heroTotals).where(eq(heroTotals.groupId, id))).toEqual([
     { groupId: id, firstPlays: 10 },
   ]);
+});
+
+async function expectWaiting(pid: number) {
+  await expect
+    .poll(async () => {
+      const [row] = await db.sql`select exists (
+        select from pg_stat_activity where ${pid} = any(pg_blocking_pids(pid))
+      ) as waiting`;
+      return row?.waiting;
+    })
+    .toBe(true);
+}
+
+it('AK-25: Abschluss hält die Sperre, Archivieren wartet und zählt ihn mit', async () => {
+  const { id, code } = await openGroup();
+  const cell = { role: 'coding', dimension: 'interest' } as const;
+  for (let i = 0; i < 9; i++) {
+    expect(await finish(db, id, code, [{ ...cell, level: i < 5 ? 0 : 1 }], context)).toBe(200);
+  }
+  let pending: ReturnType<typeof archiveGroup> | undefined;
+  await db.orm.transaction(async (tx) => {
+    expect(await finish({ orm: tx }, id, code, [{ ...cell, level: 1 }], context)).toBe(200);
+    const [session] = await tx.execute<{ pid: number }>(sql`select pg_backend_pid() as pid`);
+    pending = archiveGroup(db.orm, id, confirmed);
+    await expectWaiting(session!.pid);
+  });
+  expect(await pending).toMatchObject({ ok: true });
+  expect(await reports(id)).toMatchObject([
+    {
+      content: {
+        firstPlays: 10,
+        rows: expect.arrayContaining([{ ...cell, shares: [50, 50, 0, 0] }]),
+      },
+    },
+  ]);
+  await expectNoCounters(id);
+});
+
+it('AK-31: fehlende, falsche oder erweiterte Bestätigung löscht nichts', async () => {
+  const { id, code } = await openGroup();
+  for (const input of [{}, { confirmation: 'Löschen ' }, { confirmation: 'Löschen', extra: true }]) {
+    expect(await deleteGroup(db, id, input)).toMatchObject({ ok: false, status: 400 });
+    expect(await playStory(db, code)).toBeDefined();
+  }
+});
+
+it.each([false, true])('AK-31: Kaskade entfernt alle abhängigen Daten (archiviert: %s)', async (closed) => {
+  const { id, code } = await openGroup();
+  expect(await finish(db, id, code, [{ role: 'coding', dimension: 'interest', level: 1 }], context)).toBe(200);
+  expect(await db.orm.select().from(heroTallies).where(eq(heroTallies.groupId, id))).toHaveLength(1);
+  expect(await db.orm.select().from(heroTotals).where(eq(heroTotals.groupId, id))).toHaveLength(1);
+  if (closed) {
+    expect(await archiveGroup(db.orm, id, confirmed)).toMatchObject({ ok: true });
+    expect(await reports(id)).toHaveLength(1);
+  }
+  expect(await deleteGroup(db, id, { confirmation: 'Löschen' })).toEqual({ ok: true, customerId });
+  expect(await listGroups(db, customerId)).toEqual([]);
+  await expectNoCounters(id);
+  expect(await reports(id)).toEqual([]);
 });

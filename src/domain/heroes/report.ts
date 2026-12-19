@@ -3,6 +3,7 @@ import type { TallyCell } from './tally.ts';
 
 type Cell = TallyCell & { readonly count: number };
 const minimum = 5;
+export const minimumFirstPlays = 10;
 
 function sharesFor(cells: readonly Cell[]) {
   const counts = [0, 0, 0, 0];
@@ -24,7 +25,7 @@ function sharesFor(cells: readonly Cell[]) {
 }
 
 export function buildReport({ firstPlays, cells }: { firstPlays: number; cells: readonly Cell[] }) {
-  if (firstPlays < 10) return { kind: 'too-few' } as const;
+  if (firstPlays < minimumFirstPlays) return { kind: 'too-few' } as const;
   const rows = roles.flatMap((role) =>
     dimensions.map((dimension) => ({
       role,

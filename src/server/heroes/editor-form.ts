@@ -24,6 +24,15 @@ export function flatFields(form: FormData) {
   return fields && Object.fromEntries(fields);
 }
 
+// Wie doppelte Felder wird ein unlesbares Formular durch das Aktionsschema abgelehnt.
+export async function readFlatForm(request: Request) {
+  const form = await request.formData().catch((error: unknown) => {
+    if (error instanceof TypeError) return undefined;
+    throw error;
+  });
+  return form && flatFields(form);
+}
+
 function readers(fields: Map<string, string>) {
   const take = (key: string) => {
     const value = fields.get(key);
