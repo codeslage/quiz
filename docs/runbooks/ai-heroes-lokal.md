@@ -2,6 +2,8 @@
 
 > Schritt 10 · T-38 · [Spec 02](../../specs/02-ai-heroes/spec.md) · AK-35 und AK-36
 
+Ergebnisse festhalten in den Vorlagen [`abnahme-lokal.md`](../../specs/02-ai-heroes/reviews/abnahme-lokal.md) (T-39) und [`testspiele.md`](../../specs/02-ai-heroes/reviews/testspiele.md) (T-40).
+
 Nur mit fiktiven Daten arbeiten. Die **Demo-Gruppe** bleibt offen. Für den Bericht eine **eigene Testgruppe** anlegen. Nur Erstspiele über deren Spiel-Link zählen für diesen Bericht.
 
 ## 1. Start und Löschlauf prüfen
