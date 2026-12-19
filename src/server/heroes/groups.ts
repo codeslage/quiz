@@ -1,4 +1,3 @@
-import { randomInt } from 'node:crypto';
 import { and, desc, eq, isNull, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Db } from '../../db/client.ts';
@@ -14,6 +13,7 @@ import { buildReport } from '../../domain/heroes/report.ts';
 import { confirmation, GroupRequest } from '../../domain/heroes/requests.ts';
 import { dimensions, roles } from '../../domain/heroes/ruleset.ts';
 import { log } from '../log.ts';
+import { randomCode } from './codes.ts';
 
 const GroupAction = z.union([GroupRequest, z.strictObject({ groupId: z.uuid() })]);
 const Archive = confirmation('Teilnahmeschluss');
@@ -30,11 +30,6 @@ const Cells = z.array(
 function reject(status: 400 | 404, message: string) {
   log.info('heroes request rejected', { route: 'group admin', status, reason: message });
   return { ok: false, status, message } as const;
-}
-
-function playCode() {
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  return Array.from({ length: 10 }, () => alphabet[randomInt(alphabet.length)]).join('');
 }
 
 export function listGroups(db: Db, customerId: string) {
@@ -63,7 +58,7 @@ async function createGroup(db: Db, customerId: string, label: string) {
       .orderBy(desc(heroContentVersions.number))
       .limit(1);
     if (!version) return reject(400, 'Erst veröffentlichen, dann eine Gruppe anlegen.');
-    await tx.insert(heroGroups).values({ customerId, label, playCode: playCode(), contentVersionId: version.id });
+    await tx.insert(heroGroups).values({ customerId, label, playCode: randomCode(), contentVersionId: version.id });
     return { ok: true } as const;
   });
 }
@@ -73,7 +68,7 @@ export async function changeGroup(db: Db, customerId: string, input: unknown) {
   const action = GroupAction.safeParse(input);
   if (!action.success) return reject(400, 'Bitte prüfe die Eingaben. Der Gruppenname muss 1 bis 80 Zeichen haben.');
   if ('label' in action.data) return createGroup(db, customerId, action.data.label);
-  const code = playCode();
+  const code = randomCode();
   const [changed] = await db.orm
     .update(heroGroups)
     .set({ playCode: code })

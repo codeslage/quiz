@@ -6,6 +6,11 @@ import { roles, ruleset } from './ruleset.ts';
 // abgelehnt, nicht entfernt; ob die Antworten zum Ablauf passen, prüft erst der Server beim Nachrechnen.
 const Answer = z.strictObject({ taskId: z.uuid(), optionId: z.uuid() });
 
+export const SaveCode = z
+  .string()
+  .regex(/^[A-Z2-7]{5}-?[A-Z2-7]{5}$/i)
+  .transform((value) => value.replace('-', '').toUpperCase());
+
 export const StepRequest = z.strictObject({
   // 10 Zeichen Base32 (Plan „Tabellen“, hero_groups.play_code).
   code: z.string().regex(/^[A-Z2-7]{10}$/),
@@ -15,10 +20,16 @@ export const StepRequest = z.strictObject({
     .min(0)
     .max(roles.length - 1),
   firstPlay: z.boolean(),
+  saveCode: SaveCode.optional(),
   answers: z.array(Answer).max(ruleset.max),
 });
 
 export type StepRequest = z.infer<typeof StepRequest>;
+
+export const SaveRequest = StepRequest.omit({ firstPlay: true });
+export const ResumeRequest = StepRequest.pick({ code: true, saveCode: true }).required();
+export const GameProgress = StepRequest.pick({ rotation: true, answers: true });
+export type GameProgress = z.infer<typeof GameProgress>;
 
 // Kontaktanfrage nach der Hero Card (ADR 0008, AK-18, AK-19, AK-32): nur Spiel-Code (zum Ermitteln des Kunden), Name,
 // E-Mail, Wünsche, selbst gewählte Rollen und die beiden Einwilligungen. Antworten, Hero Card oder Gruppe haben hier

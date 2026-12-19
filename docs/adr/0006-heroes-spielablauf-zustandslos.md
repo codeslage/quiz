@@ -33,5 +33,7 @@ Das Spiel ist adaptiv: Welche Aufgabe als Nächstes kommt, hängt von den bisher
 
 ## Nachtrag 2026-12-19 (Spec-Änderung AK-8, AK-39)
 
+> Der Teil zum Weiterspiel-Link ist durch [ADR 0010](0010-heroes-spielstand-mit-code.md) ersetzt.
+
 - Die Lern-Rückmeldung nennt nach der Antwort eine von drei Stufen (beste, gute, andere Antwort). Damit verrät jede Antwort an den Browser die Bewertung der gerade gewählten Option und nie Rolle, Phase oder Dimension. Weil der Server zustandslos ist, lässt sich durch wiederholte Anfragen mit demselben Antwort-Präfix die Bewertung aller Optionen einer Aufgabe erfahren; das betrifft nur Manipulation und die eigene Card. Entscheidung des Inhabers nach dem Anspielen.
 - Der Weiterspiel-Link legt den Stand, den der Browser ohnehin hält (Rotation, Erstspiel-Angabe, Antworten), in den Fragment-Teil der Adresse. Der Fragment-Teil erreicht den Server nicht; der Server bleibt zustandslos und prüft beim Fortsetzen wie bei jedem Schritt alles nach. Der Stand ist kodiert, nicht verschlüsselt: Wer den Link hat, kann den Stand lesen. Darauf weist die Seite hin. Der Link bleibt gültig, auch nach dem Abschluss; deshalb enthält der Stand keine Erstspiel-Angabe, und die Seite fragt beim Fortsetzen erneut danach (Entscheidung des Inhabers 2026-12-19).

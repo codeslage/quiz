@@ -29,6 +29,13 @@
       "when": 1797622937822,
       "tag": "0003_hero_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797690032244,
+      "tag": "0004_hero_saved_games",
+      "breakpoints": true
     }
   ]
 }

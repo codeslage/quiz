@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { confirmation, CustomerRequest, GroupRequest, StepRequest } from './requests.ts';
+import { confirmation, CustomerRequest, GroupRequest, ResumeRequest, SaveRequest, StepRequest } from './requests.ts';
 import { ruleset } from './ruleset.ts';
 
 // T-14, AK-32: Schrittanfragen werden streng geprüft; Ungültiges wird abgelehnt, nicht repariert.
@@ -47,6 +47,29 @@ describe('StepRequest', () => {
   it('lehnt Zusatzfelder ab, oben wie in einer Antwort', () => {
     expect(accepts({ ...valid, role: 'coding' })).toBe(false);
     expect(accepts({ ...valid, answers: [{ ...answer(), level: 3 }] })).toBe(false);
+  });
+});
+
+describe('Spielcodes (AK-33, AK-39)', () => {
+  const progress = { code: valid.code, rotation: valid.rotation, answers: valid.answers };
+  const lookup = { code: valid.code, saveCode: 'abcde-23456' };
+
+  it('normalisiert Spielcodes für alle drei Wege und lehnt falsche Formate ab', () => {
+    expect(ResumeRequest.parse(lookup).saveCode).toBe('ABCDE23456');
+    expect(SaveRequest.parse({ ...progress, ...lookup }).saveCode).toBe('ABCDE23456');
+    expect(StepRequest.parse({ ...valid, ...lookup }).saveCode).toBe('ABCDE23456');
+    for (const saveCode of ['AB-CD-E23456', 'ABCD-E23456', 'ABCDE01234', 'ABCDE23456 ', '']) {
+      expect(accepts({ ...valid, saveCode })).toBe(false);
+      expect(SaveRequest.safeParse({ ...progress, saveCode }).success).toBe(false);
+      expect(ResumeRequest.safeParse({ ...lookup, saveCode }).success).toBe(false);
+    }
+  });
+
+  it('nimmt beim Speichern und Fortsetzen weder Erstspiel-Angabe noch sonstige Zusatzfelder an', () => {
+    for (const extra of [{ firstPlay: true }, { feedback: true }, { email: 'test@example.org' }]) {
+      expect(SaveRequest.safeParse({ ...progress, ...extra }).success).toBe(false);
+      expect(ResumeRequest.safeParse({ ...lookup, ...extra }).success).toBe(false);
+    }
   });
 });
 

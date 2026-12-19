@@ -1,6 +1,6 @@
 # AI Heroes auf dem Mac lokal abnehmen
 
-> Schritte 10 und 11 · T-38, T-42, T-43 · [Spec 02](../../specs/02-ai-heroes/spec.md) · AK-8, AK-17 und AK-35 bis AK-40
+> Schritte 10 bis 12 · T-38, T-42, T-43, T-45 · [Spec 02](../../specs/02-ai-heroes/spec.md) · AK-8, AK-17 und AK-33 bis AK-40
 
 Ergebnisse festhalten in den Vorlagen [`abnahme-lokal.md`](../../specs/02-ai-heroes/reviews/abnahme-lokal.md) (T-39) und [`testspiele.md`](../../specs/02-ai-heroes/reviews/testspiele.md) (T-40).
 
@@ -22,7 +22,7 @@ Nur mit fiktiven Daten arbeiten. Die **Demo-Gruppe** bleibt offen. Für den Beri
 
 3. `docker compose logs app` auf die Meldungen seit dem Start prüfen.
 
-   **Erwartung** – Auf `heroes demo ready` folgt `heroes retention` mit `groups` und `contacts`. Auf einer frischen Datenbank sind beide null. Bei `heroes retention failed` die Fehlermeldung prüfen. Fristen und Wiederholung stehen im [Abschnitt zum Löschlauf](lokal-starten.md#löschlauf-für-ai-heroes-prüfen).
+   **Erwartung** – Auf `heroes demo ready` folgt `heroes retention` mit `groups`, `contacts` und `savedGames`. Auf einer frischen Datenbank sind alle drei null. Bei `heroes retention failed` die Fehlermeldung prüfen. Fristen und Wiederholung stehen im [Abschnitt zum Löschlauf](lokal-starten.md#löschlauf-für-ai-heroes-prüfen).
 
 ## 2. Demo spielen, unterbrechen und abschließen
 
@@ -36,17 +36,19 @@ Nur mit fiktiven Daten arbeiten. Die **Demo-Gruppe** bleibt offen. Für den Beri
 
    Nach einem Praxisfall beginnt die Rückmeldung je nach Antwort mit „Richtig!“, „Fast“ oder „Bessere Vorgehensweise“. Der Tipp beginnt bei „Richtig!“ mit „So geht’s:“, sonst mit „Bessere Vorgehensweise:“. Der Grund folgt immer unter „Warum:“. Am Ende zeigt „Deine Hero Card“ Rollen oder „Noch nicht genug Hinweise“ sowie Inhaltsstand und Regelwerk.
 
-3. In einem weiteren Durchgang in der zweiten Mission die Frage und ihre Nummer merken. „Stand speichern“ wählen. Den Hinweis „Der Link enthält deine bisherigen Antworten. Teile ihn nicht.“ beachten. „Link kopieren“ wählen und den Weiterspiel-Link in einem neuen Tab öffnen.
+3. In einem weiteren Durchgang in der zweiten Mission „Stand speichern“ wählen. Eine weitere Frage beantworten, gegebenenfalls „Weiter“ wählen und erneut speichern. Die offene Frage und ihre Nummer merken. „Code kopieren“ wählen.
 
-   **Erwartung** – Nach „Link kopiert“ enthält die Zwischenablage den Link aus dem schreibgeschützten Feld. Der Stand hinter `#s=` ist lesbar, wenn man ihn dekodiert. Er enthält keine Erstspiel-Angabe. Den Link weder teilen noch ins Abnahmeprotokoll übernehmen.
+   **Erwartung** – „Dein Spielcode“ zeigt beide Male denselben Code mit fünf Zeichen auf jeder Seite des Bindestrichs. Der Hinweis nennt die Frist von sieben Tagen. Nach „Code kopiert“ enthält die Zwischenablage den Code. Die Adresse bleibt unverändert. Wer den Code kennt, kann das Spiel fortsetzen. Den Code weder teilen noch ins Abnahmeprotokoll übernehmen.
 
-   Im neuen Tab erscheint anstelle der Story und der Datenschutzhinweise „Du setzt ein gespeichertes Spiel fort.“ Der Fokus liegt auf diesem Text. Die Seite fragt erneut „Spielst du zum ersten Mal?“. „Ich spiele zum ersten Mal“ oder „Ich habe schon einmal gespielt“ wählen und nur in diesem Tab zu Ende spielen.
+   Den Spiel-Link der Gruppe in einem privaten Fenster öffnen. „Spielstand fortsetzen“ wählen, den Spielcode eingeben und „Fortsetzen“ drücken. Auch Kleinbuchstaben und die Schreibweise ohne Bindestrich ausprobieren.
 
-   **Erwartung** – Erst nach der Wahl erscheint dieselbe Frage mit derselben Nummer und Mission. Beim Speichern während einer Rückmeldung erscheint auch die bestätigte Wahl wieder. Für die Wertung gilt die neue Erstspiel-Angabe.
+   **Erwartung** – Anstelle der Story und der Datenschutzhinweise erscheint „Du setzt ein gespeichertes Spiel fort.“ Der Fokus liegt auf diesem Text. Die Seite fragt erneut „Spielst du zum ersten Mal?“. Erst nach der Wahl erscheint dieselbe offene Frage mit derselben Nummer und Mission. Wer während einer Rückmeldung speichert, hat die Wahl bereits bestätigt und macht mit der nächsten Frage weiter. Für die Wertung gilt die neue Erstspiel-Angabe.
 
-4. <http://127.0.0.1:3100/heroes/DEMOHEROES#s=kaputt> öffnen.
+4. Nur im privaten Fenster zu Ende spielen. Anschließend über den Spiel-Link denselben Code erneut eingeben.
 
-   **Erwartung** – Die normale Startseite mit Story und Datenschutzhinweisen zeigt „Der gespeicherte Stand ist nicht mehr gültig. Du beginnst neu.“ Der Text zum Fortsetzen fehlt. Das gilt auch für alte Links mit Erstspiel-Angabe. Ein unbekannter oder geschlossener Spiel-Code liefert weiterhin 404.
+   **Erwartung** – „Spielcode nicht gefunden oder abgelaufen.“ erscheint und das Feld bleibt sichtbar. Das gilt auch bei falschem Format, nach sieben Tagen ohne erneutes Speichern oder bei unpassendem Inhalt. Der tägliche Löschlauf zählt abgelaufene Stände unter `savedGames`. Speichern und Fortsetzen haben je einen eigenen Zähler pro IP und Stunde mit der Grenze `RATE_LIMIT_GROUP`.
+
+   <http://127.0.0.1:3100/heroes/DEMOHEROES#s=kaputt> zeigt die normale Startseite ohne Fehlermeldung. Ein unbekannter oder geschlossener Gruppen-Link liefert weiterhin 404.
 
 5. Für T-39 den Demo-Link mit VoiceOver und Tastatur erneut spielen. Diesmal „Ich habe schon einmal gespielt“ wählen. Mit Tab zur Auswahl wechseln, mit Pfeiltasten die Antwort ändern und mit Tab und Eingabetaste bestätigen.
 

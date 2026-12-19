@@ -23,10 +23,10 @@ export function getPublicConfig(): PublicConfig {
 }
 
 const HOUR_MS = 60 * 60 * 1000;
-type LinkKind = 'public' | 'group' | 'heroes';
+type LinkKind = 'public' | 'group' | 'heroes' | 'save' | 'resume';
 const limiters = new Map<LinkKind, ReturnType<typeof createRateLimiter>>();
 
-// Getrennte Zähler für öffentliche Links, Quiz-Gruppen und AI Heroes, damit ein
+// Getrennte Zähler für öffentliche Links, Quiz-Gruppen und AI Heroes (auch Speichern und Fortsetzen je separat), damit ein
 // Workshop hinter einer gemeinsamen Firmen-IP nicht abgewiesen wird (AK-20, ADR 0004).
 export function getRateLimiter(kind: LinkKind) {
   let limiter = limiters.get(kind);

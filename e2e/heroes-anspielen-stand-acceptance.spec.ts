@@ -6,26 +6,18 @@ import {
   START,
   boxOf,
   currentHeading,
-  escapeRegExp,
-  expectInvalidStart,
   expectFirstPlaySent,
-  expectNoLeak,
   expectResumedAt,
   finishAndReadCard,
-  manipulate,
-  openResumeLink,
+  resumeWithCode,
   playUntil,
   recordRequests,
   roleRule,
-  saveLink,
+  saveCode,
   settle,
-  standOf,
   startFirstGame,
 } from './heroes-anspielen-helpers.ts';
 
-// Abnahmetests für Schritt 11 (T-41): Weiterspiel-Link, Einladung, Abschluss.
-
-const LINK_WARNING = 'Der Link enthält deine bisherigen Antworten. Teile ihn nicht.';
 // Bei roleRule empfiehlt die Card genau Coding (Hero) und Prompting (Rising).
 const RECOMMENDED_ROLE_COUNT = 2;
 
@@ -82,31 +74,17 @@ test('AK-39: Stand speichern fehlt auf der Startseite und erscheint während ein
   await expect(page.getByRole('button', { name: 'Stand speichern' })).toBeVisible();
 });
 
-test('AK-39: ungültiger Stand „kaputt“ zeigt Hinweis und die normale Startseite', async ({ page }) => {
-  await page.goto(`${DEMO}#s=kaputt`);
-  await expectInvalidStart(page);
-});
-
-test('AK-39: manipulierter Stand zeigt Hinweis und die normale Startseite', async ({ page, context }) => {
+test('AK-39: unbekannte Gruppe mit gültigem Spielcode antwortet 404', async ({ page }) => {
   await startFirstGame(page);
   await playUntil(page, roleRule, { stopAt: 3 });
-  const link = await saveLink(page);
-  // Neue Seite, weil ein reiner Hash-Wechsel auf derselben Seite nicht neu lädt.
-  const fresh = await context.newPage();
-  await fresh.goto(manipulate(link));
-  await expectInvalidStart(fresh);
+  const response = await page.request.post('/api/heroes/resume', {
+    data: { code: 'ZZZZZZZZZZ', saveCode: await saveCode(page) },
+  });
+  expect(response.status()).toBe(404);
+  expect(await response.json()).toEqual({ error: 'Spielcode nicht gefunden oder abgelaufen.' });
 });
 
-test('AK-39: unbekannter Code mit gültigem Stand antwortet 404', async ({ page, context }) => {
-  await startFirstGame(page);
-  await playUntil(page, roleRule, { stopAt: 3 });
-  const stand = standOf(await saveLink(page));
-  const fresh = await context.newPage();
-  const response = await fresh.goto(`/heroes/ZZZZZZZZZZ#s=${stand}`);
-  expect(response?.status()).toBe(404);
-});
-
-test('AK-39: Weiterspiel-Link setzt in neuer Seite bei Frage 6 fort und ergibt dieselbe Hero Card', async ({
+test('AK-39: Spielcode setzt in neuer Seite bei Frage 6 fort und ergibt dieselbe Hero Card', async ({
   page,
   context,
 }) => {
@@ -114,23 +92,32 @@ test('AK-39: Weiterspiel-Link setzt in neuer Seite bei Frage 6 fort und ergibt d
   await startFirstGame(page);
   await playUntil(page, roleRule, { stopAt: 6 });
   const heading = await currentHeading(page);
-  const link = await saveLink(page);
-  const { page: resumed, stepBodies } = await openResumeLink(context, link);
+  const code = await saveCode(page);
+  const { page: resumed, stepBodies } = await resumeWithCode(context, code);
   await resumed.getByRole('button', { name: RETURNING }).click();
   await expectResumedAt(resumed, heading, 6);
   const cardResumed = await finishAndReadCard(resumed, 6);
   const cardOriginal = await finishAndReadCard(page, 6);
   expect(cardResumed).toBe(cardOriginal);
   expectFirstPlaySent(stepBodies, false);
-  expectNoLeak(seen, standOf(link));
+  for (const entry of seen) {
+    const url = entry.split('\n')[0]!;
+    expect(url).not.toContain(code);
+    expect(url).not.toContain(code.replace('-', ''));
+    expect(entry).not.toContain('#s=');
+    if (!['/api/heroes/step', '/api/heroes/resume', '/api/heroes/save'].includes(new URL(url).pathname)) {
+      expect(entry).not.toContain(code);
+      expect(entry).not.toContain(code.replace('-', ''));
+    }
+  }
 });
 
 test('AK-39 Fortsetzen mit „Ich spiele zum ersten Mal“ sendet firstPlay true', async ({ page, context }) => {
   await startFirstGame(page);
   await playUntil(page, roleRule, { stopAt: 6 });
   const heading = await currentHeading(page);
-  const link = await saveLink(page);
-  const { page: resumed, stepBodies } = await openResumeLink(context, link);
+  const code = await saveCode(page);
+  const { page: resumed, stepBodies } = await resumeWithCode(context, code);
   await resumed.getByRole('button', { name: START }).click();
   await expectResumedAt(resumed, heading, 6);
   // Erst das Durchspielen löst sicher Step-Anfragen aus.
@@ -153,27 +140,4 @@ test('AK-40: Fertig zeigt Dank mit Fokus, behält die Hero Card und sendet nicht
   await expectDoneState(page);
   await settle(page);
   expect(seen).toEqual([]);
-});
-
-test.describe('Zwischenablage', () => {
-  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
-
-  test('AK-39: Weiterspiel-Link mit Warnung, schreibgeschütztem Feld und Kopierknopf, ohne Stand im Netz', async ({
-    page,
-    context,
-  }) => {
-    const seen = recordRequests(context);
-    await startFirstGame(page);
-    await playUntil(page, roleRule, { stopAt: 3 });
-    const link = await saveLink(page);
-    await expect(page.getByText(LINK_WARNING)).toBeVisible();
-    await expect(page.getByLabel('Weiterspiel-Link')).not.toBeEditable();
-    const origin = new URL(page.url()).origin;
-    expect(link).toMatch(new RegExp(`^${escapeRegExp(origin + DEMO)}#s=.+$`));
-    await page.getByRole('button', { name: 'Link kopieren' }).click();
-    await expect(page.getByText('Link kopiert')).toBeVisible();
-    const clipboard = await page.evaluate(() => navigator.clipboard.readText());
-    expect(clipboard).toBe(link);
-    expectNoLeak(seen, standOf(link));
-  });
 });

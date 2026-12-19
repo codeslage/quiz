@@ -27,7 +27,7 @@ function reject(status: 400 | 404 | 429, reason: string, error = INVALID): StepO
 
 // Inhaltsstand einer offenen Gruppe. Geprüft wird nur die Struktur: Ein älterer Inhaltsstand bleibt bei seinem
 // Regelwerk (ADR 0006), auch wenn ruleset.ts inzwischen weiter ist.
-async function openGroupContent(db: Db, code: string) {
+export async function openGroupContent(db: Db, code: string) {
   const [row] = await db.orm
     .select({ id: heroGroups.id, content: heroContentVersions.content, number: heroContentVersions.number })
     .from(heroGroups)
@@ -50,7 +50,7 @@ type Replay = { ok: true; step: Step; feedback: Feedback } | { ok: false; reason
 
 // Spielt die Antworten Schritt für Schritt nach: Jede muss zur Aufgabe gehören, die der Ablauf an dieser Stelle
 // gestellt hätte, und eine ihrer Optionen wählen (Review T-06, Befund 3: nextStep allein reicht dafür nicht).
-function replay(content: PublishedContent, rotation: number, answers: readonly Answer[]): Replay {
+export function replay(content: PublishedContent, rotation: number, answers: readonly Answer[]): Replay {
   const done: StepAnswer[] = [];
   let step = nextStep(content, rotation, done);
   let feedback: Feedback;
@@ -92,7 +92,7 @@ export async function playStep(db: Db, input: unknown, context: FinishContext): 
   if (result.step.kind === 'end') {
     const card = heroCard(content, answers, version);
     const cells = parsed.data.firstPlay ? tally(content, answers) : [];
-    const status = await finish(db, group.id, code, cells, context);
+    const status = await finish(db, group.id, code, cells, context, parsed.data.saveCode);
     if (status === 429) return reject(429, 'rate limit', 'Zu viele Abschlüsse. Bitte später erneut versuchen.');
     if (status === 404) return reject(404, 'unknown group', 'Diesen Spiel-Link gibt es nicht oder nicht mehr.');
     return { status: 200, body: { kind: 'card', card, ...feedback } };

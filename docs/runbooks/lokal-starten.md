@@ -68,9 +68,9 @@ Für die [lokale Abnahme von AI Heroes](ai-heroes-lokal.md) vor dem Archivieren 
 
 ### Löschlauf für AI Heroes prüfen
 
-Nach den Migrationen und der optionalen Demo-Einrichtung startet der Server den Löschlauf für alle Kunden. Er läuft sofort und dann alle 24 Stunden. Sobald das Beratungsende nach Berliner Zeit vergangen ist, löscht er offene und archivierte Gruppen samt Zählern, Gesamtzahlen und Berichten. Kunden und Inhaltsstände bleiben erhalten. Unabhängig davon löscht er Kontaktanfragen samt Weitergaben, wenn der letzte Kontakt mehr als zwölf Monate zurückliegt.
+Nach den Migrationen und der optionalen Demo-Einrichtung startet der Server den Löschlauf für alle Kunden. Er läuft sofort und dann alle 24 Stunden. Sobald das Beratungsende nach Berliner Zeit vergangen ist, löscht er offene und archivierte Gruppen samt Zählern, Gesamtzahlen und Berichten. Kunden und Inhaltsstände bleiben erhalten. Unabhängig davon löscht er Kontaktanfragen samt Weitergaben, wenn der letzte Kontakt mehr als zwölf Monate zurückliegt. Freiwillig gespeicherte Spielstände werden beim Abschluss gelöscht. Der Löschlauf entfernt alle Stände, deren Frist von sieben Tagen seit dem letzten Speichern abgelaufen ist.
 
-`docker compose logs app` zeigt je erfolgreichem Lauf eine Zeile `heroes retention` mit der Anzahl gelöschter Gruppen (`groups`) und Kontaktanfragen (`contacts`), auch wenn beide null sind. Bei `heroes retention failed` die Fehlermeldung prüfen. Der Server läuft weiter und versucht es zum nächsten Termin erneut.
+`docker compose logs app` zeigt je erfolgreichem Lauf eine Zeile `heroes retention` mit der Anzahl gelöschter Gruppen (`groups`), Kontaktanfragen (`contacts`) und Spielstände (`savedGames`), auch wenn alle drei null sind. Bei `heroes retention failed` die Fehlermeldung prüfen. Der Server läuft weiter und versucht es zum nächsten Termin erneut.
 
 ## 6. Schema ändern
 
