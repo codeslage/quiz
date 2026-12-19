@@ -1,11 +1,11 @@
-import { createDb } from './db/client.ts';
 import { runMigrations } from './db/migrate.ts';
 import { loadAuthConfig, loadConfig, loadHeroesConfig, loadPublicConfig } from './server/config.ts';
 import { ensureHeroesDemo } from './server/heroes/demo.ts';
+import { startHeroesRetention } from './server/heroes/retention.ts';
 import { log } from './server/log.ts';
+import { getDb } from './server/runtime.ts';
 
-// Start im Container: Einstellungen prüfen, Migrationen anwenden, im Demo-Modus die Demo von AI Heroes anlegen,
-// dann den Astro-Server laden.
+// Nur dieser Einstieg startet den Löschlauf, damit weder Build noch einzelne Anfragen Timer anlegen.
 try {
   const config = loadConfig(process.env);
   loadPublicConfig(process.env);
@@ -13,15 +13,12 @@ try {
   const heroes = loadHeroesConfig(process.env);
   await runMigrations(config.databaseUrl);
   log.info('migrations applied');
+  const db = getDb();
   if (heroes.demo) {
-    const db = createDb(config.databaseUrl);
-    try {
-      await ensureHeroesDemo(db);
-    } finally {
-      await db.close();
-    }
+    await ensureHeroesDemo(db);
     log.info('heroes demo ready');
   }
+  startHeroesRetention(db);
 } catch (error) {
   log.error('start aborted', { error: error instanceof Error ? error.message : String(error) });
   process.exit(1);
