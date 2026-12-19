@@ -51,8 +51,8 @@ Methode:
 | T-31–33       | Arbeit    | 2026-12-19 08:12 | 2026-12-19 08:42 | 0:30  | Vertrag, Abnahmetests (Sonnet), Umsetzung (Astra), Review (Opus), Grenze reports/groups ↔ contacts         |
 | T-34/35       | Arbeit    | 2026-12-19 08:42 | 2026-12-19 09:40 | 0:58  | Vertrag, Abnahmetests (Sonnet), Umsetzung (Astra), Testkorrektur, Review (Opus), Befunde                   |
 | T-36/37       | Arbeit    | 2026-12-19 09:40 | 2026-12-19 09:50 | 0:10  | Vertrag, Fristtests (Sonnet); Abbruch am Claude-Limit (Pause bis 11:55, zählt nicht)                       |
-| T-36/37       | Arbeit    | 2026-12-19 11:55 | 2026-12-19 12:15 | 0:20  | Teststand, Umsetzung (Astra), Review (Opus), Grenzfalltests                                                |
-| T-38          | Arbeit    | 2026-12-19 12:15 | 2026-12-19 12:35 | 0:20  | Vertrag, Runbook (Astra), Vorlagen T-39/T-40 (Opus), Review                                                |
+| T-36/37       | Arbeit    | 2026-12-19 11:55 | 2026-12-19 12:08 | 0:13  | Teststand, Umsetzung (Astra), Review (Opus), Grenzfalltests                                                |
+| T-38          | Arbeit    | 2026-12-19 12:08 | 2026-12-19 12:20 | 0:12  | Vertrag, Runbook (Astra), Vorlagen T-39/T-40 (Opus), Review                                                |
 
 ## Summen
 
@@ -92,5 +92,5 @@ Nicht gemessen: Wartezeit auf die Entscheidung zu Push und PRs sowie Push und Ö
 | T-16, T-27–30 | 0:55 | 0:00 | 0:55 |
 | T-31–33 | 0:30 | 0:00 | 0:30 |
 | T-34/35 | 0:58 | 0:00 | 0:58 |
-| T-36/37 | 0:30 | 0:00 | 0:30 |
-| T-38 | 0:20 | 0:00 | 0:20 |
+| T-36/37 | 0:23 | 0:00 | 0:23 |
+| T-38 | 0:12 | 0:00 | 0:12 |
