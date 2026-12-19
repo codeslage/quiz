@@ -4,7 +4,7 @@ import { chooseAnswer, DEMO } from './heroes.ts';
 const endpoint = '/api/heroes/step';
 const step = {
   kind: 'task',
-  mission: { title: 'Mission', intro: 'Einleitung' },
+  mission: { number: 1, title: 'Mission', intro: 'Einleitung' },
   task: {
     id: 'frage',
     text: 'Frage',
@@ -18,9 +18,9 @@ const step = {
 test('Ungültige Schritte mit HTTP 200 lassen den Start erneut zu', async ({ page }) => {
   const replies = [
     { kind: 'task' },
-    { ...step, mission: { title: 'Mission' } },
+    { ...step, mission: { number: 1, title: 'Mission' } },
     { ...step, task: { ...step.task, options: [step.task.options[0], { text: 'Nein' }] } },
-    { ...step, feedback: { better: 'Hinweis' } },
+    { ...step, feedback: { verdict: 'good', better: 'Hinweis' } },
     { kind: 'card' },
     {
       kind: 'card',

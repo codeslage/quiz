@@ -9,7 +9,7 @@ const options = [
   { id: 'nein', text: 'Nein' },
   { id: 'vielleicht', text: 'Vielleicht' },
 ];
-const mission = { title: 'Mission', intro: 'Einleitung' };
+const mission = { number: 1, title: 'Mission', intro: 'Einleitung' };
 const step = (id: string, text: string) => ({ kind: 'task', mission, task: { id, text, options } });
 // Die Rückmeldung gehört zur gerade beantworteten Aufgabe und kommt mit dem nächsten Schritt.
 const replies = [
@@ -17,7 +17,7 @@ const replies = [
   step('frage-2', 'Zweite Frage'),
   {
     ...step('frage-3', 'Dritte Frage'),
-    feedback: { better: 'Erst prüfen, dann handeln.', reason: 'So fallen Fehler früh auf.' },
+    feedback: { verdict: 'good', better: 'Erst prüfen, dann handeln.', reason: 'So fallen Fehler früh auf.' },
   },
 ];
 

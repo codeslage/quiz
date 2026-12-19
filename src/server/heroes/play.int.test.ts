@@ -51,10 +51,10 @@ function draft(): HeroContent {
 }
 
 // Striktes Ausgabeschema: Zusatzfelder wie role, phase, dimension oder level lassen den Test scheitern.
-const Feedback = z.strictObject({ better: z.string(), reason: z.string() });
+const Feedback = z.strictObject({ verdict: z.enum(['best', 'good', 'other']), better: z.string(), reason: z.string() });
 const TaskBody = z.strictObject({
   kind: z.literal('task'),
-  mission: z.strictObject({ title: z.string(), intro: z.string() }),
+  mission: z.strictObject({ number: z.int().min(1).max(3), title: z.string(), intro: z.string() }),
   task: z.strictObject({
     id: z.uuid(),
     text: z.string(),
@@ -136,7 +136,11 @@ describe('playStep: Ablauf', () => {
     // Rückmeldung genau nach Kompetenzaufgaben, mit deren Text (AK-8).
     bodies.forEach((body, i) => {
       const previous = i === 0 ? undefined : findTask(answers[i - 1]!.taskId);
-      expect(body.feedback).toEqual(previous?.dimension === 'competence' ? previous.feedback : undefined);
+      expect(body.feedback).toEqual(
+        previous?.dimension === 'competence'
+          ? { ...previous.feedback, verdict: codingHero(previous) === 3 ? 'best' : 'other' }
+          : undefined,
+      );
     });
     // Optionen ohne Stufe, in der Reihenfolge des Inhaltsstands.
     const first = bodies[0]!;
@@ -146,9 +150,28 @@ describe('playStep: Ablauf', () => {
 
   it('gibt die redaktionellen IDs best und coding-comp-1 nie heraus', async () => {
     const { bodies } = await playThrough(() => 3);
+    // Nur das Urteil darf „best“ heißen, niemals eine redaktionelle ID (AK-7, AK-8).
     const text = JSON.stringify(bodies);
-    expect(text).not.toContain('"best"');
+    const verdicts = bodies.filter((body) => body.feedback?.verdict === 'best');
+    expect(text.match(/"best"/g)).toHaveLength(verdicts.length);
     expect(text).not.toContain('coding-comp-1');
+  });
+
+  it('AK-8: nennt nur das Urteil zur zuletzt gewählten Option, auch bei aufeinanderfolgenden Praxisfällen', async () => {
+    const levels = [0, 1, 2, 3] as const;
+    const verdicts = ['other', 'other', 'good', 'best'];
+    let index = 0;
+    const { answers, bodies } = await playThrough((task) =>
+      task.dimension === 'competence' ? levels[index++ % levels.length]! : 0,
+    );
+    expect(index).toBeGreaterThanOrEqual(levels.length);
+    expect(bodies[0]!.feedback).toBeUndefined();
+    answers.forEach(({ taskId, optionId }, i) => {
+      const task = findTask(taskId);
+      const level = task.options.find((option) => option.id === optionId)!.level;
+      const expected = task.dimension === 'competence' ? { ...task.feedback, verdict: verdicts[level] } : undefined;
+      expect(bodies[i + 1]!.feedback).toEqual(expected);
+    });
   });
 
   it('protokolliert erfolgreiche Schritte nicht', async () => {

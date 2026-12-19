@@ -53,6 +53,7 @@ Methode:
 | T-36/37       | Arbeit    | 2026-12-19 09:40 | 2026-12-19 09:50 | 0:10  | Vertrag, Fristtests (Sonnet); Abbruch am Claude-Limit (Pause bis 11:55, zählt nicht)                       |
 | T-36/37       | Arbeit    | 2026-12-19 11:55 | 2026-12-19 12:08 | 0:13  | Teststand, Umsetzung (Astra), Review (Opus), Grenzfalltests                                                |
 | T-38          | Arbeit    | 2026-12-19 12:08 | 2026-12-19 12:20 | 0:12  | Vertrag, Runbook (Astra), Vorlagen T-39/T-40 (Opus), Review                                                |
+| T-41–43       | Arbeit    | 2026-12-19 13:00 | 2026-12-19 14:20 | 1:20  | Anspielen, Entscheidungen, Spec-Änderung, Tests (Sonnet), Umsetzung (Astra), zwei Reviews (Opus), Befunde  |
 
 ## Summen
 
@@ -90,6 +91,7 @@ Methode:
 | T-34/35       | 0:58   | 0:00      | 0:58   |
 | T-36/37       | 0:23   | 0:00      | 0:23   |
 | T-38          | 0:12   | 0:00      | 0:12   |
+| T-41–43       | 1:20   | 0:00      | 1:20   |
 
 Für T-14 bis T-16 fehlen genaue Startzeiten nach dem Sitzungswechsel.
 

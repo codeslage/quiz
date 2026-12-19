@@ -1,29 +1,21 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import type { Db } from '../../db/client.ts';
 import { heroContentVersions, heroGroups } from '../../db/schema.ts';
-import { heroCard, type HeroCard } from '../../domain/heroes/card.ts';
+import { heroCard } from '../../domain/heroes/card.ts';
 import { HeroDraft, type HeroContent, type HeroTask, type PublishedContent } from '../../domain/heroes/content.ts';
 import { nextStep, stepAnswers, type Step, type StepAnswer } from '../../domain/heroes/engine.ts';
 import type { Answer } from '../../domain/heroes/evidence.ts';
 import { StepRequest } from '../../domain/heroes/requests.ts';
+import type { StepResponse } from '../../domain/heroes/step-response.ts';
 import { tally } from '../../domain/heroes/tally.ts';
 import { finish, type FinishContext } from './finish.ts';
 import { log } from '../log.ts';
 
 // Ein Schritt des Spiels (Plan „Endpunkte und Seiten“, ADR 0006): Der Server rechnet den Ablauf aus den gesendeten
-// Antworten von vorn nach und liefert die nächste Aufgabe oder die Hero Card. Die Antwort enthält nur Anzeigetexte,
-// nie Rolle, Phase, Dimension oder Stufe (AK-7). Nur aggregierte Zähler beim Abschluss, kein Protokoll bei Erfolg (ADR 0008).
-type Feedback = NonNullable<HeroTask['feedback']>;
-type StepBody =
-  | {
-      kind: 'task';
-      mission: { title: string; intro: string };
-      task: { id: string; text: string; options: { id: string; text: string }[] };
-      feedback?: Feedback;
-    }
-  | { kind: 'card'; card: HeroCard; feedback?: Feedback };
-
-type StepOutcome = { status: 200; body: StepBody } | { status: 400 | 404 | 429; body: { error: string } };
+// Antworten von vorn nach und liefert die nächste Aufgabe oder die Hero Card. Vor der Card nennt die Rückmeldung
+// nur das Urteil zur gewählten Option, nie Rolle, Phase oder Dimension (AK-7, AK-8).
+type Feedback = StepResponse['feedback'];
+type StepOutcome = { status: 200; body: StepResponse } | { status: 400 | 404 | 429; body: { error: string } };
 
 const INVALID = 'Ungültige Anfrage.';
 
@@ -54,34 +46,38 @@ export async function playStory(db: Db, code: string): Promise<HeroContent['stor
   return (await openGroupContent(db, code))?.content.story;
 }
 
-type Replay = { ok: true; step: Step; last: HeroTask | undefined } | { ok: false; reason: string };
+type Replay = { ok: true; step: Step; feedback: Feedback } | { ok: false; reason: string };
 
 // Spielt die Antworten Schritt für Schritt nach: Jede muss zur Aufgabe gehören, die der Ablauf an dieser Stelle
 // gestellt hätte, und eine ihrer Optionen wählen (Review T-06, Befund 3: nextStep allein reicht dafür nicht).
 function replay(content: PublishedContent, rotation: number, answers: readonly Answer[]): Replay {
   const done: StepAnswer[] = [];
   let step = nextStep(content, rotation, done);
-  let last: HeroTask | undefined;
+  let feedback: Feedback;
   for (const answer of answers) {
     if (step.kind === 'end') return { ok: false, reason: 'answer after end' };
     if (step.task.id !== answer.taskId) return { ok: false, reason: 'unexpected task' };
-    if (!step.task.options.some((o) => o.id === answer.optionId)) return { ok: false, reason: 'unknown option' };
-    last = step.task;
+    const option = step.task.options.find((o) => o.id === answer.optionId);
+    if (!option) return { ok: false, reason: 'unknown option' };
+    feedback = feedbackFor(step.task, option.level);
     done.push(...stepAnswers(content, [answer]));
     step = nextStep(content, rotation, done);
   }
-  return { ok: true, step, last };
+  return { ok: true, step, feedback };
 }
 
 function missionOf(content: PublishedContent, task: HeroTask) {
-  const mission = content.missions.find((m) => m.id === task.missionId);
+  const index = content.missions.findIndex((m) => m.id === task.missionId);
+  const mission = content.missions[index];
   if (!mission) throw new Error(`Aufgabe ${task.id}: unbekannte Mission`);
-  return { title: mission.title, intro: mission.intro };
+  return { number: index + 1, title: mission.title, intro: mission.intro };
 }
 
-// Lern-Rückmeldung nur nach einem Praxisfall (AK-8); sie nennt keine Rolle und keine Stufe.
-const feedbackFor = (task?: HeroTask) =>
-  task?.dimension === 'competence' && task.feedback ? { feedback: task.feedback } : {};
+function feedbackFor(task: HeroTask, level: number): Feedback {
+  if (task.dimension !== 'competence' || !task.feedback) return undefined;
+  const verdict = level === 3 ? 'best' : level === 2 ? 'good' : 'other';
+  return { ...task.feedback, verdict };
+}
 
 export async function playStep(db: Db, input: unknown, context: FinishContext): Promise<StepOutcome> {
   const parsed = StepRequest.safeParse(input);
@@ -92,7 +88,7 @@ export async function playStep(db: Db, input: unknown, context: FinishContext): 
   const { content, version } = group;
   const result = replay(content, rotation, answers);
   if (!result.ok) return reject(400, result.reason);
-  const feedback = feedbackFor(result.last);
+  const feedback = result.feedback ? { feedback: result.feedback } : {};
   if (result.step.kind === 'end') {
     const card = heroCard(content, answers, version);
     const cells = parsed.data.firstPlay ? tally(content, answers) : [];

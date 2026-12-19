@@ -1,6 +1,6 @@
 # AI Heroes auf dem Mac lokal abnehmen
 
-> Schritt 10 · T-38 · [Spec 02](../../specs/02-ai-heroes/spec.md) · AK-35 und AK-36
+> Schritte 10 und 11 · T-38, T-42, T-43 · [Spec 02](../../specs/02-ai-heroes/spec.md) · AK-8, AK-17 und AK-35 bis AK-40
 
 Ergebnisse festhalten in den Vorlagen [`abnahme-lokal.md`](../../specs/02-ai-heroes/reviews/abnahme-lokal.md) (T-39) und [`testspiele.md`](../../specs/02-ai-heroes/reviews/testspiele.md) (T-40).
 
@@ -24,7 +24,7 @@ Nur mit fiktiven Daten arbeiten. Die **Demo-Gruppe** bleibt offen. Für den Beri
 
    **Erwartung** – Auf `heroes demo ready` folgt `heroes retention` mit `groups` und `contacts`. Auf einer frischen Datenbank sind beide null. Bei `heroes retention failed` die Fehlermeldung prüfen. Fristen und Wiederholung stehen im [Abschnitt zum Löschlauf](lokal-starten.md#löschlauf-für-ai-heroes-prüfen).
 
-## 2. Demo bis zur Hero Card spielen
+## 2. Demo spielen, unterbrechen und abschließen
 
 1. Mit aktiviertem JavaScript <http://127.0.0.1:3100/heroes/DEMOHEROES> ohne Anmeldung öffnen.
 
@@ -32,17 +32,39 @@ Nur mit fiktiven Daten arbeiten. Die **Demo-Gruppe** bleibt offen. Für den Beri
 
 2. „Ich spiele zum ersten Mal“ wählen. Eine Antwort auswählen und „Antwort bestätigen“ drücken. Bei einer Rückmeldung „Weiter“ wählen. Bis zum Ende wiederholen.
 
-   **Erwartung** – Die erste Mission heißt „Saisonstart“. Nach Praxisfällen erscheinen „Bessere Vorgehensweise“ und „Warum“. Am Ende zeigt „Deine Hero Card“ Rollen oder „Noch nicht genug Hinweise“ sowie Inhaltsstand und Regelwerk.
+   **Erwartung** – In „Saisonstart“ steht über der ersten Aufgabe „Frage 1 · Mission 1 von 3“. Die Fragen werden auch beim Wechsel der Mission fortlaufend gezählt. Die Gesamtzahl der Fragen bleibt offen. Auf dem Touchscreen ist nach „Weiter“ keine Option hervorgehoben.
 
-3. Für T-39 den Demo-Link mit VoiceOver und Tastatur erneut spielen. Diesmal „Ich habe schon einmal gespielt“ wählen. Mit Tab zur Auswahl wechseln, mit Pfeiltasten die Antwort ändern und mit Tab und Eingabetaste bestätigen.
+   Nach einem Praxisfall beginnt die Rückmeldung je nach Antwort mit „Richtig!“, „Fast“ oder „Bessere Vorgehensweise“. Der Tipp beginnt bei „Richtig!“ mit „So geht’s:“, sonst mit „Bessere Vorgehensweise:“. Der Grund folgt immer unter „Warum:“. Am Ende zeigt „Deine Hero Card“ Rollen oder „Noch nicht genug Hinweise“ sowie Inhaltsstand und Regelwerk.
+
+3. In einem weiteren Durchgang in der zweiten Mission die Frage und ihre Nummer merken. „Stand speichern“ wählen. Den Hinweis „Der Link enthält deine bisherigen Antworten. Teile ihn nicht.“ beachten. „Link kopieren“ wählen und den Weiterspiel-Link in einem neuen Tab öffnen.
+
+   **Erwartung** – Nach „Link kopiert“ enthält die Zwischenablage den Link aus dem schreibgeschützten Feld. Der Stand hinter `#s=` ist lesbar, wenn man ihn dekodiert. Er enthält keine Erstspiel-Angabe. Den Link weder teilen noch ins Abnahmeprotokoll übernehmen.
+
+   Im neuen Tab erscheint anstelle der Story und der Datenschutzhinweise „Du setzt ein gespeichertes Spiel fort.“ Der Fokus liegt auf diesem Text. Die Seite fragt erneut „Spielst du zum ersten Mal?“. „Ich spiele zum ersten Mal“ oder „Ich habe schon einmal gespielt“ wählen und nur in diesem Tab zu Ende spielen.
+
+   **Erwartung** – Erst nach der Wahl erscheint dieselbe Frage mit derselben Nummer und Mission. Beim Speichern während einer Rückmeldung erscheint auch die bestätigte Wahl wieder. Für die Wertung gilt die neue Erstspiel-Angabe.
+
+4. <http://127.0.0.1:3100/heroes/DEMOHEROES#s=kaputt> öffnen.
+
+   **Erwartung** – Die normale Startseite mit Story und Datenschutzhinweisen zeigt „Der gespeicherte Stand ist nicht mehr gültig. Du beginnst neu.“ Der Text zum Fortsetzen fehlt. Das gilt auch für alte Links mit Erstspiel-Angabe. Ein unbekannter oder geschlossener Spiel-Code liefert weiterhin 404.
+
+5. Für T-39 den Demo-Link mit VoiceOver und Tastatur erneut spielen. Diesmal „Ich habe schon einmal gespielt“ wählen. Mit Tab zur Auswahl wechseln, mit Pfeiltasten die Antwort ändern und mit Tab und Eingabetaste bestätigen.
 
    **Erwartung** – Der Fokus folgt der neuen Aufgabe, der Rückmeldung und schließlich der Überschrift „Deine Hero Card“.
 
-4. Im Hell- und Dunkelmodus spielen. Die Bewegung in den Systemeinstellungen reduzieren und zur nächsten Aufgabe wechseln.
+6. Im Hell- und Dunkelmodus spielen. Die Bewegung in den Systemeinstellungen reduzieren und zur nächsten Aufgabe wechseln.
 
    **Erwartung** – Die Farben folgen dem gewählten Modus. Bei reduzierter Bewegung erscheint die nächste Aufgabe ohne Animation.
 
-5. In Safari und Chrome jeweils auf der Card „Hero Card drucken“ wählen. Druckvorschau und gespeicherte PDF prüfen.
+7. Unter der Card die Einladung prüfen. Für Community und Mentoring „Ja, ich möchte mehr erfahren“ und danach „Heute nicht“ wählen.
+
+   **Erwartung** – Je empfohlener Rolle gibt es „Ja, gern“ und „Heute nicht“. „Begleitung anbieten“ und „Begleitung suchen“ stehen nur im Kontaktformular. „Heute nicht“ schließt das Formular ohne Versand.
+
+8. Unter der Einladung „Fertig“ wählen.
+
+   **Erwartung** – Die Einladung weicht der fokussierten Überschrift „Danke fürs Mitspielen!“ und dem Hinweis „Du kannst diese Seite jetzt schließen.“ Die Card und „Hero Card drucken“ bleiben sichtbar. „Fertig“ sendet nichts und ändert eine bereits abgeschickte Kontaktanfrage nicht.
+
+9. In Safari und Chrome jeweils auf der Card „Hero Card drucken“ wählen. Druckvorschau und gespeicherte PDF prüfen.
 
    **Erwartung** – Die Card ist ohne Namen lesbar. Die Einladung „Wie geht es für dich weiter?“ und der Druckknopf fehlen im Ausdruck.
 
@@ -74,7 +96,7 @@ Nur mit fiktiven Daten arbeiten. Die **Demo-Gruppe** bleibt offen. Für den Beri
 
    **Erwartung** – Für jeden Fall erscheint die Card mit dem Inhaltsstand der Testgruppe. Jeden bestätigten Abschluss einmal abhaken. Die Redaktion zeigt vor dem Archivieren keinen Zwischenstand.
 
-   Für die Wertung zählt die Selbstauskunft beim erfolgreichen Abschluss. Dasselbe Browserfenster genügt. „Ich habe schon einmal gespielt“ liefert ebenfalls eine Card, erhöht aber die Zahl der Erstspiele nicht. Bei „Wir konnten den Abschluss nicht bestätigen“ den Fall für die Mindestzahl sicherheitshalber auslassen und einen weiteren spielen.
+   Für die Wertung zählt die Selbstauskunft beim erfolgreichen Abschluss. Dasselbe Browserfenster genügt. „Ich habe schon einmal gespielt“ liefert ebenfalls eine Card, erhöht aber die Zahl der Erstspiele nicht. Bei „Wir konnten den Abschluss nicht bestätigen“ und in der Rückmeldung zur letzten Frage fehlt „Stand speichern“, weil der Abschluss bereits gezählt haben kann. Den Fall für die Mindestzahl sicherheitshalber auslassen und einen weiteren spielen.
 
    `RATE_LIMIT_GROUP=60` erlaubt pro IP und Stunde 60 Abschlüsse über alle Gruppen von AI Heroes hinweg. Auch Wiederholungen zählen für dieses Limit. Bei „Zu viele Abschlüsse. Bitte später erneut versuchen.“ das Stundenfenster abwarten und „Erneut versuchen“ wählen.
 
