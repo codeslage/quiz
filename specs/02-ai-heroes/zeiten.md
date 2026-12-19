@@ -42,6 +42,10 @@ Methode:
 
 | T-14–17 | Arbeit | 2026-12-18 22:15 | 2026-12-18 22:18 | 0:03 | Review, Korrekturen und Nachprüfung durch Astra wegen Opus-Limit |
 
+| T-19 | Arbeit | 2026-12-19 01:51 | 2026-12-19 01:52 | 0:01 | Entwurf von Opus, Textfreigabe offen |
+| T-18 | Arbeit | 2026-12-19 01:52 | 2026-12-19 01:55 | 0:03 | Hero Card und Tests |
+| T-20 | Arbeit | 2026-12-19 01:55 | 2026-12-19 01:57 | 0:02 | Einladung und Browserprüfung |
+
 ## Summen
 
 | Was     | Arbeit | Wartezeit | Gesamt |
@@ -67,6 +71,9 @@ Methode:
 | T-09–13 | 0:05   | 0:00      | 0:05   |
 | T-17    | 0:03   | 0:00      | 0:03   |
 | T-14–17 | 0:03   | 0:00      | 0:03   |
+| T-19    | 0:01   | 0:00      | 0:01   |
+| T-18    | 0:03   | 0:00      | 0:03   |
+| T-20    | 0:02   | 0:00      | 0:02   |
 
 Für T-14 bis T-16 fehlen genaue Startzeiten nach dem Sitzungswechsel.
 

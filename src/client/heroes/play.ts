@@ -1,3 +1,4 @@
+import { invitation } from './invitation.ts';
 import { renderCard } from './card.ts';
 import type { HeroCard } from '../../domain/heroes/card.ts';
 import { roles } from '../../domain/heroes/ruleset.ts';
@@ -200,7 +201,7 @@ function showCard(game: Game, card: HeroCard): void {
   game.stage.title.textContent = 'Dein Profil';
   game.stage.intro.textContent = 'Du entscheidest, was du als Nächstes ausprobieren möchtest.';
   const { section, heading } = renderCard(card);
-  game.panel.replaceChildren(section);
+  game.panel.replaceChildren(section, invitation(card));
   focusHeading(heading);
 }
 

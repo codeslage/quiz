@@ -382,3 +382,24 @@ main:has(.hp) {
     outline: none;
   }
 }
+.hc-invite h3 {
+  margin: 1.5rem 0 0.5rem;
+  line-height: 1.35;
+}
+.hc-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 10px;
+}
+.hc-choice .hp-btn {
+  margin: 0;
+}
+.hc-choice .hp-btn[aria-pressed='true'] {
+  border-color: var(--hp-acc);
+  background: var(--hp-acc-soft);
+  color: var(--hp-fg);
+  text-decoration: underline;
+}
+.hc-invite [role='status']:not(:empty) {
+  margin-top: 16px;
+}
