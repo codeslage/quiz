@@ -44,7 +44,7 @@ Methode:
 
 | T-19 | Arbeit | 2026-12-19 01:51 | 2026-12-19 01:52 | 0:01 | Entwurf von Opus, Textfreigabe offen |
 | T-18 | Arbeit | 2026-12-19 01:52 | 2026-12-19 01:55 | 0:03 | Hero Card und Tests |
-| T-20 | Arbeit | 2026-12-19 01:55 | 2026-12-19 01:57 | 0:02 | Einladung und Browserprüfung |
+| T-20 | Arbeit | 2026-12-19 01:55 | 2026-12-19 01:57 | 0:02 | Einladung und Tests im Browser |
 
 ## Summen
 
