@@ -1,0 +1,74 @@
+---
+interface Props {
+  name: string;
+  label: string;
+  value: string;
+  errors: Map<string, string[]>;
+  choices?: { value: string; label: string }[];
+  rows?: number;
+  words?: number;
+}
+const { name, label, value, choices, rows, words, errors } = Astro.props;
+const error = errors.get(name)?.join(' ');
+const described = [error && name + '-error', words && name + '-hint'].filter(Boolean).join(' ');
+const attrs = { id: name, name, 'aria-invalid': Boolean(error), 'aria-describedby': described || undefined };
+---
+
+<div class="field">
+  <label for={name}>{label}</label>
+  {choices ? (
+    <select {...attrs}>
+      {!choices.some((choice) => choice.value === value) && (
+        <option value={value} selected>
+          Unbekannte Zuordnung ({value})
+        </option>
+      )}
+      {choices.map((choice) => (
+        <option value={choice.value} selected={choice.value === value}>
+          {choice.label}
+        </option>
+      ))}
+    </select>
+  ) : rows ? (
+    <textarea {...attrs} rows={rows} maxlength="5000" data-words={words}>{value}</textarea>
+  ) : (
+    <input {...attrs} type="text" value={value} maxlength="200" />
+  )}
+  {error && (
+    <span id={name + '-error'} role="alert">
+      {error}
+    </span>
+  )}
+  {words && <span id={name + '-hint'} class="mut" aria-live="polite"></span>}
+</div>
+<style>
+  .field {
+    margin-bottom: 12px;
+    min-width: 0;
+  }
+  label {
+    display: block;
+    font-weight: 700;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    width: 100%;
+    padding: 8px;
+    border-radius: 4px;
+    border: 1px solid var(--mut);
+    background: var(--card);
+    color: var(--fg);
+  }
+  [aria-invalid='true'] {
+    border-color: var(--bad);
+  }
+  [role='alert'] {
+    font-weight: 700;
+  }
+  textarea {
+    display: block;
+    resize: vertical;
+  }
+</style>

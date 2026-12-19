@@ -1,0 +1,100 @@
+---
+import Heroes from '../../../../layouts/Heroes.astro';
+import { createCustomer, listCustomers } from '../../../../server/heroes/customers.ts';
+import { fieldsOf } from '../../../../server/heroes/editor-form.ts';
+import { getDb } from '../../../../server/runtime.ts';
+
+const db = getDb();
+let fields: Map<string, string> | undefined;
+const errors = new Set<PropertyKey | undefined>();
+if (Astro.request.method === 'POST') {
+  fields = fieldsOf(await Astro.request.formData().catch(() => new FormData()));
+  const result = await createCustomer(db, fields && Object.fromEntries(fields));
+  if (result.ok) return Astro.redirect(Astro.url.pathname, 303);
+  Astro.response.status = result.status;
+  for (const issue of result.issues) errors.add(issue.path[0]);
+}
+const customers = await listCustomers(db);
+---
+
+<Heroes>
+  <p>
+    <a href="/heroes/admin">Zur Redaktion</a>
+  </p>
+  <h1>Kunden</h1>
+  <form method="post" class="card" aria-labelledby="create">
+    <h2 id="create">Kunde anlegen</h2>
+    {errors.has(undefined) && <p role="alert">Ungültige Formularfelder.</p>}
+    <p>
+      <label for="label">Name des Kunden</label>
+      <input
+        id="label"
+        name="label"
+        required
+        value={fields?.get('label')}
+        aria-invalid={errors.has('label')}
+        aria-describedby={errors.has('label') ? 'name-error' : undefined}
+      />
+      {errors.has('label') && (
+        <span id="name-error" role="alert">
+          Bitte 1 bis 80 Zeichen eingeben.
+        </span>
+      )}
+    </p>
+    <p>
+      <label for="end">Beratungsende</label>
+      <input
+        id="end"
+        type="date"
+        name="engagementEndsOn"
+        required
+        value={fields?.get('engagementEndsOn')}
+        aria-invalid={errors.has('engagementEndsOn')}
+        aria-describedby={errors.has('engagementEndsOn') ? 'date-error' : undefined}
+      />
+      {errors.has('engagementEndsOn') && (
+        <span id="date-error" role="alert">
+          Bitte ein gültiges Datum eingeben.
+        </span>
+      )}
+    </p>
+    <button class="btn" type="submit">
+      Kunde anlegen
+    </button>
+  </form>
+  <h2>Kundenliste</h2>
+  {customers.length === 0 ? (
+    <p>Noch keine Kunden.</p>
+  ) : (
+    <ul>
+      {customers.map((customer) => (
+        <li>
+          <a href={`/heroes/admin/customers/${customer.id}`}>{customer.label}</a>
+          <span class="mut">
+            {' '}
+            · Beratungsende <time datetime={customer.engagementEndsOn}>{customer.engagementEndsOn}</time>
+          </span>
+        </li>
+      ))}
+    </ul>
+  )}
+</Heroes>
+<style>
+  form {
+    margin-bottom: 24px;
+  }
+  label,
+  [role='alert'] {
+    display: block;
+    font-weight: 700;
+  }
+  input {
+    font: inherit;
+    width: min(100%, 28rem);
+    padding: 8px;
+  }
+  li {
+    overflow-wrap: anywhere;
+    margin-bottom: 10px;
+  }
+</style>

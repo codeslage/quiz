@@ -1,0 +1,32 @@
+---
+interface Props {
+  path: string;
+  label: string;
+  index: number;
+  remove?: boolean;
+  disabled?: boolean;
+}
+const { path, label, index, remove, disabled } = Astro.props;
+const target = remove ? path : path + '.' + index;
+---
+
+<button
+  type="submit"
+  class="btn ghost"
+  name="intent"
+  value={remove ? 'remove.' + path + '.' + index : path}
+  formaction={Astro.url.pathname + '#' + target}
+  disabled={disabled}
+>
+  {label} {remove ? 'entfernen' : 'hinzufügen'}
+</button>
+<style>
+  button {
+    font-size: 0.94rem;
+    padding: 8px 14px;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+</style>

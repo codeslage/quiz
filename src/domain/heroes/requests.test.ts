@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { StepRequest } from './requests.ts';
+import { confirmation, CustomerRequest, GroupRequest, StepRequest } from './requests.ts';
 import { ruleset } from './ruleset.ts';
 
 // T-14, AK-32: Schrittanfragen werden streng geprüft; Ungültiges wird abgelehnt, nicht repariert.
@@ -47,5 +47,37 @@ describe('StepRequest', () => {
   it('lehnt Zusatzfelder ab, oben wie in einer Antwort', () => {
     expect(accepts({ ...valid, role: 'coding' })).toBe(false);
     expect(accepts({ ...valid, answers: [{ ...answer(), level: 3 }] })).toBe(false);
+  });
+});
+
+describe('Formulare des Beratungsteams (AK-32)', () => {
+  const engagementEndsOn = '2028-02-29';
+  it.each(['', '   ', 'x'.repeat(81)])('lehnt ungültige Namen ab: %s', (label) => {
+    expect(CustomerRequest.safeParse({ label, engagementEndsOn }).success).toBe(false);
+    expect(GroupRequest.safeParse({ label }).success).toBe(false);
+  });
+
+  it.each(['a', 'b'.repeat(80)])('prüft Grenzen nach dem Trimmen: %s', (label) => {
+    expect(CustomerRequest.parse({ label: ` ${label} `, engagementEndsOn }).label).toBe(label);
+    expect(GroupRequest.parse({ label: ` ${label} ` }).label).toBe(label);
+  });
+
+  it.each(['', ' ', '2027-02-29', '2027-1-01', '2027-01-01T00:00', '0000-01-01'])('lehnt Datum %s ab', (date) => {
+    expect(CustomerRequest.safeParse({ label: 'a', engagementEndsOn: date }).success).toBe(false);
+  });
+
+  it('akzeptiert nur das genaue Bestätigungswort', () => {
+    const schema = confirmation('Ende');
+    expect(schema.safeParse({ confirmation: 'Ende' }).success).toBe(true);
+    for (const word of ['', ' ', 'ende', ' Ende', 'Ende ', 'Ende'.repeat(50)]) {
+      expect(schema.safeParse({ confirmation: word }).success).toBe(false);
+    }
+  });
+
+  it('lehnt Zusatzfelder ab', () => {
+    const extra = { label: 'a', id: 'b' };
+    expect(CustomerRequest.safeParse({ ...extra, engagementEndsOn }).success).toBe(false);
+    expect(GroupRequest.safeParse(extra).success).toBe(false);
+    expect(confirmation('Ende').safeParse({ confirmation: 'Ende', id: 'b' }).success).toBe(false);
   });
 });

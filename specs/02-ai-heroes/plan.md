@@ -65,7 +65,7 @@ src/
 seed/ai-heroes-demo/       # content.json (fiktiver Kunde), reference-profiles.json, README (Herkunft)
 ```
 
-Richtungen wie in Plan 01, geprüft per `eslint.project.js`. Neu kommt hinzu: Dateien unter `**/heroes/**` importieren keine Quiz-Module (`domain/content`, `scoring`, `aggregate`, `submission`, `server/quizzes`, `groups`, `runs`, `compare`). Quiz-Dateien importieren nichts aus `**/heroes/**`. `server/heroes/reports.ts` importiert `contacts.ts` nicht, und umgekehrt (AK-20). Die Redaktion besteht aus Astro-Seiten mit HTML-Formularen, die der Server prüft. Dafür braucht es kein Browser-Skript. Formulare gehen nur an dieselbe Herkunft (`security.checkOrigin` von Astro, Standard im Server-Modus).
+Richtungen wie in Plan 01, geprüft per `eslint.project.js`. Neu kommt hinzu: Dateien unter `**/heroes/**` importieren keine Quiz-Module (`domain/content`, `scoring`, `aggregate`, `submission`, `server/quizzes`, `groups`, `runs`, `compare`). Quiz-Dateien importieren nichts aus `**/heroes/**`. `server/heroes/reports.ts` importiert `contacts.ts` nicht, und umgekehrt (AK-20). Die Redaktion besteht aus Astro-Seiten mit HTML-Formularen, die der Server prüft. Anlegen, Bearbeiten, Speichern und Veröffentlichen funktionieren ohne Browser-Skript. Nur die laufenden Wort- und Platzhinweise nutzen `client/heroes/editor-hints.ts` mit `textContent`. Formulare gehen nur an dieselbe Herkunft (`security.checkOrigin` von Astro, Standard im Server-Modus).
 
 ## Datenmodell & Schnittstellen
 
@@ -242,9 +242,11 @@ Formular nach der Einladung (Rollen nicht vorausgewählt, zwei getrennte Einwill
 
 ### Schritt 7 – Redaktion und Veröffentlichen
 
-**Modellwahl** – Astra 6.3 für Redaktion, Sonnet 5.5 für einfache Feldprüfungen.
+**Modellwahl** – Astra 6.3 für Redaktion und Feldprüfungen (T-27 ebenfalls mit Astra umgesetzt).
 
 Kunden anlegen (mit Beratungsende), Formulare für Story, Missionen, Kontexte, Aufgaben und Rollen-Texte, Entwurf speichern, Veröffentlichen mit Gründen je Feld, Versionsliste. Wird der PR zu groß: 7a Formulare, 7b Veröffentlichen. → AK-27, AK-28 (Integration), AK-29, AK-32 (Redaktion)
+
+Das Formular unter `/heroes/admin/customers/<id>` überträgt den ganzen Entwurf. Hinzufügen und Entfernen ändern nur die Formularansicht. Speichern prüft `HeroDraft`. Veröffentlichen prüft zusätzlich über `publishContent` und speichert Entwurf und Version gemeinsam in einer Transaktion. Eine Zeilensperre auf dem Kunden ordnet gleichzeitige Veröffentlichungen. Bei Ablehnung bleibt der gespeicherte Stand unverändert.
 
 ### Schritt 8 – Gruppen und Abschlussbericht
 
@@ -298,12 +300,12 @@ Drei Ebenen wie in Plan 01: **Unit** (`*.test.ts`), **Integration** gegen Postgr
 | AK-24 | Unit + Integration       | `play.int.test.ts`: 4 Erstspiele + 6 Wiederholungen → keine Freigabe; `burst.test.ts` mit Uhr: 50 in einer Minute → Sperre, Zähler verfällt; Hinweistext                                                                   |
 | AK-25 | Integration + E2E        | `groups.int.test.ts`: kein Bericht vor dem Archivieren, genau einer danach, Abschluss nach dem Archivieren abgelehnt (auch gleichzeitig); 404 vor der Freigabe                                                             |
 | AK-26 | Integration + E2E        | `access.int.test.ts`: ohne, fremde, Quiz-Admin- und Team-Sitzung je Weg; `e2e/heroes-admin.spec.ts`                                                                                                                        |
-| AK-27 | E2E                      | `e2e/heroes-admin.spec.ts`: Aufgabe mit Phase, Rolle und Dimension anlegen; Entwurf nicht spielbar                                                                                                                         |
+| AK-27 | E2E                      | `e2e/heroes-redaktion*.spec.ts`: Aufgabe mit Phase, Rolle und Dimension anlegen; Entwurf nicht spielbar                                                                                                                    |
 | AK-28 | Unit + Integration       | `content.test.ts` je Regel 1–6; `content.int.test.ts`: Veröffentlichen lehnt mit Pfad und Grund ab                                                                                                                         |
 | AK-29 | Integration              | `content.int.test.ts`: Version 2 neu, Version 1 unverändert; `groups.int.test.ts`: Gruppe bleibt nach Linkwechsel und neuer Version bei Version 1                                                                          |
 | AK-30 | E2E                      | `e2e/heroes-admin.spec.ts`: anlegen, Link neu (alter → 404), Archivieren nur mit Bestätigung, danach kein Spiel, kein Linkwechsel, keine Reaktivierung                                                                     |
 | AK-31 | Integration + E2E        | `groups.int.test.ts`: Löschen ohne bzw. mit falscher Bestätigung abgelehnt, Kaskade; E2E-Bestätigungsseite zeigt Betroffenes                                                                                               |
-| AK-32 | Integration + E2E        | je Grenze (step, contact, admin-Formulare) ungültig → 400, nichts gespeichert; `e2e/heroes-xss.spec.ts` mit Schadcode in allen Inhaltsfeldern                                                                              |
+| AK-32 | Integration + E2E        | je Grenze (step, contact, admin-Formulare) ungültig → 400, nichts gespeichert; `e2e/heroes-xss.spec.ts` und `e2e/heroes-redaktion-fields.spec.ts` mit Schadcode in allen Inhaltsfeldern                                    |
 | AK-33 | Integration + E2E        | `schema.test.ts` (verbotene Spalten); `play.int.test.ts`: nach P-Spiel mit seltener Kombination nur Zellen und Anzahl in der DB, kein Treffer über alle Tabellen, kein Log; E2E: keine Cookies, kein Storage               |
 | AK-34 | Integration              | `retention.int.test.ts`: Beratungsende − 1 Tag bleibt, + 1 Tag weg; Kontakt über das echte Formular ohne weiteren Kontakt und ohne manuell gesetztes Datum nach 12 Monaten ± 1 Tag; Log nur mit Anzahl; Löschen auf Wunsch |
 | AK-35 | CI                       | alle bisherigen Unit-, Integrations- und E2E-Tests unverändert grün; Lint-Regel gegen Importe Quiz ↔ Heroes                                                                                                                |
@@ -324,7 +326,7 @@ Drei Ebenen wie in Plan 01: **Unit** (`*.test.ts`), **Integration** gegen Postgr
 | VIII Datenschutz & EU            | ⚠️        | keine Einzelspiele, keine Spielzeiten, Kontakte getrennt mit Frist. Rechtsgrundlage, Betriebsrat und `docs/dsgvo.md` sind vor echten Daten zu klären (Fragen 7, 8); bis dahin nur Testdaten lokal |
 | IX Mensch im Loop                | ✅        | Inhalte erst nach Veröffentlichung durch das Beratungsteam, Bericht erst nach Freigabe; KI-erstellter Demo-Inhalt wird vom Inhaber geprüft; keine KI-Aufrufe in der App                           |
 | X Reproduzierbar                 | ✅        | `pnpm dev:up` mit Demo-Daten, Migrationen im Repo, Runbook für die lokale Abnahme                                                                                                                 |
-| XI Einfach vor vollständig       | ✅        | keine neue Abhängigkeit, kein Browser-Skript für die Redaktion, kein Selbstbedienungslink, keine Sitzungen                                                                                        |
+| XI Einfach vor vollständig       | ✅        | keine neue Abhängigkeit, Browser-Skript im Inhaltsformular nur für Hinweise, kein Selbstbedienungslink, keine Sitzungen                                                                           |
 | XII Offen dokumentieren          | ✅        | ADR 0005–0008, Runbook; Content-Notiz „Rollen statt Ränge“ und „Zustandsloses Spiel ohne Einzeldaten“                                                                                             |
 | XIII Wiederverwendbar            | ✅        | Rollen und Regelwerk im Code, alles Kundenspezifische im Inhaltsstand; `domain/heroes` ohne Kundenbezug                                                                                           |
 | XIV Messen statt schätzen        | ✅        | Zeiten führt der Inhaber in `zeiten.md`; Spieldauer wird in Testspielen gemessen                                                                                                                  |
