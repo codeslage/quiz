@@ -78,7 +78,7 @@ const examples: [Counts, (number | null)[]][] = [
   ],
 ];
 
-const neighbours: [Counts, (number | null)[]][] = [
+const neighbors: [Counts, (number | null)[]][] = [
   [
     [10, 10, 3, 2],
     [40, 40, null, null],
@@ -102,7 +102,7 @@ describe('AK-23 Beispiele und Unterdrückung', () => {
     expect(sharesFor(counts)).toEqual(expected);
   });
 
-  it.each(neighbours)('AK-23: Nachbar-Unterdrückung und Gleichstand, Zeile %j ergibt %j', (counts, expected) => {
+  it.each(neighbors)('AK-23: Nachbar-Unterdrückung und Gleichstand, Zeile %j ergibt %j', (counts, expected) => {
     expect(sharesFor(counts)).toEqual(expected);
   });
 
