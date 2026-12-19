@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { DEMO } from './heroes.ts';
+import { chooseAnswer, DEMO } from './heroes.ts';
 
 const endpoint = '/api/heroes/step';
 const step = {
@@ -56,7 +56,7 @@ test('Erneut versuchen sendet die Antwort während des Wartens nur einmal', asyn
   });
   await page.goto(DEMO);
   await page.getByRole('button', { name: 'Ich spiele zum ersten Mal' }).click();
-  await page.getByRole('button', { name: 'Ja' }).click();
+  await chooseAnswer(page, 'Ja');
   const retry = page.getByRole('button', { name: 'Erneut versuchen' });
   try {
     await retry.evaluate((button: HTMLButtonElement) => {
