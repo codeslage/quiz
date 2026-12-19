@@ -30,3 +30,8 @@ Das Spiel ist adaptiv: Welche Aufgabe als Nächstes kommt, hängt von den bisher
 - Die Rotation der Rollenreihenfolge (0–7) wählt der Server zufällig beim Laden der Startseite und schickt sie mit. Sie ist kein Merkmal einer Person, und eine manipulierte Rotation ändert nur die Reihenfolge.
 - Die Erstspiel-Angabe bleibt eine Selbstauskunft (Spec, Frage 5). Ein wiederholt gesendeter Abschluss zählt erneut. Dagegen helfen das Rate-Limit je IP, die Meldeschwelle (ADR 0007) und der Hinweis im Bericht.
 - Die Hero Card ist eine Funktion der Antworten je Aufgabe, nicht ihrer Reihenfolge. Rotation und Ablauf ändern sie nicht (AK-16).
+
+## Nachtrag 2026-12-19 (Spec-Änderung AK-8, AK-39)
+
+- Die Lern-Rückmeldung nennt nach der Antwort eine von drei Stufen (beste, gute, andere Antwort). Damit verrät die Antwort an den Browser die Bewertung der gerade gewählten Option, nicht die der übrigen und nie Rolle, Phase oder Dimension. Entscheidung des Inhabers nach dem Anspielen.
+- Der Weiterspiel-Link legt den Stand, den der Browser ohnehin hält (Rotation, Erstspiel-Angabe, Antworten), in den Fragment-Teil der Adresse. Der Fragment-Teil erreicht den Server nicht; der Server bleibt zustandslos und prüft beim Fortsetzen wie bei jedem Schritt alles nach. Der Stand ist kodiert, nicht verschlüsselt: Wer den Link hat, kann den Stand lesen. Darauf weist die Seite hin.
