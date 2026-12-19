@@ -54,7 +54,8 @@ src/
 │  ├─ groups.ts            # Gruppen, Link neu erzeugen, Archivieren, Löschen (AK-30, AK-31)
 │  ├─ play.ts              # Schritt nachrechnen, Abschluss zählen (AK-24, AK-33)
 │  ├─ burst.ts             # Meldeschwelle im Speicher (AK-24)
-│  ├─ reports.ts           # Bericht erzeugen, prüfen, freigeben, abrufen (AK-21–AK-25)
+│  ├─ groups.ts            # Gruppen, Linkwechsel, Archivieren mit Erzeugen des Berichts (AK-25, AK-29, AK-30)
+│  ├─ reports.ts           # Bericht prüfen, freigeben, abrufen (AK-21–AK-25)
 │  ├─ contacts.ts          # Kontaktanfragen, Weitergaben, Widerruf, Löschen (AK-18–AK-20, AK-34)
 │  ├─ retention.ts         # Löschlauf (AK-34)
 │  └─ demo.ts              # Beispiel-Kunde, -Inhaltsstand, -Gruppe beim lokalen Start (AK-36)
@@ -65,7 +66,7 @@ src/
 seed/ai-heroes-demo/       # content.json (fiktiver Kunde), reference-profiles.json, README (Herkunft)
 ```
 
-Richtungen wie in Plan 01, geprüft per `eslint.project.js`. Neu kommt hinzu: Dateien unter `**/heroes/**` importieren keine Quiz-Module (`domain/content`, `scoring`, `aggregate`, `submission`, `server/quizzes`, `groups`, `runs`, `compare`). Quiz-Dateien importieren nichts aus `**/heroes/**`. `server/heroes/reports.ts` importiert `contacts.ts` nicht, und umgekehrt (AK-20). Die Redaktion besteht aus Astro-Seiten mit HTML-Formularen, die der Server prüft. Anlegen, Bearbeiten, Speichern und Veröffentlichen funktionieren ohne Browser-Skript. Nur die laufenden Wort- und Platzhinweise nutzen `client/heroes/editor-hints.ts` mit `textContent`. Formulare gehen nur an dieselbe Herkunft (`security.checkOrigin` von Astro, Standard im Server-Modus).
+Richtungen wie in Plan 01, geprüft per `eslint.project.js`. Neu kommt hinzu: Dateien unter `**/heroes/**` importieren keine Quiz-Module (`domain/content`, `scoring`, `aggregate`, `submission`, `server/quizzes`, `groups`, `runs`, `compare`). Quiz-Dateien importieren nichts aus `**/heroes/**`. `server/heroes/reports.ts` und `groups.ts` (dort entsteht der Bericht) importieren `contacts.ts` nicht, und umgekehrt (AK-20). Die Redaktion besteht aus Astro-Seiten mit HTML-Formularen, die der Server prüft. Anlegen, Bearbeiten, Speichern und Veröffentlichen funktionieren ohne Browser-Skript. Nur die laufenden Wort- und Platzhinweise nutzen `client/heroes/editor-hints.ts` mit `textContent`. Formulare gehen nur an dieselbe Herkunft (`security.checkOrigin` von Astro, Standard im Server-Modus).
 
 ## Datenmodell & Schnittstellen
 
