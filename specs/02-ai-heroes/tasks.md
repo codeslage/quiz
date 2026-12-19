@@ -184,3 +184,5 @@ Fragen an den Inhaber (blockieren nicht):
 2. **Rate-Limit für Kontaktanfragen:** Plan und Spec nennen keins (`POST /api/heroes/contact` nur 201/400). Nicht ergänzt (Artikel XI, kein AK). Soll T-25 eine Grenze je IP bekommen? Dafür wäre eine kleine Plan-Ergänzung nötig.
 
 T-24 benötigt nur die Ergebnisübergabe aus T-16. Nach Zusammenführung mit T-18 läuft der Abschlusstest erneut gegen die vollständige Hero Card. Quiz und AI Heroes haben getrennte Zähler mit derselben Grenze je IP.
+
+Beide Prüfungen zu T-21 bis T-24 liefen mit Claude Opus 5.5 in getrennten Sitzungen.
