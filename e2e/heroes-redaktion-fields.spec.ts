@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
   expectNoExecution,
+  LIST,
   login,
   makeEnv,
   openCustomer,
@@ -91,4 +92,36 @@ test('AK-28 ein Verweis auf eine unbekannte Mission bleibt bis zur Korrektur sic
   await page.getByRole('button', { name: 'Veröffentlichen' }).click();
   await expect(mission).toHaveAccessibleDescription(/unbekannte Mission/);
   await expect(mission).toHaveValue('fehlt');
+});
+
+test('AK-27 eine abgelehnte Aktion nennt den Grund und behält die Eingaben', async ({ page }) => {
+  const data = seedDraft();
+  const id = await env.createCustomer(env.run, data);
+  await openCustomer(page, id);
+  const title = page.getByLabel('Titel', { exact: true }).first();
+  await title.fill('Noch offen');
+  // Ohne Skript lässt sich die Schaltfläche einer verwendeten Mission nicht auslösen: Anfrage von Hand senden.
+  await page.evaluate(() => {
+    const form = document.querySelector<HTMLFormElement>('form[data-editor]');
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'intent';
+    input.value = 'remove.missions.0';
+    form?.append(input);
+    form?.submit();
+  });
+  const alert = page.getByRole('alert').filter({ hasText: 'wird noch in Aufgabe' });
+  await expect(alert).toBeVisible();
+  await expect(page.getByLabel('Titel', { exact: true }).first()).toHaveValue('Noch offen');
+});
+
+test('AK-32 ein Formular von fremder Herkunft wird abgewiesen, kein Kunde entsteht', async ({ page }) => {
+  const before = await env.countCustomers();
+  const response = await page.request.post(LIST, {
+    headers: { origin: 'https://evil.example' },
+    form: { label: 'Fremd', engagementEndsOn: env.endDate },
+    maxRedirects: 0,
+  });
+  expect(response.status()).toBe(403);
+  expect(await env.countCustomers()).toBe(before);
 });

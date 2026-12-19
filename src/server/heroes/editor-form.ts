@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { HeroDraft, type HeroContent } from '../../domain/heroes/content.ts';
+import { HeroDraft, MAX_ITEMS, type HeroContent } from '../../domain/heroes/content.ts';
 import { roles } from '../../domain/heroes/ruleset.ts';
 
 const Intent = z.union([
@@ -82,45 +82,80 @@ function readDraft(fields: Map<string, string>) {
 
 const option = () => ({ id: randomUUID(), text: '', level: 0 });
 
-function removeRow(draft: HeroContent, intent: string) {
+type Refusal = { path: (string | number)[]; message: string };
+const refuse = (path: (string | number)[], message: string): Refusal => ({ path, message });
+const noop = (path: (string | number)[]) => refuse(path, 'Die Aktion ist hier nicht möglich.');
+const tooMany = (path: (string | number)[]) => refuse(path, 'Es sind höchstens 200 Einträge möglich.');
+
+function stillUsed(draft: HeroContent, section: string | undefined, i: number): Refusal | undefined {
+  const [label, id, key, rows] =
+    section === 'missions'
+      ? ['Mission', draft.missions[i]?.id, 'missionId', 'missions']
+      : ['Kontext', draft.contexts[i]?.id, 'contextId', 'contexts'];
+  const task =
+    id === undefined || (section !== 'missions' && section !== 'contexts')
+      ? -1
+      : draft.tasks.findIndex((t) => t[key as 'missionId' | 'contextId'] === id);
+  return task < 0 ? undefined : refuse([rows!, i], `${label} wird noch in Aufgabe ${task + 1} verwendet.`);
+}
+
+// Gibt den Grund zurück, wenn die Aktion abgelehnt wird; sonst ändert sie den Entwurf.
+function removeRow(draft: HeroContent, intent: string): Refusal | undefined {
   const [, section, index, nested, optionIndex] = intent.split('.');
   const i = Number(index);
-  if (nested) return section === 'tasks' && draft.tasks[i]?.options.splice(Number(optionIndex), 1).length === 1;
-  if (section === 'missions' && draft.tasks.some((task) => task.missionId === draft.missions[i]?.id)) return false;
-  if (section === 'contexts' && draft.tasks.some((task) => task.contextId === draft.contexts[i]?.id)) return false;
+  if (nested) {
+    const removed = section === 'tasks' && draft.tasks[i]?.options.splice(Number(optionIndex), 1).length === 1;
+    return removed ? undefined : noop(['tasks', i]);
+  }
+  const refusal = stillUsed(draft, section, i);
+  if (refusal) return refusal;
   const key = z.enum(['missions', 'contexts', 'tasks', 'roles']).parse(section);
-  return draft[key].splice(i, 1).length === 1;
+  return draft[key].splice(i, 1).length === 1 ? undefined : noop([key, i]);
+}
+
+const adders = {
+  missions: (draft: HeroContent) => {
+    draft.missions.push({ id: randomUUID(), phase: 'discovery', title: '', intro: '' });
+  },
+  contexts: (draft: HeroContent) => {
+    draft.contexts.push({ id: randomUUID(), name: '' });
+  },
+  roles: (draft: HeroContent) => {
+    const role = roles.find((r) => !draft.roles.some((entry) => entry.role === r));
+    if (role) draft.roles.push({ role, nextStep: '', offer: '' });
+  },
+  tasks: (draft: HeroContent) => {
+    const missionId = draft.missions[0]?.id;
+    if (!missionId) return;
+    draft.tasks.push({
+      id: randomUUID(),
+      missionId,
+      role: roles[0],
+      dimension: 'interest',
+      text: '',
+      options: [option(), option()],
+    });
+  },
+};
+
+function addOption(draft: HeroContent, index: number): Refusal | undefined {
+  const options = draft.tasks[index]?.options;
+  if (!options) return noop(['tasks', index]);
+  if (options.length >= MAX_ITEMS) return tooMany(['tasks', index]);
+  options.push(option());
+  return undefined;
 }
 
 // Hinzufügen und Entfernen ändern nur das Formular. Erst Speichern oder Veröffentlichen schreibt in die DB.
-function changeRows(draft: HeroContent, intent: string) {
+function changeRows(draft: HeroContent, intent: string): Refusal | undefined {
   if (intent.startsWith('remove.')) return removeRow(draft, intent);
-  switch (intent) {
-    case 'missions':
-      return draft.missions.push({ id: randomUUID(), phase: 'discovery', title: '', intro: '' });
-    case 'contexts':
-      return draft.contexts.push({ id: randomUUID(), name: '' });
-    case 'roles': {
-      const role = roles.find((r) => !draft.roles.some((entry) => entry.role === r));
-      return role && draft.roles.push({ role, nextStep: '', offer: '' });
-    }
-    case 'tasks': {
-      const mission = draft.missions[0];
-      return (
-        mission &&
-        draft.tasks.push({
-          id: randomUUID(),
-          missionId: mission.id,
-          role: roles[0],
-          dimension: 'interest',
-          text: '',
-          options: [option(), option()],
-        })
-      );
-    }
-    default:
-      return draft.tasks[Number(intent.split('.')[1])]?.options.push(option());
-  }
+  if (intent.startsWith('tasks.')) return addOption(draft, Number(intent.split('.')[1]));
+  const key = z.enum(['missions', 'contexts', 'tasks', 'roles']).parse(intent);
+  if (draft[key].length >= MAX_ITEMS) return tooMany([key]);
+  if (key === 'tasks' && !draft.missions.length) return refuse(['tasks'], 'Lege zuerst eine Mission an.');
+  const before = draft[key].length;
+  adders[key](draft);
+  return draft[key].length > before ? undefined : noop([key]);
 }
 
 function omitInactiveFields(draft: HeroContent) {
@@ -146,7 +181,9 @@ export function parseEditor(form: FormData) {
   const draft = parsed.data;
   omitInactiveFields(draft);
   if (intent.data !== 'save' && intent.data !== 'publish') {
-    if (!changeRows(draft, intent.data) || !HeroDraft.safeParse(draft).success) return invalid;
+    const refusal = changeRows(draft, intent.data);
+    if (refusal) return { success: false, issues: [refusal], draft } as const;
+    if (!HeroDraft.safeParse(draft).success) return invalid;
   }
   return { success: true, draft, intent: intent.data } as const;
 }

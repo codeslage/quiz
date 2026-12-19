@@ -152,6 +152,27 @@ describe('Redaktion (AK-27, AK-32)', () => {
   });
 });
 
+describe('Abgelehnte Aktionen im Formular (AK-27)', () => {
+  it('lehnt eine abgelehnte Aktion mit Grund am Pfad ab und behält den Formularstand, ohne zu speichern', async () => {
+    const before = await getCustomer(db, editorId);
+    const data = draft();
+    data.story.title = 'Noch offen';
+    const missionIndex = data.missions.findIndex((m) => data.tasks.some((t) => t.missionId === m.id));
+    const contextIndex = data.contexts.findIndex((c) => data.tasks.some((t) => t.contextId === c.id));
+    expect(contextIndex).toBeGreaterThanOrEqual(0);
+    for (const [intent, path, reason] of [
+      [`remove.missions.${missionIndex}`, ['missions', missionIndex], /Mission.*Aufgabe \d+/],
+      [`remove.contexts.${contextIndex}`, ['contexts', contextIndex], /Kontext.*Aufgabe \d+/],
+    ] as const) {
+      const result = await editCustomer(db, editorId, formOf(data, intent));
+      expect(result).toMatchObject({ ok: false, status: 400, draft: data, issues: [{ path }] });
+      if (result.ok) throw new Error('abgelehnt erwartet');
+      expect(result.issues[0]?.message).toMatch(reason);
+    }
+    expect(await getCustomer(db, editorId)).toEqual(before);
+  });
+});
+
 describe('Veröffentlichen im Formular (AK-28, AK-29)', () => {
   it('liefert Pfad und Grund, ohne den Entwurf oder Versionen zu ändern', async () => {
     const before = await getCustomer(db, editorId);

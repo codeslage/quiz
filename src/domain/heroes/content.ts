@@ -7,7 +7,7 @@ import { dimensions, phases, roles, ruleset, type Phase, type Role } from './rul
 const MAX_ID = 64;
 const MAX_SHORT = 200;
 const MAX_LONG = 5000;
-const MAX_ITEMS = 200;
+export const MAX_ITEMS = 200;
 
 const id = z
   .string()

@@ -61,7 +61,7 @@ export async function editCustomer(db: Db, id: string, form: FormData): Promise<
   const missing = () => reject(404, [{ path: [], message: 'Kunde nicht gefunden.' }]);
   if (!z.uuid().safeParse(id).success) return missing();
   const parsed = parseEditor(form);
-  if (!parsed.success) return reject(400, parsed.issues);
+  if (!parsed.success) return reject(400, parsed.issues, 'draft' in parsed ? parsed.draft : undefined);
   const { draft, intent } = parsed;
   if (intent !== 'save' && intent !== 'publish') return { ok: true, draft, saved: false };
   return db.orm.transaction(async (tx) => {

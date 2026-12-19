@@ -23,6 +23,7 @@ const levels = ['0', '1', '2', '3'].map((value) => ({ value, label: value }));
 
 <fieldset class="card" id={path} data-task>
   <legend>Aufgabe {i + 1}</legend>
+  <Issues errors={errors} path={path} />
   <Issues errors={errors} path={path + '.id'} />
   <input type="hidden" name={path + '.id'} value={task.id} />
   <Field errors={errors} name={path + '.missionId'} label="Mission" choices={missions} value={task.missionId} />
