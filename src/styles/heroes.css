@@ -28,7 +28,8 @@
     --hp-acc-soft: #2f2556;
     --hp-bad: #ff9d92;
     --hp-bad-soft: #3d2124;
-    --hp-focus: #e2fc58;
+    /* Nicht Limette: die Farbe bleibt allein der Auswahl vorbehalten (Review Sol). */
+    --hp-focus: #7fe3ff;
   }
 }
 body:has(.hp) {
@@ -252,6 +253,13 @@ main:has(.hp) {
 .hp-btn:focus-visible,
 .hp a:focus-visible {
   outline: 3px solid var(--hp-focus);
+  outline-offset: 3px;
+}
+.hp-feedback:focus {
+  outline: none;
+}
+.hp-feedback:focus-visible {
+  outline: 3px dashed var(--hp-focus);
   outline-offset: 3px;
 }
 .hp-feedback {

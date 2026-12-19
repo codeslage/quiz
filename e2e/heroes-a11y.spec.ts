@@ -45,6 +45,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await answerByKeyboard(page, step === 0);
       await expect(heading.filter({ hasNotText: previous }).or(next).or(card)).toBeVisible();
       if (await next.isVisible()) {
+        // Fokus erst auf der Rückmeldung (Screenreader), dann per Tab auf „Weiter“.
+        await expect(page.locator('[data-feedback]')).toBeFocused();
+        await page.keyboard.press('Tab');
         await expect(next).toBeFocused();
         if (!checkedFeedback) {
           await expect(page.locator('[data-feedback]')).toHaveCSS('animation-name', 'none');

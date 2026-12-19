@@ -120,16 +120,16 @@ test('das ganze Spiel bleibt neutral, zeigt Rückmeldungen und stellt die Discov
   await expect(page.locator('[data-hero-card] h2')).toBeFocused();
 });
 
-// Nach einer Antwort steht der Fokus auf „Weiter“ (nach einem Praxisfall) oder auf der nächsten Aufgabe.
+// Nach einer Antwort steht der Fokus auf der Rückmeldung (nach einem Praxisfall) oder auf der nächsten Aufgabe.
 const focusAfterAnswer = (page: Page, previous: string) =>
   page.evaluate((prev) => {
     const active = document.activeElement;
-    if (active instanceof HTMLButtonElement && active.textContent === 'Weiter') return 'feedback';
+    if (active instanceof HTMLElement && active.hasAttribute('data-feedback')) return 'feedback';
     return active instanceof HTMLHeadingElement && active.textContent !== prev ? 'task' : '';
   }, previous);
 
 // AK-37 (Grundlage, ausführlich in T-17): mit der Tastatur spielbar, Fokus springt auf die neue Aufgabe.
-test('mit der Tastatur spielbar: Enter wählt, Enter auf „Antwort bestätigen“ sendet, nach einem Praxisfall weiter mit Enter', async ({
+test('mit der Tastatur spielbar: Enter wählt, Enter auf „Antwort bestätigen“ sendet, nach einem Praxisfall Tab und Enter auf „Weiter“', async ({
   page,
 }) => {
   await page.goto(DEMO);
@@ -147,6 +147,8 @@ test('mit der Tastatur spielbar: Enter wählt, Enter auf „Antwort bestätigen�
     await expect.poll(() => focusAfterAnswer(page, before)).not.toBe('');
     if ((await focusAfterAnswer(page, before)) === 'feedback') {
       feedbackSeen = true;
+      // Von der Rückmeldung per Tab zu „Weiter“, dann Enter.
+      await page.keyboard.press('Tab');
       await page.keyboard.press('Enter');
       await expect.poll(() => focusAfterAnswer(page, before)).toBe('task');
     }

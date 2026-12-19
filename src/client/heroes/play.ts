@@ -186,14 +186,14 @@ function showFeedback(game: Game, body: StepBody, status: HTMLElement): void {
   const feedback = body.feedback!;
   const next = el('button', { class: 'hp-btn', attrs: { type: 'button' } }, ['Weiter']);
   next.addEventListener('click', () => showStep(game, body));
-  status.replaceChildren(
-    el('div', { class: 'hp-feedback hp-in', attrs: { 'data-feedback': '', role: 'status' } }, [
-      el('p', {}, [el('b', {}, ['Bessere Vorgehensweise: ']), feedback.better]),
-      el('p', {}, [el('b', {}, ['Warum: ']), feedback.reason]),
-    ]),
-    el('div', { class: 'hp-nav' }, [next]),
-  );
-  next.focus();
+  // Fokus auf den Anfang der Rückmeldung statt auf „Weiter“ (Review Sol): Screenreader lesen sie so sicher vor, und
+  // ein gehaltenes Enter vom Bestätigen kann „Weiter“ nicht auslösen und die Rückmeldung überspringen.
+  const box = el('div', { class: 'hp-feedback hp-in', attrs: { 'data-feedback': '', tabindex: '-1' } }, [
+    el('p', {}, [el('b', {}, ['Bessere Vorgehensweise: ']), feedback.better]),
+    el('p', {}, [el('b', {}, ['Warum: ']), feedback.reason]),
+  ]);
+  status.replaceChildren(box, el('div', { class: 'hp-nav' }, [next]));
+  box.focus();
 }
 
 function showStep(game: Game, body: StepBody): void {

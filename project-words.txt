@@ -101,3 +101,9 @@ qwen
 describedby
 maxlength
 labelledby
+Screenreader
+Fokuskontur
+limettengrün
+Fokusfarbe
+Verwechslungseffekt
+Umwählen

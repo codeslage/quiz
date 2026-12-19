@@ -62,9 +62,7 @@ test('Auswahl sendet nichts, Wahl lässt sich ändern, Bestätigen sendet genau 
   expect(bodies[1]!.answers).toEqual([{ taskId: 'frage', optionId: 'nein' }]);
 });
 
-test('nach dem Bestätigen gesperrt, Wahl bleibt markiert, Rückmeldung erst jetzt, Fokus auf „Weiter“', async ({
-  page,
-}) => {
+test('nach dem Bestätigen gesperrt, Wahl bleibt markiert, Rückmeldung erst jetzt und fokussiert', async ({ page }) => {
   const bodies = await startMocked(page);
   await radio(page, 'Ja').click();
   await confirmButton(page).click();
@@ -75,7 +73,8 @@ test('nach dem Bestätigen gesperrt, Wahl bleibt markiert, Rückmeldung erst jet
   await confirmButton(page).click();
   const feedback = page.locator('[data-feedback]');
   await expect(feedback).toContainText('Erst prüfen, dann handeln.');
-  await expect(page.getByRole('button', { name: 'Weiter', exact: true })).toBeFocused();
+  // Fokus auf dem Anfang der Rückmeldung, damit Screenreader sie vorlesen (Review Sol).
+  await expect(feedback).toBeFocused();
   await expect(confirmButton(page)).toHaveCount(0);
   for (const radioOption of await page.getByRole('radio').all()) await expect(radioOption).toBeDisabled();
   const chosen = page.getByRole('radio', { name: 'Vielleicht (deine Wahl)' });
@@ -144,3 +143,38 @@ test('Hover und Fokus sehen anders aus als die Auswahl, auch unter dem Mauszeige
   await radio(page, 'Nein').hover();
   expect(await background(radio(page, 'Nein'))).toBe(hovered);
 });
+
+test('ein weiteres Enter nach dem Bestätigen überspringt die Rückmeldung nicht', async ({ page }) => {
+  const bodies = await startMocked(page);
+  await radio(page, 'Ja').click();
+  await confirmButton(page).click();
+  await expect(page.getByRole('heading', { name: 'Zweite Frage' })).toBeFocused();
+  await radio(page, 'Vielleicht').focus();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Tab');
+  await expect(confirmButton(page)).toBeFocused();
+  // Ein gehaltenes Enter erzeugt weitere Tastendrücke; sie dürfen „Weiter“ nicht auslösen.
+  await page.keyboard.press('Enter');
+  const feedback = page.locator('[data-feedback]');
+  await expect(feedback).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(feedback).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dritte Frage' })).toHaveCount(0);
+  expect(bodies).toHaveLength(3);
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Weiter', exact: true })).toBeFocused();
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`Fokuskontur ist im ${colorScheme === 'light' ? 'hellen' : 'dunklen'} Modus nicht limettengrün`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await startMocked(page);
+    await page.keyboard.press('Tab');
+    await expect(radio(page, 'Ja')).toBeFocused();
+    const outline = await radio(page, 'Ja').evaluate((node) => getComputedStyle(node).outlineColor);
+    expect(outline).not.toBe('rgb(226, 252, 88)');
+  });
+}
