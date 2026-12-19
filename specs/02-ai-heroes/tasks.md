@@ -161,6 +161,8 @@ Festgelegt am 2026-12-19 von Opus 5.5 (vom Inhaber zur Entscheidung ermächtigt)
 - **Zeitplan:** `startHeroesRetention(db, intervalMs = 24 h)` in derselben Datei: ruft `runHeroesRetention(db, new Date())` sofort und danach alle `intervalMs` auf und gibt eine Funktion zum Anhalten zurück. Ein Fehler im Lauf wird mit `log.error('heroes retention failed', { error: <Fehlermeldung> })` protokolliert und beendet weder den Zeitplan noch den Prozess. Gestartet wird einmal je Server-Prozess beim Start, nicht in Tests und nicht im Build (ADR 0004: eine Instanz).
 - **Löschen auf Wunsch** (AK-34, zweiter Satz) besteht seit Schritt 6 (`contacts.ts`, Test in `contacts.int.test.ts`) und ist nicht Teil dieses Schritts.
 
+**Abnahmetests Schritt 9:** Testautor Claude Sonnet 5.5 (nur Vertrag und AK, kein Code), Commit `90ff745`; Datei `src/server/heroes/retention.int.test.ts` (AK-34; Aufruf `pnpm test:integration retention`). Vor der Umsetzung rot: `retention.ts` fehlt; mit einem vorübergehenden Platzhalter, der nur einen Fehler wirft, scheitern alle 3 Tests an der Funktion, nicht an der Vorbereitung. Umsetzung: GPT-6.3 Astra; Ausweichen Opus 5.5.
+
 ### Schritt 9 – Löschfristen
 
 | ID   | Task                                                                                                                                                                                                                                                                                                                                | AK    | Test                                                                                                                                                               | Abhängig von | PR   | Modell     | Soll | Ist | Status |
