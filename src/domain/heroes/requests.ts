@@ -46,3 +46,16 @@ export const ContactAction = z.discriminatedUnion('intent', [
   z.strictObject({ intent: z.literal('informed'), shareId: z.uuid() }),
   z.strictObject({ intent: z.literal('delete') }),
 ]);
+
+// Redaktion und Gruppenverwaltung (AK-32). Das Jahr 0000 kennt PostgreSQL nicht.
+const label = z
+  .string()
+  .trim()
+  .min(1)
+  .max(80)
+  .refine((value) => !value.includes('\0'));
+export const GroupRequest = z.strictObject({ label });
+export const CustomerRequest = GroupRequest.extend({
+  engagementEndsOn: z.iso.date().refine((date) => !date.startsWith('0000')),
+});
+export const confirmation = (word: string) => z.strictObject({ confirmation: z.literal(word) });
