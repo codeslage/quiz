@@ -19,3 +19,30 @@ export const StepRequest = z.strictObject({
 });
 
 export type StepRequest = z.infer<typeof StepRequest>;
+
+// Kontaktanfrage nach der Hero Card (ADR 0008, AK-18, AK-19, AK-32): nur Spiel-Code (zum Ermitteln des Kunden), Name,
+// E-Mail, Wünsche, selbst gewählte Rollen und die beiden Einwilligungen. Antworten, Hero Card oder Gruppe haben hier
+// keinen Platz; jedes weitere Feld führt zur Ablehnung. Ohne Einwilligung zum Kontakt keine Anfrage.
+const wishes = ['community', 'mentoring', 'offer-guidance', 'seek-guidance'] as const;
+export type Wish = (typeof wishes)[number];
+
+const unique = <T>(items: readonly T[]) => new Set(items).size === items.length;
+
+export const ContactRequest = z.strictObject({
+  code: StepRequest.shape.code,
+  name: z.string().trim().min(1).max(100),
+  email: z.string().trim().max(254).pipe(z.email()),
+  wishes: z.array(z.enum(wishes)).max(wishes.length).refine(unique),
+  roles: z.array(z.enum(roles)).max(roles.length).refine(unique).default([]),
+  consentContact: z.literal(true),
+  consentShare: z.boolean(),
+});
+
+// Aktionen des Beratungsteams auf der Detailseite eines Kontakts (AK-19, AK-34, AK-32). Die Formularfelder kommen
+// als Text; der Empfänger wird als Funktion erfasst, nicht als Person.
+export const ContactAction = z.discriminatedUnion('intent', [
+  z.strictObject({ intent: z.literal('share'), recipient: z.string().trim().min(1).max(120) }),
+  z.strictObject({ intent: z.literal('revoke') }),
+  z.strictObject({ intent: z.literal('informed'), shareId: z.uuid() }),
+  z.strictObject({ intent: z.literal('delete') }),
+]);

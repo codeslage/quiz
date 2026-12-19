@@ -420,3 +420,46 @@ main:has(.hp) {
   outline: 3px solid var(--hp-focus);
   outline-offset: 3px;
 }
+
+/* Kontaktanfrage nach der Einladung (ADR 0008): Felder, Gruppen und Einwilligungen mit Erklärung. */
+.hc-form {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1.5px solid var(--hp-line);
+}
+.hc-field label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.hc-field input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--hp-fg);
+  background: var(--hp-card);
+  border: 1.5px solid var(--hp-line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.hc-field input:focus-visible {
+  outline: 3px solid var(--hp-focus);
+  outline-offset: 2px;
+}
+.hc-group {
+  border: 0;
+  margin: 16px 0 0;
+  padding: 0;
+}
+.hc-group legend {
+  font-weight: 700;
+  padding: 0;
+}
+.hc-group .hc-mentor {
+  padding: 8px 0;
+}
+.hc-hint {
+  margin: 0 0 8px;
+  color: var(--hp-mut);
+  font-size: 0.95rem;
+}

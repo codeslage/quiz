@@ -214,7 +214,7 @@ function showCard(game: Game, card: HeroCard): void {
   game.stage.title.textContent = 'Dein Profil';
   game.stage.intro.textContent = 'Du entscheidest, was du als Nächstes ausprobieren möchtest.';
   const { section, heading } = renderCard(card);
-  game.panel.replaceChildren(section, invitation(card));
+  game.panel.replaceChildren(section, invitation(card, game.code));
   focusHeading(heading);
 }
 
