@@ -101,7 +101,6 @@ export function loadBurstLimit(env: Env): number {
 export interface HeroesConfig {
   teamEmails: string[];
   demo: boolean;
-  burstLimit: number;
 }
 
 export function loadHeroesConfig(env: Env): HeroesConfig {
@@ -109,6 +108,5 @@ export function loadHeroesConfig(env: Env): HeroesConfig {
   return {
     teamEmails: data.HEROES_TEAM_EMAILS,
     demo: data.HEROES_DEMO === 'true',
-    burstLimit: data.HEROES_BURST_LIMIT,
   };
 }
