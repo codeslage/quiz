@@ -1,15 +1,15 @@
 ---
 import Heroes from '../../../../layouts/Heroes.astro';
 import { createCustomer, listCustomers } from '../../../../server/heroes/customers.ts';
-import { fieldsOf } from '../../../../server/heroes/editor-form.ts';
+import { flatFields } from '../../../../server/heroes/editor-form.ts';
 import { getDb } from '../../../../server/runtime.ts';
 
 const db = getDb();
-let fields: Map<string, string> | undefined;
+let fields: ReturnType<typeof flatFields>;
 const errors = new Set<PropertyKey | undefined>();
 if (Astro.request.method === 'POST') {
-  fields = fieldsOf(await Astro.request.formData().catch(() => new FormData()));
-  const result = await createCustomer(db, fields && Object.fromEntries(fields));
+  fields = flatFields(await Astro.request.formData().catch(() => new FormData()));
+  const result = await createCustomer(db, fields);
   if (result.ok) return Astro.redirect(Astro.url.pathname, 303);
   Astro.response.status = result.status;
   for (const issue of result.issues) errors.add(issue.path[0]);
@@ -31,7 +31,7 @@ const customers = await listCustomers(db);
         id="label"
         name="label"
         required
-        value={fields?.get('label')}
+        value={fields?.label}
         aria-invalid={errors.has('label')}
         aria-describedby={errors.has('label') ? 'name-error' : undefined}
       />
@@ -48,7 +48,7 @@ const customers = await listCustomers(db);
         type="date"
         name="engagementEndsOn"
         required
-        value={fields?.get('engagementEndsOn')}
+        value={fields?.engagementEndsOn}
         aria-invalid={errors.has('engagementEndsOn')}
         aria-describedby={errors.has('engagementEndsOn') ? 'date-error' : undefined}
       />

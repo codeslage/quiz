@@ -47,6 +47,11 @@ function getAuthConfig(): AuthConfig {
   return loadAuthConfig(process.env);
 }
 
+// Feste Adresse für Einladungslinks, unabhängig vom Host-Header der Anfrage.
+export function getAppOrigin() {
+  return new URL(getAuthConfig().baseUrl).origin;
+}
+
 // Better Auth je Prozess einmal (ADR 0002); legt Konten aus ADMIN_EMAILS und HEROES_TEAM_EMAILS an (ADR 0005).
 export function getAuth(): Auth {
   auth ??= createAuth(getDb(), getAuthConfig(), loadHeroesConfig(process.env).teamEmails);

@@ -1,0 +1,67 @@
+---
+import Heroes from '../../../../../layouts/Heroes.astro';
+import { flatFields } from '../../../../../server/heroes/editor-form.ts';
+import { archiveGroup, groupToArchive } from '../../../../../server/heroes/groups.ts';
+import { getDb } from '../../../../../server/runtime.ts';
+
+const id = Astro.params.id ?? '';
+const db = getDb();
+const customerUrl = (customerId: string) => `/heroes/admin/customers/${customerId}#groups`;
+let error: string | undefined;
+if (Astro.request.method === 'POST') {
+  const fields = flatFields(await Astro.request.formData().catch(() => new FormData()));
+  const result = await archiveGroup(db.orm, id, fields);
+  if (result.ok) return Astro.redirect(customerUrl(result.customerId), 303);
+  Astro.response.status = result.status;
+  error = result.message;
+}
+const group = await groupToArchive(db, id);
+if (!group) Astro.response.status = 404;
+---
+
+<Heroes>
+  {!group ? (
+    <h1 role="alert">Offene Gruppe nicht gefunden</h1>
+  ) : (
+    <>
+      <h1>Gruppe archivieren</h1>
+      <p>
+        Für die Gruppe <strong>{group.label}</strong> gilt danach der endgültige Teilnahmeschluss. Auch laufende Spiele
+        können nicht mehr abgeschlossen werden. Die Gruppe lässt sich nicht wieder öffnen.
+      </p>
+      <p>
+        Beim Archivieren entsteht der Abschlussbericht. Die Zähler werden gelöscht. Die Angaben zu Erstspielen beruhen
+        auf Selbstauskünften. Mehrfachzählungen sind daher möglich.
+      </p>
+      <form method="post" class="card">
+        <p id="instruction">Gib zur Bestätigung genau „Teilnahmeschluss“ ein.</p>
+        <label for="confirmation">Bestätigung</label>
+        <input id="confirmation" name="confirmation" aria-describedby="instruction" autocomplete="off" />
+        {error && (
+          <p role="alert" class="notice warn">
+            {error}
+          </p>
+        )}
+        <button type="submit" class="btn">
+          Endgültig archivieren
+        </button>
+        <a href={customerUrl(group.customerId)}>Abbrechen</a>
+      </form>
+    </>
+  )}
+</Heroes>
+<style>
+  strong {
+    overflow-wrap: anywhere;
+  }
+  input {
+    display: block;
+    font: inherit;
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 16px;
+  }
+  button {
+    margin: 0 12px 8px 0;
+  }
+</style>
