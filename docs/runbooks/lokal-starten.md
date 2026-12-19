@@ -52,9 +52,11 @@ Das passiert genau einmal: Gibt es die Gruppe mit dem Demo-Code schon, ändert e
 
 ### Gruppen prüfen
 
+Für die [lokale Abnahme von AI Heroes](ai-heroes-lokal.md) vor dem Archivieren mindestens zehn Erstspiele abschließen. Das Runbook führt bis zur Freigabe des Berichts und zum Löschen der Testgruppe.
+
 1. Im veröffentlichten Kunden unter „Gruppen“ eine eigene Testgruppe anlegen. Den Spiel-Link öffnen. Die Basisadresse kommt aus `BETTER_AUTH_URL`. Weitere Veröffentlichungen ändern die Version der Gruppe nicht.
 2. „Link neu erzeugen“ wählen. Der alte Link liefert sofort 404. Beim lokalen Demo-Kunden erkennt die App die Demo-Gruppe auch am Kunden- und Gruppennamen. Ein Neustart stellt den ursprünglichen Code nach einem Linkwechsel nicht wieder her.
-3. Nur für die eigene Testgruppe „Archivieren“ wählen. Erst die exakte Eingabe „Teilnahmeschluss“ und „Endgültig archivieren“ schließen die Teilnahme unwiderruflich. Dabei entsteht ein Abschlussbericht und die Zähler werden gelöscht. Danach liefert auch der neue Link 404. Die Redaktion zeigt keine Zwischenstände. Berichtsanzeige und Freigabe folgen in Schritt 8b.
+3. Nur für die eigene Testgruppe „Archivieren“ wählen. Erst die exakte Eingabe „Teilnahmeschluss“ und „Endgültig archivieren“ schließen die Teilnahme unwiderruflich. Dabei entsteht ein Abschlussbericht und die Zähler werden gelöscht. Danach liefert auch der neue Link 404. Die Redaktion zeigt keine Zwischenstände.
 
 ### Löschlauf für AI Heroes prüfen
 
