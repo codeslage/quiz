@@ -15,8 +15,25 @@ function optionButton(option: Option, n: number) {
   ]);
 }
 
+function bindArrowKeys(group: HTMLElement, buttons: HTMLButtonElement[], select: (index: number) => void) {
+  group.addEventListener('keydown', (event) => {
+    const step = STEPS[event.key];
+    if (step === undefined) return;
+    event.preventDefault();
+    const current = buttons.indexOf(event.target as HTMLButtonElement);
+    const next = (current + step + buttons.length) % buttons.length;
+    select(next);
+    buttons[next]?.focus();
+  });
+}
+
 // `headingId` benennt die Gruppe; `onConfirm` bekommt die zuletzt gewählte Option genau einmal.
-export function answerChoice(options: Option[], headingId: string, onConfirm: (option: Option) => void) {
+export function answerChoice(
+  options: Option[],
+  headingId: string,
+  onConfirm: (option: Option) => void,
+  confirmedId?: string,
+) {
   const buttons = options.map(optionButton);
   const group = el(
     'div',
@@ -40,21 +57,20 @@ export function answerChoice(options: Option[], headingId: string, onConfirm: (o
     button.tabIndex = n === 0 ? 0 : -1;
     button.addEventListener('click', () => select(n));
   });
-  group.addEventListener('keydown', (event) => {
-    const step = STEPS[event.key];
-    if (step === undefined) return;
-    event.preventDefault();
-    const current = buttons.indexOf(event.target as HTMLButtonElement);
-    const next = (current + step + buttons.length) % buttons.length;
-    select(next);
-    buttons[next]?.focus();
-  });
-  confirm.addEventListener('click', () => {
-    const option = options[chosen];
-    if (!option) return;
+  bindArrowKeys(group, buttons, select);
+  const lock = () => {
     confirm.disabled = true;
     for (const button of buttons) button.disabled = true;
     buttons[chosen]?.append(srOnly(' (deine Wahl)'));
+  };
+  if (confirmedId) {
+    select(options.findIndex((option) => option.id === confirmedId));
+    lock();
+  }
+  confirm.addEventListener('click', () => {
+    const option = options[chosen];
+    if (!option) return;
+    lock();
     onConfirm(option);
   });
   return { group, confirm };

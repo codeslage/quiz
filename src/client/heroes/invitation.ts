@@ -45,15 +45,7 @@ export function invitation(card: HeroCard, code: string) {
       const question = hero
         ? `Du hast die Aufgaben für ${roleNames[role]} gemeistert. Möchtest du diese Rolle übernehmen?`
         : `Möchtest du ${topics[role]} mit Unterstützung ausprobieren?`;
-      section.append(
-        el('h3', {}, [question]),
-        el('p', {}, [offer]),
-        choice(question, 'Ja, gern'),
-        el('label', { class: 'hc-mentor' }, [
-          el('input', { attrs: { type: 'checkbox', autocomplete: 'off' } }),
-          roleNames[role] + (hero ? ' – Ich möchte andere begleiten.' : ' – Ich wünsche mir Begleitung.'),
-        ]),
-      );
+      section.append(el('h3', {}, [question]), el('p', {}, [offer]), choice(question, 'Ja, gern'));
     }
   }
   const status = el('p', { attrs: { role: 'status' } });
@@ -65,6 +57,8 @@ export function invitation(card: HeroCard, code: string) {
     if (accepted) status.after(form);
     else form.remove();
   });
+  // Screenreader nennen bei der allgemeinen Absage auch den Bereich.
+  community.lastElementChild?.setAttribute('aria-label', 'Heute nicht – Community und Mentoring');
   const form = contactForm(code, () => {
     status.textContent = '';
     for (const button of community.querySelectorAll('button')) button.disabled = true;

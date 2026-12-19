@@ -183,9 +183,11 @@ main:has(.hp) {
 }
 /* Zustände klar getrennt: Hover nur ein kräftigerer Rahmen, Fokus die Outline unten, gewählt Limette mit Häkchen.
    So sieht keine Option unter dem Mauszeiger oder mit Fokus wie gewählt aus. */
-.hp-opt[aria-checked='false']:not(:disabled):hover {
-  border-color: var(--hp-acc);
-  box-shadow: inset 0 0 0 1px var(--hp-acc);
+@media (hover: hover) {
+  .hp-opt[aria-checked='false']:not(:disabled):hover {
+    border-color: var(--hp-acc);
+    box-shadow: inset 0 0 0 1px var(--hp-acc);
+  }
 }
 .hp-opt[aria-checked='true'] {
   background: var(--hp-lime);
@@ -229,15 +231,17 @@ main:has(.hp) {
 }
 /* Limette ist allein „ausgewählt“ vorbehalten; Hauptknöpfe werden beim Hover nur heller, damit nach einem Klick
    der Knopf unter dem Mauszeiger nicht wie eine Auswahl wirkt. */
-.hp-btn:not(:disabled):hover {
-  filter: brightness(1.15);
-  box-shadow: 0 4px 0 var(--hp-ink);
-}
-.hp-btn.hp-ghost:not(:disabled, [aria-pressed='true']):hover {
-  background: var(--hp-card);
-  color: var(--hp-fg);
-  border-color: var(--hp-acc);
-  box-shadow: inset 0 0 0 1px var(--hp-acc);
+@media (hover: hover) {
+  .hp-btn:not(:disabled):hover {
+    filter: brightness(1.15);
+    box-shadow: 0 4px 0 var(--hp-ink);
+  }
+  .hp-btn.hp-ghost:not(:disabled, [aria-pressed='true']):hover {
+    background: var(--hp-card);
+    color: var(--hp-fg);
+    border-color: var(--hp-acc);
+    box-shadow: inset 0 0 0 1px var(--hp-acc);
+  }
 }
 .hp-btn:disabled {
   cursor: progress;
@@ -269,6 +273,7 @@ main:has(.hp) {
   border-radius: 10px;
   background: var(--hp-acc-soft);
 }
+.hp-feedback h3,
 .hp-feedback p {
   margin: 0 0 8px;
 }
