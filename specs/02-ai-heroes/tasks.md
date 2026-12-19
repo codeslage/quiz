@@ -57,6 +57,8 @@ Soll in Stunden (Claude, konservativ, inkl. Abstimmung, Übergabe an das ausfüh
 
 Entscheidungen des Inhabers am 2026-12-18 zu Schritt 3: Hinweistexte der Startseite (KI-Entwurf) freigegeben (Artikel IX); „Mission 01 …“ ist Erzählung, keine Fortschrittsanzeige (AK-2); keine Grenze je Spielschritt, nur für Abschlüsse (T-23).
 
+Korrektur zu T-16 nach dem Anspielen durch den Inhaber (2026-12-19, Branch `feature/ai-heroes-antwort`): Antworten werden in zwei Schritten gegeben – Auswahl (Radiogruppe, umwählbar), dann „Antwort bestätigen“; erst danach Sperre und Rückmeldung (AK-8). Gilt für alle Aufgaben gleich. Hover und Fokus sehen anders aus als „ausgewählt“; Limette ist allein der Auswahl vorbehalten. Grund: Der gleiche Stil für Hover und Auswahl ließ eine Option nach „Weiter“ wie vormarkiert wirken. Eine Sammel-Rückmeldung am Ende statt nach jedem Praxisfall wäre eine Spec-Änderung (AK-8) und ist nicht umgesetzt.
+
 ### Schritt 4 – Hero Card und Einladung
 
 | ID   | Task                                                                                                                                                                                                                                                                                                        | AK                                      | Test                                                                                                                                                                                                                                                                                                         | Abhängig von | PR   | Modell    | Soll | Ist  | Status |

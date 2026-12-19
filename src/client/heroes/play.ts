@@ -1,8 +1,9 @@
+import { answerChoice } from './answer-choice.ts';
 import { invitation } from './invitation.ts';
 import { renderCard } from './card.ts';
 import type { HeroCard } from '../../domain/heroes/card.ts';
 import { roles } from '../../domain/heroes/ruleset.ts';
-import { el, srOnly } from '../dom.ts';
+import { el } from '../dom.ts';
 
 // Spielablauf im Browser (Plan 02, Schritt 3; ADR 0006). Der Browser zeigt nur an: Bei jedem Schritt schickt er
 // alle bisherigen Antworten, der Server rechnet nach und liefert die nächste Aufgabe oder die Hero Card. Es gibt
@@ -135,23 +136,14 @@ function focusHeading(heading: HTMLElement): void {
 
 function showTask(game: Game, mission: Mission, task: Task): void {
   showMission(game, mission);
-  const heading = el('h2', { attrs: { tabindex: '-1' } }, [task.text]);
-  const buttons = task.options.map((option, n) =>
-    el('button', { class: 'hp-opt', attrs: { type: 'button' } }, [
-      el('span', { class: 'hp-key', attrs: { 'aria-hidden': 'true' } }, [String.fromCharCode(65 + n)]),
-      el('span', {}, [option.text]),
-    ]),
-  );
+  const heading = el('h2', { attrs: { tabindex: '-1', id: 'hp-question' } }, [task.text]);
   const status = el('div', { class: 'hp-status' });
-  const card = el('div', { class: 'hp-task hp-in', attrs: { 'data-task': '' } }, [heading, ...buttons, status]);
-  task.options.forEach((option, n) =>
-    buttons[n]?.addEventListener('click', () => {
-      for (const button of buttons) button.disabled = true;
-      buttons[n]?.classList.add('hp-chosen');
-      buttons[n]?.append(srOnly(' (deine Wahl)'));
-      void answer(game, { taskId: task.id, optionId: option.id }, status);
-    }),
-  );
+  const { group, confirm } = answerChoice(task.options, 'hp-question', (option) => {
+    void answer(game, { taskId: task.id, optionId: option.id }, status);
+  });
+  // „Antwort bestätigen“ steht im Statusbereich und weicht dort der Rückmeldung oder einem Fehler.
+  status.append(el('div', { class: 'hp-nav' }, [confirm]));
+  const card = el('div', { class: 'hp-task hp-in', attrs: { 'data-task': '' } }, [heading, group, status]);
   game.panel.replaceChildren(card);
   focusHeading(heading);
 }

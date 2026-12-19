@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 import { DEMO, demoContent, playToCard } from './heroes.ts';
 
 test.use({ reducedMotion: 'reduce' });
+// Gewählt sieht überall gleich aus: Limette wie eine gewählte Antwort im Spiel.
+const LIME = 'rgb(226, 252, 88)';
 for (const open of [false, true]) {
   test(
     'Freiwillige Einladung ohne Übermittlung – ' + (open ? 'offenes Profil' : 'mehrere Rollen'),
@@ -35,6 +37,14 @@ for (const open of [false, true]) {
         await prompt.getByText('Heute nicht').click();
         await expect(coding.getByText('Ja, gern')).toHaveAttribute('aria-pressed', 'true');
         await expect(prompt.getByText('Heute nicht')).toHaveAttribute('aria-pressed', 'true');
+        // Hover auf der anderen Wahl sieht nicht aus wie „gewählt“.
+        const pressedBackground = await coding
+          .getByText('Ja, gern')
+          .evaluate((b) => getComputedStyle(b).backgroundColor);
+        await coding.getByText('Heute nicht').hover();
+        await expect(coding.getByText('Heute nicht')).not.toHaveCSS('background-color', pressedBackground);
+        await expect(coding.getByText('Heute nicht')).not.toHaveCSS('background-color', LIME);
+        await expect(coding.getByText('Ja, gern')).toHaveCSS('background-color', LIME);
       }
       const community = invite.getByRole('group', { name: 'Community und Mentoring' });
       await community.getByText('Ja, ich möchte mehr erfahren').click();

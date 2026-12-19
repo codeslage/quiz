@@ -97,6 +97,11 @@ test('das ganze Spiel bleibt neutral, zeigt Rückmeldungen und stellt die Discov
   const played = await playToCard(page, () => 3, {
     onTask: async (task: HeroTask) => {
       await expectNeutral(page);
+      // Jede Aufgabe gleich: nichts vorausgewählt, Bestätigen erst nach einer Wahl, Rückmeldung erst danach.
+      await expect(page.getByRole('radiogroup', { name: task.text })).toBeVisible();
+      await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Antwort bestätigen' })).toBeDisabled();
+      await expect(page.locator('[data-feedback]')).toHaveCount(0);
       const mission = await page.locator('[data-stage] h1').textContent();
       if (mission === discoveryMission.title) discovery.push(task.text);
     },
@@ -124,7 +129,9 @@ const focusAfterAnswer = (page: Page, previous: string) =>
   }, previous);
 
 // AK-37 (Grundlage, ausführlich in T-17): mit der Tastatur spielbar, Fokus springt auf die neue Aufgabe.
-test('mit der Tastatur spielbar, nach einem Praxisfall weiter mit Enter', async ({ page }) => {
+test('mit der Tastatur spielbar: Enter wählt, Enter auf „Antwort bestätigen“ sendet, nach einem Praxisfall weiter mit Enter', async ({
+  page,
+}) => {
   await page.goto(DEMO);
   await page.getByRole('button', { name: 'Ich spiele zum ersten Mal' }).focus();
   await page.keyboard.press('Enter');
@@ -133,6 +140,8 @@ test('mit der Tastatur spielbar, nach einem Praxisfall weiter mit Enter', async 
   for (let step = 0; step < 8 && !feedbackSeen; step++) {
     await expect(heading).toBeFocused();
     const before = (await heading.textContent()) ?? '';
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
     await expect.poll(() => focusAfterAnswer(page, before)).not.toBe('');

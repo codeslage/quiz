@@ -7,6 +7,19 @@ async function checkAccessibility(page: Page) {
   expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([]);
 }
 
+// Tab in die Antwortgruppe, Leertaste wählt die erste Option, Tab und Enter bestätigen.
+async function answerByKeyboard(page: Page, check: boolean) {
+  const option = page.getByRole('radio').first();
+  await page.keyboard.press('Tab');
+  await expect(option).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(option).toBeChecked();
+  if (check) await checkAccessibility(page);
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Antwort bestätigen' })).toBeFocused();
+  await page.keyboard.press('Enter');
+}
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`AI Heroes per Tastatur und ohne Bewegung bis zum Ergebnis (${colorScheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
@@ -29,9 +42,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await checkAccessibility(page);
       }
       const previous = await heading.innerText();
-      await page.keyboard.press('Tab');
-      await expect(page.locator('[data-task] button').first()).toBeFocused();
-      await page.keyboard.press('Enter');
+      await answerByKeyboard(page, step === 0);
       await expect(heading.filter({ hasNotText: previous }).or(next).or(card)).toBeVisible();
       if (await next.isVisible()) {
         await expect(next).toBeFocused();
