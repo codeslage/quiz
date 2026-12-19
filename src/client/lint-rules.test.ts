@@ -88,6 +88,8 @@ describe('Importgrenzen innerhalb von AI Heroes', () => {
   it.each([
     ['src/server/heroes/reports.ts', './contacts.ts'],
     ['src/server/heroes/contacts.ts', './reports.ts'],
+    ['src/server/heroes/groups.ts', './contacts.ts'],
+    ['src/server/heroes/contacts.ts', './groups.ts'],
   ])('meldet in %s den Import von %s (Bericht ↔ Kontakte)', async (file, source) => {
     expect(await restrictsImport(file, source)).toBe(true);
   });

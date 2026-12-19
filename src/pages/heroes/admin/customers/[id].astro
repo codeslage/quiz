@@ -1,5 +1,8 @@
 ---
 import Heroes from '../../../../layouts/Heroes.astro';
+import EditorGroups from '../../../../components/heroes/EditorGroups.astro';
+import { changeGroup, listGroups } from '../../../../server/heroes/groups.ts';
+import { flatFields } from '../../../../server/heroes/editor-form.ts';
 import EditorTask from '../../../../components/heroes/EditorTask.astro';
 import Issues from '../../../../components/heroes/EditorIssues.astro';
 import Field from '../../../../components/heroes/EditorField.astro';
@@ -7,15 +10,22 @@ import Action from '../../../../components/heroes/EditorAction.astro';
 import { roleNames } from '../../../../client/heroes/role-names.ts';
 import { phases, roles } from '../../../../domain/heroes/ruleset.ts';
 import { editCustomer, getCustomer } from '../../../../server/heroes/customers.ts';
-import { getDb } from '../../../../server/runtime.ts';
+import { getAppOrigin, getDb } from '../../../../server/runtime.ts';
 
 const id = Astro.params.id ?? '';
 const db = getDb();
 const errors = new Map<string, string[]>();
-const result =
-  Astro.request.method === 'POST'
-    ? await editCustomer(db, id, await Astro.request.formData().catch(() => new FormData()))
-    : undefined;
+const form = Astro.request.method === 'POST' ? await Astro.request.formData().catch(() => new FormData()) : undefined;
+const groupForm = form?.has('label') || form?.has('groupId');
+let groupError: string | undefined;
+if (form && groupForm) {
+  const fields = flatFields(form);
+  const action = await changeGroup(db, id, fields);
+  if (action.ok) return Astro.redirect(Astro.url.pathname + '#groups', 303);
+  Astro.response.status = action.status;
+  groupError = action.message;
+}
+const result = form && !groupForm ? await editCustomer(db, id, form) : undefined;
 if (result?.ok && result.saved) {
   const page = result.number ? '?published=' + result.number : '?saved=1';
   return Astro.redirect(Astro.url.pathname + page, 303);
@@ -34,9 +44,11 @@ const sections = new Map([
   ['tasks', 'Aufgaben'],
   ['roles', 'Rollen-Texte'],
   ['versions', 'Versionen'],
+  ['groups', 'Gruppen'],
 ]);
 const customer = await getCustomer(db, id);
 if (!customer) Astro.response.status = 404;
+const groups = customer?.versions.length ? await listGroups(db, customer.id) : [];
 const draft = result?.draft ?? customer?.draft;
 const published = customer?.versions.find((v) => String(v.number) === Astro.url.searchParams.get('published'));
 const saved = Astro.url.searchParams.get('saved') === '1';
@@ -212,6 +224,12 @@ const contexts = [
           ))}
         </ul>
       </form>
+      <EditorGroups
+        origin={getAppOrigin()}
+        groups={groups}
+        published={customer.versions.length > 0}
+        error={groupError}
+      />
     </>
   )}
 </Heroes>

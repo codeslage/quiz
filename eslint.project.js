@@ -38,9 +38,10 @@ const noHeroes = {
   regex: '(?:^|/)heroes/',
   message: 'Quiz-Module importieren nichts aus AI Heroes (Plan 02, ADR 0005).',
 };
-// AK-20: Der Bericht erreicht keine Kontaktdaten und umgekehrt.
-const noSibling = (name) => ({
-  regex: `(?:^|/)${name}(?:\\.ts)?$`,
+// AK-20: Der Bericht erreicht keine Kontaktdaten und umgekehrt. Der Bericht entsteht beim Archivieren in
+// groups.ts (Review PR-08a), deshalb gilt die Grenze für reports.ts und groups.ts.
+const noSibling = (...names) => ({
+  regex: `(?:^|/)(?:${names.join('|')})(?:\\.ts)?$`,
   message: 'Berichte und Kontakte von AI Heroes bleiben getrennt (AK-20).',
 });
 
@@ -63,8 +64,11 @@ export default [
     files: [`src/${layer}/**/heroes/**`],
     rules: restrict(layer, noQuiz),
   })),
-  { files: ['src/server/heroes/reports.ts'], rules: restrict('server', noQuiz, noSibling('contacts')) },
-  { files: ['src/server/heroes/contacts.ts'], rules: restrict('server', noQuiz, noSibling('reports')) },
+  {
+    files: ['src/server/heroes/reports.ts', 'src/server/heroes/groups.ts'],
+    rules: restrict('server', noQuiz, noSibling('contacts')),
+  },
+  { files: ['src/server/heroes/contacts.ts'], rules: restrict('server', noQuiz, noSibling('reports', 'groups')) },
   // AK-22: Inhalte nie als HTML ausgeben. `no-restricted-syntax` ist im CWK belegt, deshalb Eigenschaften.
   {
     files: ['src/**/*.ts', 'src/**/*.astro'],

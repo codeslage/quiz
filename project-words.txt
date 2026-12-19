@@ -107,3 +107,5 @@ limettengrün
 Fokusfarbe
 Verwechslungseffekt
 Umwählen
+networkidle
+pids

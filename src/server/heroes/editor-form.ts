@@ -10,13 +10,18 @@ const Intent = z.union([
 ]);
 
 // Jedes Feld kommt genau einmal vor. Keine Schlüssel aus dem Formular als Objektpfade schreiben.
-export function fieldsOf(form: FormData) {
+function fieldsOf(form: FormData) {
   const fields = new Map<string, string>();
   for (const [key, value] of form) {
     if (fields.has(key) || typeof value !== 'string' || value.includes('\0')) return undefined;
     fields.set(key, value.replaceAll('\r\n', '\n'));
   }
   return fields;
+}
+
+export function flatFields(form: FormData) {
+  const fields = fieldsOf(form);
+  return fields && Object.fromEntries(fields);
 }
 
 function readers(fields: Map<string, string>) {

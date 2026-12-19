@@ -1,0 +1,78 @@
+---
+interface Props {
+  origin: string;
+  groups: { id: string; label: string; number: number; closedAt: Date | null; playCode: string }[];
+  published: boolean;
+  error: string | undefined;
+}
+const { origin, groups, published, error } = Astro.props;
+const action = Astro.url.pathname + '#groups';
+---
+
+<h2 id="groups">Gruppen</h2>
+{error && (
+  <p role="alert" class="notice warn">
+    {error}
+  </p>
+)}
+{published ? (
+  <form method="post" action={action} class="card">
+    <p>Neue Gruppen spielen mit der neuesten veröffentlichten Version. Speichere Änderungen am Entwurf vorher.</p>
+    <label for="group-label">Name der Gruppe</label>
+    <input id="group-label" name="label" />
+    <button class="btn" type="submit">
+      Gruppe anlegen
+    </button>
+  </form>
+) : (
+  <p>Erst veröffentlichen, dann eine Gruppe anlegen.</p>
+)}
+<ul>
+  {groups.map((group) => (
+    <li class="card">
+      <strong>{group.label}</strong> · Version {group.number} · {group.closedAt ? 'archiviert' : 'offen'}{' '}
+      {!group.closedAt && (
+        <>
+          <p>
+            Spiel-Link{' '}
+            <a href={'/heroes/' + group.playCode}>
+              {origin}/heroes/{group.playCode}
+            </a>
+          </p>
+          <form method="post" action={action}>
+            <button type="submit" class="btn ghost" name="groupId" value={group.id}>
+              Link neu erzeugen
+            </button>
+            <a href={`/heroes/admin/groups/${group.id}/archive`}>Archivieren</a>
+          </form>
+        </>
+      )}
+    </li>
+  ))}
+</ul>
+<style>
+  h2 {
+    margin-top: 32px;
+  }
+  input {
+    display: block;
+    font: inherit;
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 12px;
+  }
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+  }
+  li form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+</style>

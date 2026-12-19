@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { eq } from 'drizzle-orm';
+import { and, eq, or } from 'drizzle-orm';
 import type { Db } from '../../db/client.ts';
 import { heroCustomers, heroGroups } from '../../db/schema.ts';
 import { publishContent } from './content.ts';
@@ -10,13 +10,21 @@ export const DEMO_PLAY_CODE = 'DEMOHEROES';
 export const DEMO_LABEL = 'Demo: Kieselbach Gartenmöbel GmbH (fiktiv)';
 // Fern in der Zukunft, damit der Löschlauf (AK-34) die Demo nicht entfernt.
 const DEMO_ENGAGEMENT_ENDS_ON = '2099-12-31';
+const groupLabel = 'Demo-Gruppe';
 const seedFile = new URL('../../../seed/ai-heroes-demo/content.json', import.meta.url);
 
 export async function ensureHeroesDemo(db: Db, random?: (max: number) => number): Promise<void> {
+  // Nach einem Linkwechsel darf der alte Demo-Code beim Neustart nicht wieder gültig werden.
   const [existing] = await db.orm
     .select({ id: heroGroups.id })
     .from(heroGroups)
-    .where(eq(heroGroups.playCode, DEMO_PLAY_CODE));
+    .innerJoin(heroCustomers, eq(heroCustomers.id, heroGroups.customerId))
+    .where(
+      or(
+        eq(heroGroups.playCode, DEMO_PLAY_CODE),
+        and(eq(heroCustomers.label, DEMO_LABEL), eq(heroGroups.label, groupLabel)),
+      ),
+    );
   if (existing) return;
   const draft: unknown = JSON.parse(readFileSync(seedFile, 'utf8'));
   // Alles oder nichts: Ein abgebrochener Start hinterlässt keinen Kunden ohne Gruppe.
@@ -34,7 +42,7 @@ export async function ensureHeroesDemo(db: Db, random?: (max: number) => number)
     await tx.insert(heroGroups).values({
       customerId: customer.id,
       contentVersionId: result.id,
-      label: 'Demo-Gruppe',
+      label: groupLabel,
       playCode: DEMO_PLAY_CODE,
     });
   });

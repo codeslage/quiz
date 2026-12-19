@@ -50,6 +50,12 @@ Das passiert genau einmal: Gibt es die Gruppe mit dem Demo-Code schon, ändert e
 3. Ohne JavaScript funktionieren die Formulare ebenfalls. Nur die Hinweise zur Wortzahl und zu den 48 Plätzen entfallen. Sie blockieren das Speichern nie.
 4. Unter „Versionen“ auf „Veröffentlichen“ klicken. Bei einer Ablehnung den Hinweisen zu den Feldern folgen. Für eine erfolgreiche Probe den vollständigen Demo-Entwurf verwenden. Eine erfolgreiche Veröffentlichung speichert den Formularinhalt und legt eine neue Version an. Die neueste steht oben. Bestehende Versionen und die Zuordnung der Demo-Gruppe bleiben unverändert.
 
+### Gruppen prüfen
+
+1. Im veröffentlichten Kunden unter „Gruppen“ eine eigene Testgruppe anlegen. Den Spiel-Link öffnen. Die Basisadresse kommt aus `BETTER_AUTH_URL`. Weitere Veröffentlichungen ändern die Version der Gruppe nicht.
+2. „Link neu erzeugen“ wählen. Der alte Link liefert sofort 404. Beim lokalen Demo-Kunden erkennt die App die Demo-Gruppe auch am Kunden- und Gruppennamen. Ein Neustart stellt den ursprünglichen Code nach einem Linkwechsel nicht wieder her.
+3. Nur für die eigene Testgruppe „Archivieren“ wählen. Erst die exakte Eingabe „Teilnahmeschluss“ und „Endgültig archivieren“ schließen die Teilnahme unwiderruflich. Dabei entsteht ein Abschlussbericht und die Zähler werden gelöscht. Danach liefert auch der neue Link 404. Die Redaktion zeigt keine Zwischenstände. Berichtsanzeige und Freigabe folgen in Schritt 8b.
+
 ## 6. Schema ändern
 
 Nach einer Änderung an `src/db/schema.ts`:

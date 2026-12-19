@@ -54,7 +54,8 @@ src/
 │  ├─ groups.ts            # Gruppen, Link neu erzeugen, Archivieren, Löschen (AK-30, AK-31)
 │  ├─ play.ts              # Schritt nachrechnen, Abschluss zählen (AK-24, AK-33)
 │  ├─ burst.ts             # Meldeschwelle im Speicher (AK-24)
-│  ├─ reports.ts           # Bericht erzeugen, prüfen, freigeben, abrufen (AK-21–AK-25)
+│  ├─ groups.ts            # Gruppen, Linkwechsel, Archivieren mit Erzeugen des Berichts (AK-25, AK-29, AK-30)
+│  ├─ reports.ts           # Bericht prüfen, freigeben, abrufen (AK-21–AK-25)
 │  ├─ contacts.ts          # Kontaktanfragen, Weitergaben, Widerruf, Löschen (AK-18–AK-20, AK-34)
 │  ├─ retention.ts         # Löschlauf (AK-34)
 │  └─ demo.ts              # Beispiel-Kunde, -Inhaltsstand, -Gruppe beim lokalen Start (AK-36)
@@ -65,7 +66,7 @@ src/
 seed/ai-heroes-demo/       # content.json (fiktiver Kunde), reference-profiles.json, README (Herkunft)
 ```
 
-Richtungen wie in Plan 01, geprüft per `eslint.project.js`. Neu kommt hinzu: Dateien unter `**/heroes/**` importieren keine Quiz-Module (`domain/content`, `scoring`, `aggregate`, `submission`, `server/quizzes`, `groups`, `runs`, `compare`). Quiz-Dateien importieren nichts aus `**/heroes/**`. `server/heroes/reports.ts` importiert `contacts.ts` nicht, und umgekehrt (AK-20). Die Redaktion besteht aus Astro-Seiten mit HTML-Formularen, die der Server prüft. Anlegen, Bearbeiten, Speichern und Veröffentlichen funktionieren ohne Browser-Skript. Nur die laufenden Wort- und Platzhinweise nutzen `client/heroes/editor-hints.ts` mit `textContent`. Formulare gehen nur an dieselbe Herkunft (`security.checkOrigin` von Astro, Standard im Server-Modus).
+Richtungen wie in Plan 01, geprüft per `eslint.project.js`. Neu kommt hinzu: Dateien unter `**/heroes/**` importieren keine Quiz-Module (`domain/content`, `scoring`, `aggregate`, `submission`, `server/quizzes`, `groups`, `runs`, `compare`). Quiz-Dateien importieren nichts aus `**/heroes/**`. `server/heroes/reports.ts` und `groups.ts` (dort entsteht der Bericht) importieren `contacts.ts` nicht, und umgekehrt (AK-20). Die Redaktion besteht aus Astro-Seiten mit HTML-Formularen, die der Server prüft. Anlegen, Bearbeiten, Speichern und Veröffentlichen funktionieren ohne Browser-Skript. Nur die laufenden Wort- und Platzhinweise nutzen `client/heroes/editor-hints.ts` mit `textContent`. Formulare gehen nur an dieselbe Herkunft (`security.checkOrigin` von Astro, Standard im Server-Modus).
 
 ## Datenmodell & Schnittstellen
 
@@ -159,9 +160,9 @@ Eingabe sind die Antworten je Aufgabe, die Reihenfolge spielt keine Rolle (AK-16
 - **Abschluss:** Der Client sperrt die Eingabe sofort beim Absenden und wiederholt den letzten Schritt auch bei Zeitüberschreitung nicht automatisch. Fehlt die Antwort auf den Abschluss, zeigt die Seite „Wir konnten den Abschluss nicht bestätigen. Du kannst dein Ergebnis ohne erneute Wertung abrufen.“ Der einzige erneute Abruf sendet die Antworten als Wiederholung und erhöht keine Berichtszähler. Ein E2E-Test prüft Doppelklick, Antwortverlust und erneuten Abruf. Endet der Ablauf, rechnet der Server die Card. Hat die Person beim Start „Ich spiele zum ersten Mal“ gewählt und ist die Gruppe offen (Sperre `FOR UPDATE`), erhöht er in einer Transaktion 24 Zellen (8 Rollen × 3 Dimensionen, Discovery-Stufe) und die Gesamtzahl. Jeder Abschluss, auch eine Wiederholung, zählt in `burst.ts`. Abschlüsse sind je IP über `RATE_LIMIT_GROUP` begrenzt.
 - **Bericht** (`report.ts`, beim Archivieren):
   - Unter 10 gewerteten Erstspielen steht nur „noch zu wenige Teilnahmen“, ohne Anzahl (AK-22).
-  - Sonst je Rolle und Dimension die Anteile der Stufen 0–3. Felder mit weniger als 5 Personen werden unterdrückt. Solange mindestens ein Feld unterdrückt ist und die unterdrückten Felder einer Zeile zusammen weniger als 5 Personen umfassen, wird zusätzlich das nächstkleinere sichtbare Feld unterdrückt. Beispiele: 9 und 1 → beide unterdrückt; 10, 0, 0, 0 → Zeile unterdrückt.
+  - Sonst je Rolle und Dimension die Anteile der Stufen 0–3 an der Zeilensumme. Fehlende Zellen zählen als 0. Felder mit 1–4 Personen werden unterdrückt. Umfassen die unterdrückten Felder zusammen eine bis vier Personen, wird zusätzlich das kleinste sichtbare Feld mit Personen unterdrückt, bei Gleichstand die niedrigere Stufe. Bleibt genau eine sichtbare Stufe mit Personen, wird die ganze Zeile unterdrückt. Ansonsten bleiben leere Felder als 0 sichtbar. Beispiele: 9 und 1 → beide unterdrückt, 10, 0, 0, 0 → Zeile unterdrückt.
   - Prozentwerte werden auf 5 gerundet, bei Gleichstand aufwärts (AK-23).
-  - Dazu kommen die Anzahl und der Hinweis zu Selbstauskünften (AK-24).
+  - Der Bericht enthält die Anzahl der gewerteten Erstspiele. Die Bestätigungsseite und in Schritt 8b die Berichtsanzeige weisen darauf hin, dass Selbstauskünfte Mehrfachzählungen nicht ausschließen (AK-24).
   - Filter, Teilgruppen und Zeitfenster gibt es nicht. Summen über Gruppen hinweg auch nicht.
 - **Freigabe:** Ist `release_blocked` gesetzt, muss das Beratungsteam erst „geprüft“ bestätigen. Bei der Freigabe entsteht der Token, nur sein Hash wird gespeichert. `/heroes/r/<token>` antwortet bei unbekanntem Token und vor der Freigabe gleich mit 404 und sendet `Referrer-Policy: no-referrer` (AK-25).
 
@@ -252,7 +253,11 @@ Das Formular unter `/heroes/admin/customers/<id>` überträgt den ganzen Entwurf
 
 **Modellwahl** – Astra 6.3 für Berichte und Freigabe, Sonnet 5.5 für vorgegebene Berichtstests.
 
-Gruppen anlegen (an den neuesten Inhaltsstand gebunden), Link anzeigen und neu erzeugen, Archivieren mit Bestätigung des Teilnahmeschlusses, die den Bericht erzeugt und die Zähler löscht. Bericht ansehen, Prüfung bei Sperre, Freigabe mit Token, Management-Seite, endgültiges Löschen mit Bestätigungsseite. → AK-21, AK-22, AK-23, AK-24 (Bericht), AK-25, AK-30, AK-31
+**8a – Gruppen und Berichtserstellung.** In der Kundenredaktion legt das Team Gruppen an, sieht den Spiel-Link und kann ihn ersetzen. Der Spiel-Link nutzt die Basisadresse aus `BETTER_AUTH_URL`. Die Kundensperre beim Anlegen ordnet die Versionswahl gegenüber gleichzeitigen Veröffentlichungen. Der Inhaltsstand bleibt beim Linkwechsel fest. Auch die lokale Demo behält einen geänderten Link beim Neustart.
+
+Unter `/heroes/admin/groups/<id>/archive` bestätigt das Team den endgültigen Teilnahmeschluss mit „Teilnahmeschluss“. Ein bedingtes `UPDATE` sperrt die offene Gruppe und setzt `closed_at`. Dieselbe Transaktion erzeugt den Bericht und löscht Zähler und Gesamtzahl. Wartende Abschlüsse, Linkwechsel und erneutes Archivieren finden danach keine offene Gruppe mehr. → AK-21 bis AK-25, AK-29, AK-30
+
+**8b – Anzeige und Freigabe.** Bericht ansehen, Prüfung bei Sperre, Freigabe mit Token, Management-Seite, endgültiges Löschen mit Bestätigungsseite. → AK-20 bis AK-25, AK-31
 
 ### Schritt 9 – Löschfristen
 
@@ -294,7 +299,7 @@ Drei Ebenen wie in Plan 01: **Unit** (`*.test.ts`), **Integration** gegen Postgr
 | AK-18 | Integration + E2E        | `contacts.int.test.ts`: Zusatzfeld (z. B. `answers`, `card`) → 400; Datensatz ohne Gruppe und Inhaltsstand; Rolle nur bei eigener Auswahl; E2E-Formular                                                                    |
 | AK-19 | Integration + E2E        | `contacts.int.test.ts`: Weitergabe ohne Zustimmung bzw. nach Widerruf abgelehnt; nach Widerruf „informiert“ Pflicht; E2E: Hinweis vor dem Absenden                                                                         |
 | AK-20 | Integration              | `access.int.test.ts`: Kontakte ohne Sitzung, mit Quiz-Admin-Sitzung und mit Berichts-Token nicht erreichbar; Bericht enthält keine Kontaktdaten                                                                            |
-| AK-21 | Integration + E2E        | `reports.int.test.ts`: nur Discovery-Zellen und Anzahl, keine Hero-Einstufungen; `e2e/heroes-report.spec.ts`                                                                                                               |
+| AK-21 | Unit + Integration + E2E | `report.test.ts`, `reports.int.test.ts`: nur Discovery-Zellen und Anzahl, keine Hero-Einstufungen; `e2e/heroes-report.spec.ts`                                                                                             |
 | AK-22 | Unit + Integration + E2E | `e2e/heroes-report.spec.ts`, `report.test.ts`, `reports.int.test.ts`: 9 Erstspiele → nur Hinweis, keine Zahl; 10 → Bericht mit Anzahl und Zellschutz                                                                       |
 | AK-23 | Unit + Integration       | `report.test.ts` (5/5/5/5 vollständig sichtbar, 9/1, 10/0/0/0, Rundung 12,5 → 15) und `reports.int.test.ts`; Bericht-Endpunkt nimmt keine Filterparameter an                                                               |
 | AK-24 | Unit + Integration       | `play.int.test.ts`: 4 Erstspiele + 6 Wiederholungen → keine Freigabe; `burst.test.ts` mit Uhr: 50 in einer Minute → Sperre, Zähler verfällt; Hinweistext                                                                   |
@@ -303,7 +308,7 @@ Drei Ebenen wie in Plan 01: **Unit** (`*.test.ts`), **Integration** gegen Postgr
 | AK-27 | E2E                      | `e2e/heroes-redaktion*.spec.ts`: Aufgabe mit Phase, Rolle und Dimension anlegen; Entwurf nicht spielbar                                                                                                                    |
 | AK-28 | Unit + Integration       | `content.test.ts` je Regel 1–6; `content.int.test.ts`: Veröffentlichen lehnt mit Pfad und Grund ab                                                                                                                         |
 | AK-29 | Integration              | `content.int.test.ts`: Version 2 neu, Version 1 unverändert; `groups.int.test.ts`: Gruppe bleibt nach Linkwechsel und neuer Version bei Version 1                                                                          |
-| AK-30 | E2E                      | `e2e/heroes-admin.spec.ts`: anlegen, Link neu (alter → 404), Archivieren nur mit Bestätigung, danach kein Spiel, kein Linkwechsel, keine Reaktivierung                                                                     |
+| AK-30 | Integration + E2E        | `groups.int.test.ts`, `e2e/heroes-gruppen-acceptance.spec.ts`: anlegen, Link neu (alter → 404), Archivieren nur mit Bestätigung, danach kein Spiel, kein Linkwechsel, keine Reaktivierung                                  |
 | AK-31 | Integration + E2E        | `groups.int.test.ts`: Löschen ohne bzw. mit falscher Bestätigung abgelehnt, Kaskade; E2E-Bestätigungsseite zeigt Betroffenes                                                                                               |
 | AK-32 | Integration + E2E        | je Grenze (step, contact, admin-Formulare) ungültig → 400, nichts gespeichert; `e2e/heroes-xss.spec.ts` und `e2e/heroes-redaktion-fields.spec.ts` mit Schadcode in allen Inhaltsfeldern                                    |
 | AK-33 | Integration + E2E        | `schema.test.ts` (verbotene Spalten); `play.int.test.ts`: nach P-Spiel mit seltener Kombination nur Zellen und Anzahl in der DB, kein Treffer über alle Tabellen, kein Log; E2E: keine Cookies, kein Storage               |

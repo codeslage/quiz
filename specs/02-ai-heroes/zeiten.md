@@ -48,6 +48,7 @@ Methode:
 | T-25/26       | Arbeit    | 2026-12-19 06:40 | 2026-12-19 06:53 | 0:13  | Opus-Agent statt Astra, Abnahmetests grün                                                                  |
 | T-25/26       | Arbeit    | 2026-12-19 06:53 | 2026-12-19 07:05 | 0:12  | Review PR-06, Korrekturen (Sonnet), unabhängige Prüfung der Abnahmetests (Sonnet), Doku                    |
 | T-16, T-27–30 | Arbeit    | 2026-12-19 07:17 | 2026-12-19 08:12 | 0:55  | Antwortablauf (PR #39) und Redaktion (Schritt 7) parallel; Zeit nur einmal gezählt, nicht je Task trennbar |
+| T-31–33       | Arbeit    | 2026-12-19 08:12 | 2026-12-19 08:42 | 0:30  | Vertrag, Abnahmetests (Sonnet), Umsetzung (Astra), Review (Opus), Grenze reports/groups ↔ contacts         |
 
 ## Summen
 
@@ -85,3 +86,4 @@ Für T-14 bis T-16 fehlen genaue Startzeiten nach dem Sitzungswechsel.
 Nicht gemessen: Wartezeit auf die Entscheidung zu Push und PRs sowie Push und Öffnen von #31–#33 (zwischen 19:44 und 20:33, Uhr nicht abgelesen).
 | T-25/26 | 0:25 | 0:00 | 0:25 |
 | T-16, T-27–30 | 0:55 | 0:00 | 0:55 |
+| T-31–33 | 0:30 | 0:00 | 0:30 |
