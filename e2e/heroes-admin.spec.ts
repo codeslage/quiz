@@ -166,6 +166,8 @@ test('AK-32 HTML im Namen und im Empfänger bleibt in Liste und Detail reiner Te
 
   await page.getByLabel('Empfänger').fill(marker);
   await page.getByRole('button', { name: 'Weitergabe erfassen' }).click();
+  // Erst das Ergebnis der Formular-Navigation abwarten, dann neu laden (sonst trifft reload eine laufende Navigation).
+  await expect(page.getByText(marker, { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText(marker, { exact: true })).toBeVisible();
   await expectTextOnly(page);

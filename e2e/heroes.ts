@@ -44,6 +44,12 @@ async function focusMovesOn(page: Page, previous: string): Promise<void> {
     .toBe(true);
 }
 
+// Wählt eine Option und bestätigt sie. Die Auswahl allein sendet nichts, erst „Antwort bestätigen“.
+export async function chooseAnswer(page: Page, optionText: string): Promise<void> {
+  await page.getByRole('radio', { name: optionText, exact: true }).click();
+  await page.getByRole('button', { name: 'Antwort bestätigen', exact: true }).click();
+}
+
 export interface PlayHooks {
   // vor der Antwort, mit der angezeigten Aufgabe
   onTask?: (task: HeroTask) => Promise<void>;
@@ -65,7 +71,7 @@ export async function playToCard(page: Page, choose: (task: HeroTask) => Level, 
     const level = choose(task);
     const option = task.options.find((o) => o.level === level);
     if (!option) throw new Error(`Aufgabe ${task.id}: keine Option mit der gewünschten Stufe`);
-    await page.getByRole('button', { name: option.text, exact: true }).click();
+    await chooseAnswer(page, option.text);
     if (task.dimension === 'competence') {
       await expect(page.locator('[data-feedback]')).toBeVisible();
       await hooks.onFeedback?.(task);

@@ -54,10 +54,11 @@ test('AK-32: HTML in allen Inhaltsfeldern bleibt im Spiel reiner Text', async ({
       const text = await heading.innerText();
       const task = content.tasks.find((t) => t.text === text);
       if (!task) throw new Error(`Unerwartete Aufgabe: ${text}`);
-      const buttons = page.locator('[data-task] button');
-      await expect(buttons).toContainText(task.options.map(() => marker));
+      const options = page.locator('[data-task] [role=radio]');
+      await expect(options).toContainText(task.options.map(() => marker));
       await checkRendering(page);
-      await buttons.first().click();
+      await options.first().click();
+      await page.getByRole('button', { name: 'Antwort bestätigen', exact: true }).click();
       if (task.feedback) {
         const feedback = page.locator('[data-feedback]');
         await expect(feedback).toContainText(task.feedback.better);

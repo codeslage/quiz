@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { demoContent } from './heroes.ts';
+import { chooseAnswer, demoContent } from './heroes.ts';
 import { firstPlays, withHeroGroup } from './heroes-db.ts';
 
 test.use({ reducedMotion: 'reduce' });
@@ -46,15 +46,15 @@ async function doubleClickFinish(page: Page) {
     const text = await heading.innerText();
     const task = demoContent.tasks.find((t) => t.text === text)!;
     const option = task.options.find((o) => o.level === 0)!;
-    const button = page.getByRole('button', { name: option.text, exact: true });
     if (i === 32) {
-      await button.evaluate((b: HTMLButtonElement) => {
+      await page.getByRole('radio', { name: option.text, exact: true }).click();
+      await page.getByRole('button', { name: 'Antwort bestätigen' }).evaluate((b: HTMLButtonElement) => {
         b.click();
         b.click();
       });
       break;
     }
-    await button.click();
+    await chooseAnswer(page, option.text);
     if (task.dimension === 'competence') await page.getByRole('button', { name: 'Weiter', exact: true }).click();
     await expect(heading).not.toHaveText(text);
   }
