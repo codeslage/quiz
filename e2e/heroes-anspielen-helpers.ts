@@ -167,6 +167,8 @@ export async function saveLink(page: Page): Promise<string> {
 export async function expectInvalidStart(page: Page): Promise<void> {
   await expect(page.locator('[role="alert"]').filter({ hasText: INVALID_STATE })).toBeVisible();
   await expect(page.getByRole('button', { name: START })).toBeVisible();
+  // Der Fortsetzen-Hinweis gehört nur zu einem gültigen Stand.
+  await expect(page.getByText(RESUME_NOTICE)).toHaveCount(0);
 }
 
 export async function expectResumedAt(page: Page, heading: string, n: number): Promise<void> {
@@ -174,4 +176,32 @@ export async function expectResumedAt(page: Page, heading: string, n: number): P
   await expect(page.getByRole('button', { name: START })).toHaveCount(0);
   const mission = missionNumber(findTask(heading));
   await expect(page.locator('[data-progress]')).toHaveText(`Frage ${n} · Mission ${mission} von 3`);
+}
+
+export const RESUME_NOTICE = 'Du setzt ein gespeichertes Spiel fort.';
+export const RETURNING = 'Ich habe schon einmal gespielt';
+
+// Öffnet den Weiterspiel-Link in einer neuen Seite und prüft die Erstspiel-Frage vor der Wahl.
+// Gesammelt werden die JSON-Bodies aller Step-Requests dieser Seite, damit der Test die gewählte Erstspiel-Angabe prüfen kann.
+export async function openResumeLink(
+  context: BrowserContext,
+  link: string,
+): Promise<{ page: Page; stepBodies: unknown[] }> {
+  const page = await context.newPage();
+  const stepBodies: unknown[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/heroes/step') stepBodies.push(request.postDataJSON());
+  });
+  await page.goto(link);
+  await expect(page.getByText(RESUME_NOTICE)).toBeVisible();
+  await expect(page.getByRole('button', { name: START })).toBeVisible();
+  await expect(page.getByRole('button', { name: RETURNING })).toBeVisible();
+  await expect(page.locator('[data-task] h2')).toHaveCount(0);
+  return { page, stepBodies };
+}
+
+// Jede Step-Anfrage nach dem Fortsetzen trägt die gewählte Erstspiel-Angabe; ohne Anfrage wäre die Prüfung wertlos.
+export function expectFirstPlaySent(stepBodies: unknown[], firstPlay: boolean): void {
+  expect(stepBodies.length).toBeGreaterThan(0);
+  for (const body of stepBodies) expect(body).toMatchObject({ firstPlay });
 }

@@ -2,15 +2,18 @@ import { test, expect, type Page } from '@playwright/test';
 import { DEMO, playToCard } from './heroes.ts';
 import {
   INVITATION,
+  RETURNING,
   START,
   boxOf,
   currentHeading,
   escapeRegExp,
   expectInvalidStart,
+  expectFirstPlaySent,
   expectNoLeak,
   expectResumedAt,
   finishAndReadCard,
   manipulate,
+  openResumeLink,
   playUntil,
   recordRequests,
   roleRule,
@@ -112,13 +115,27 @@ test('AK-39: Weiterspiel-Link setzt in neuer Seite bei Frage 6 fort und ergibt d
   await playUntil(page, roleRule, { stopAt: 6 });
   const heading = await currentHeading(page);
   const link = await saveLink(page);
-  const resumed = await context.newPage();
-  await resumed.goto(link);
+  const { page: resumed, stepBodies } = await openResumeLink(context, link);
+  await resumed.getByRole('button', { name: RETURNING }).click();
   await expectResumedAt(resumed, heading, 6);
   const cardResumed = await finishAndReadCard(resumed, 6);
   const cardOriginal = await finishAndReadCard(page, 6);
   expect(cardResumed).toBe(cardOriginal);
+  expectFirstPlaySent(stepBodies, false);
   expectNoLeak(seen, standOf(link));
+});
+
+test('AK-39 Fortsetzen mit „Ich spiele zum ersten Mal“ sendet firstPlay true', async ({ page, context }) => {
+  await startFirstGame(page);
+  await playUntil(page, roleRule, { stopAt: 6 });
+  const heading = await currentHeading(page);
+  const link = await saveLink(page);
+  const { page: resumed, stepBodies } = await openResumeLink(context, link);
+  await resumed.getByRole('button', { name: START }).click();
+  await expectResumedAt(resumed, heading, 6);
+  // Erst das Durchspielen löst sicher Step-Anfragen aus.
+  await finishAndReadCard(resumed, 6);
+  expectFirstPlaySent(stepBodies, true);
 });
 
 test('AK-40: Fertig zeigt Dank mit Fokus, behält die Hero Card und sendet nichts', async ({ page, context }) => {
