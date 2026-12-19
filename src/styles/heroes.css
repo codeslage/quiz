@@ -1,0 +1,313 @@
+/* Spielseite von AI Heroes nach dem Entwurf docs/ai-heroes.html: lila Bühne mit Rasterpunkten, Limetten-Akzent,
+   kräftige kursive Überschrift, Optionen mit Buchstaben. Nur Systemschriften, keine externen Ressourcen.
+   Gilt nur innerhalb von .hp, damit die Redaktion beim Grundstil aus quiz.css bleibt. */
+.hp {
+  --hp-bg: #f6f3ff;
+  --hp-fg: #20193b;
+  --hp-mut: #574e70;
+  --hp-card: #fff;
+  --hp-line: #c9c0e4;
+  --hp-ink: #211538;
+  --hp-acc: #4524a9;
+  --hp-acc-soft: #ece6ff;
+  --hp-lime: #e2fc58;
+  --hp-bad: #a1302a;
+  --hp-bad-soft: #fbe4e1;
+  --hp-focus: #4524a9;
+  color: var(--hp-fg);
+}
+@media (prefers-color-scheme: dark) {
+  .hp {
+    --hp-bg: #130e24;
+    --hp-fg: #f1edff;
+    --hp-mut: #bdb3dd;
+    --hp-card: #1e1736;
+    --hp-line: #4a3f70;
+    --hp-ink: #0b0717;
+    --hp-acc: #c9b8ff;
+    --hp-acc-soft: #2f2556;
+    --hp-bad: #ff9d92;
+    --hp-bad-soft: #3d2124;
+    --hp-focus: #e2fc58;
+  }
+}
+body:has(.hp) {
+  background: var(--hp-bg, #f6f3ff);
+}
+@media (prefers-color-scheme: dark) {
+  body:has(.hp) {
+    background: #130e24;
+  }
+}
+main:has(.hp) {
+  max-width: 740px;
+  padding: 16px 16px 64px;
+}
+.hp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hp-brand {
+  font-weight: 900;
+  font-style: italic;
+  font-size: 1.3rem;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+.hp small,
+.hp-tag {
+  font:
+    700 0.72rem ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hp small {
+  color: var(--hp-mut);
+}
+
+/* Bühne: Mission bzw. Story */
+.hp-stage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(#ffffff25 1px, transparent 1.5px) 0 0 / 7px 7px,
+    linear-gradient(115deg, #4920b9, #7444ee);
+  color: #fff;
+  border: 2px solid var(--hp-ink);
+  border-radius: 20px;
+  margin: 14px 0 22px;
+  padding: 24px;
+  box-shadow: 0 5px 0 var(--hp-ink);
+}
+.hp-tag {
+  display: inline-block;
+  background: var(--hp-lime);
+  color: #211538;
+  padding: 6px 9px;
+  margin: 0;
+  transform: rotate(-3deg);
+}
+.hp-stage h1 {
+  font:
+    italic 900 clamp(1.6rem, 6vw, 2.7rem) / 1 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  max-width: 66%;
+  margin: 18px 0 12px;
+  overflow-wrap: anywhere;
+}
+.hp-stage p[data-intro] {
+  max-width: 61%;
+  margin: 0;
+  font-size: 0.95rem;
+}
+.hp-stage svg {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 34%;
+  max-width: none;
+  margin: 0;
+  transform: translateY(-50%) rotate(9deg);
+}
+
+/* Panel: Hinweis, Aufgabe, Rückmeldung */
+.hp-box,
+.hp-task,
+.hp-first {
+  background: var(--hp-card);
+  border: 1.5px solid var(--hp-line);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.hp-box p:last-child,
+.hp-first p:last-child {
+  margin-bottom: 0;
+}
+.hp a {
+  color: var(--hp-acc);
+}
+.hp h2 {
+  font:
+    700 1.3rem/1.25 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  letter-spacing: -0.01em;
+  margin: 0 0 14px;
+}
+.hp h2[tabindex='-1']:focus {
+  outline: none;
+}
+.hp h2[tabindex='-1']:focus-visible {
+  outline: 3px dashed var(--hp-focus);
+  outline-offset: 4px;
+}
+.hp-mut {
+  color: var(--hp-mut);
+}
+.hp-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 6px 0;
+  padding: 11px;
+  text-align: left;
+  font-weight: 550;
+  background: var(--hp-card);
+  color: var(--hp-fg);
+  border: 1.5px solid var(--hp-line);
+  border-radius: 13px;
+}
+.hp-key {
+  flex: none;
+  min-width: 2em;
+  text-align: center;
+  font-weight: 700;
+  background: var(--hp-acc-soft);
+  color: var(--hp-acc);
+  padding: 5px 8px;
+  border-radius: 8px;
+}
+.hp-opt:not(:disabled):hover,
+.hp-opt:focus-visible,
+.hp-opt.hp-chosen {
+  background: var(--hp-lime);
+  color: #211538;
+  border-color: #211538;
+  box-shadow: 0 3px 0 #211538;
+}
+.hp-opt:not(:disabled):hover .hp-key,
+.hp-opt:focus-visible .hp-key,
+.hp-opt.hp-chosen .hp-key {
+  background: #211538;
+  color: var(--hp-lime);
+}
+.hp-opt:disabled {
+  cursor: default;
+}
+.hp-opt:disabled:not(.hp-chosen) {
+  border-style: dashed;
+}
+.hp-btn {
+  font-weight: 700;
+  background: var(--hp-acc);
+  color: var(--hp-card);
+  border: 2px solid var(--hp-ink);
+  border-radius: 12px;
+  padding: 11px 20px;
+  margin: 6px 8px 0 0;
+  box-shadow: 0 3px 0 var(--hp-ink);
+}
+.hp-btn.hp-ghost {
+  background: var(--hp-card);
+  color: var(--hp-fg);
+  border-color: var(--hp-line);
+  box-shadow: none;
+}
+.hp-btn:not(:disabled):hover {
+  background: var(--hp-lime);
+  color: #211538;
+  border-color: #211538;
+}
+.hp-btn:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+.hp-opt:focus-visible,
+.hp-btn:focus-visible,
+.hp a:focus-visible {
+  outline: 3px solid var(--hp-focus);
+  outline-offset: 3px;
+}
+.hp-feedback {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-left: 5px solid var(--hp-acc);
+  border-radius: 10px;
+  background: var(--hp-acc-soft);
+}
+.hp-feedback p {
+  margin: 0 0 8px;
+}
+.hp-feedback p:last-child {
+  margin-bottom: 0;
+}
+.hp-feedback b {
+  color: var(--hp-acc);
+}
+.hp-nav {
+  display: flex;
+  justify-content: flex-end;
+}
+.hp-error {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--hp-bad-soft);
+  color: var(--hp-bad);
+  font-weight: 600;
+}
+.hp [aria-busy='true'] .hp-status::after {
+  content: 'Einen Moment …';
+  display: block;
+  margin-top: 10px;
+  color: var(--hp-mut);
+}
+
+/* Bewegung: kurzes Einblenden neuer Inhalte, abgeschaltet bei reduzierter Bewegung (AK-37). */
+.hp-in {
+  animation: hp-in 0.28s ease-out;
+}
+@keyframes hp-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp-in {
+    animation: none;
+  }
+}
+
+@media (max-width: 500px) {
+  .hp-stage {
+    padding: 16px;
+  }
+  .hp-stage h1 {
+    max-width: 70%;
+  }
+  .hp-stage p[data-intro] {
+    max-width: 100%;
+    font-size: 0.9rem;
+  }
+  .hp-stage svg {
+    top: 18%;
+    width: 30%;
+  }
+  .hp-box,
+  .hp-task,
+  .hp-first {
+    padding: 16px;
+  }
+  .hp-btn {
+    width: 100%;
+    margin-right: 0;
+  }
+}

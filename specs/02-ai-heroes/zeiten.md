@@ -38,6 +38,10 @@ Methode:
 | T-13    | Arbeit    | 2026-12-18 20:49 | 2026-12-18 20:55 | 0:06  | Opus-Agent statt Astra                                                                               |
 | T-09–13 | Arbeit    | 2026-12-18 20:55 | 2026-12-18 21:00 | 0:05  | Review PR-2 und Befunde eingearbeitet, Docker-Build geprüft                                          |
 
+| T-17 | Arbeit | 2026-12-18 22:12 | 2026-12-18 22:15 | 0:03 | Sicherheit und Tastaturtests |
+
+| T-14–17 | Arbeit | 2026-12-18 22:15 | 2026-12-18 22:18 | 0:03 | Review, Korrekturen und Nachprüfung durch Astra wegen Opus-Limit |
+
 ## Summen
 
 | Was     | Arbeit | Wartezeit | Gesamt |
@@ -61,5 +65,9 @@ Methode:
 | T-11    | 0:06   | 0:00      | 0:06   |
 | T-13    | 0:06   | 0:00      | 0:06   |
 | T-09–13 | 0:05   | 0:00      | 0:05   |
+| T-17    | 0:03   | 0:00      | 0:03   |
+| T-14–17 | 0:03   | 0:00      | 0:03   |
+
+Für T-14 bis T-16 fehlen genaue Startzeiten nach dem Sitzungswechsel.
 
 Nicht gemessen: Wartezeit auf die Entscheidung zu Push und PRs sowie Push und Öffnen von #31–#33 (zwischen 19:44 und 20:33, Uhr nicht abgelesen).
