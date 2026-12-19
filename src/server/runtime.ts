@@ -10,12 +10,12 @@ import {
 } from './config.ts';
 import { createRateLimiter } from './rate-limit.ts';
 
-// Eine Datenbankverbindung je Prozess (ADR 0004: eine Instanz), erst beim ersten Bedarf angelegt.
-let db: Db | undefined;
+// Startskript und Astro-Bundle laden dieses Modul getrennt und teilen sich so einen Pool je Prozess.
+const runtime = globalThis as typeof globalThis & { quizDb?: Db };
 
 export function getDb(): Db {
-  db ??= createDb(loadConfig(process.env).databaseUrl);
-  return db;
+  runtime.quizDb ??= createDb(loadConfig(process.env).databaseUrl);
+  return runtime.quizDb;
 }
 
 export function getPublicConfig(): PublicConfig {

@@ -1,6 +1,6 @@
 # Runbook: Quiz lokal starten
 
-> Stand: 2026-12-18 · Bezug: `specs/01-quiz/plan.md` (Schritt 1, AK-25), `specs/02-ai-heroes/plan.md` (Schritt 2, AK-36), ADR 0001, ADR 0003; in `codeslage/werkstatt`: ADR 0009 (dev = lokal), ADR 0010 (Docker Desktop)
+> Stand: 2026-12-19 · Bezug: `specs/01-quiz/plan.md` (Schritt 1, AK-25), `specs/02-ai-heroes/plan.md` (Schritte 2 und 9, AK-36 und AK-34), ADR 0001, ADR 0003, ADR 0004; in `codeslage/werkstatt`: ADR 0009 (dev = lokal), ADR 0010 (Docker Desktop)
 > Wer: der Inhaber oder eine Claude-Sitzung, im Checkout von `codeslage/quiz`
 
 ## 1. Voraussetzungen
@@ -55,6 +55,12 @@ Das passiert genau einmal: Gibt es die Gruppe mit dem Demo-Code schon, ändert e
 1. Im veröffentlichten Kunden unter „Gruppen“ eine eigene Testgruppe anlegen. Den Spiel-Link öffnen. Die Basisadresse kommt aus `BETTER_AUTH_URL`. Weitere Veröffentlichungen ändern die Version der Gruppe nicht.
 2. „Link neu erzeugen“ wählen. Der alte Link liefert sofort 404. Beim lokalen Demo-Kunden erkennt die App die Demo-Gruppe auch am Kunden- und Gruppennamen. Ein Neustart stellt den ursprünglichen Code nach einem Linkwechsel nicht wieder her.
 3. Nur für die eigene Testgruppe „Archivieren“ wählen. Erst die exakte Eingabe „Teilnahmeschluss“ und „Endgültig archivieren“ schließen die Teilnahme unwiderruflich. Dabei entsteht ein Abschlussbericht und die Zähler werden gelöscht. Danach liefert auch der neue Link 404. Die Redaktion zeigt keine Zwischenstände. Berichtsanzeige und Freigabe folgen in Schritt 8b.
+
+### Löschlauf für AI Heroes prüfen
+
+Nach den Migrationen und der optionalen Demo-Einrichtung startet der Server den Löschlauf für alle Kunden. Er läuft sofort und dann alle 24 Stunden. Sobald das Beratungsende nach Berliner Zeit vergangen ist, löscht er offene und archivierte Gruppen samt Zählern, Gesamtzahlen und Berichten. Kunden und Inhaltsstände bleiben erhalten. Unabhängig davon löscht er Kontaktanfragen samt Weitergaben, wenn der letzte Kontakt mehr als zwölf Monate zurückliegt.
+
+`docker compose logs app` zeigt je erfolgreichem Lauf eine Zeile `heroes retention` mit der Anzahl gelöschter Gruppen (`groups`) und Kontaktanfragen (`contacts`), auch wenn beide null sind. Bei `heroes retention failed` die Fehlermeldung prüfen. Der Server läuft weiter und versucht es zum nächsten Termin erneut.
 
 ## 6. Schema ändern
 
