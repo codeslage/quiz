@@ -45,6 +45,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
       if (await card.isVisible()) break;
     }
     expect(checkedFeedback).toBe(true);
-    await expect(card.getByRole('heading').first()).toBeFocused();
+    await expect(card.getByRole('heading', { level: 2, name: 'Deine Hero Card' })).toBeFocused();
+    await expect(card).toHaveCSS('animation-name', 'none');
+    await checkAccessibility(page);
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Hero Card drucken' })).toBeFocused();
+    await page.evaluate(() => {
+      window.print = () => document.body.setAttribute('data-printed', '');
+    });
+    await page.keyboard.press('Enter');
+    await expect(page.locator('body')).toHaveAttribute('data-printed', '');
   });
 }

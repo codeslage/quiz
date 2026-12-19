@@ -1,3 +1,4 @@
+import { renderCard } from './card.ts';
 import type { HeroCard } from '../../domain/heroes/card.ts';
 import { roles } from '../../domain/heroes/ruleset.ts';
 import { el, srOnly } from '../dom.ts';
@@ -68,6 +69,7 @@ function isProfile(profile: Record<string, unknown>): boolean {
       (entry: unknown) =>
         isInterest(entry) &&
         hasText(entry.nextStep) &&
+        hasText(entry.offer) &&
         (entry.competence === 'bestätigt' || entry.competence === 'im Aufbau') &&
         hasText(entry.experience) &&
         ['noch nie', 'ein- oder zweimal', 'ab und zu', 'regelmäßig'].includes(entry.experience),
@@ -193,12 +195,12 @@ function showStep(game: Game, body: StepBody): void {
   else showCard(game, body.card);
 }
 
-// Übergabe an die Anzeige der Hero Card; Reveal und Inhalt der Card folgen mit T-18 (client/heroes/card.ts).
 function showCard(game: Game, card: HeroCard): void {
-  const heading = el('h2', { attrs: { tabindex: '-1' } }, ['Deine Hero Card']);
-  game.panel.replaceChildren(
-    el('section', { class: 'hp-task hp-in', attrs: { 'data-hero-card': '' } }, [heading, el('p', {}, [card.notice])]),
-  );
+  game.stage.tag.textContent = 'AI Heroes';
+  game.stage.title.textContent = 'Dein Profil';
+  game.stage.intro.textContent = 'Du entscheidest, was du als Nächstes ausprobieren möchtest.';
+  const { section, heading } = renderCard(card);
+  game.panel.replaceChildren(section);
   focusHeading(heading);
 }
 

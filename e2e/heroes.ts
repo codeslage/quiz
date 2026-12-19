@@ -62,7 +62,8 @@ export async function playToCard(page: Page, choose: (task: HeroTask) => Level, 
     const task = taskByText(text);
     played.push(task);
     await hooks.onTask?.(task);
-    const option = task.options.find((o) => o.level === choose(task));
+    const level = choose(task);
+    const option = task.options.find((o) => o.level === level);
     if (!option) throw new Error(`Aufgabe ${task.id}: keine Option mit der gewünschten Stufe`);
     await page.getByRole('button', { name: option.text, exact: true }).click();
     if (task.dimension === 'competence') {

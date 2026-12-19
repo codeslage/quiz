@@ -311,3 +311,74 @@ main:has(.hp) {
     margin-right: 0;
   }
 }
+
+/* Hero Card: gleichwertige Rollen, auch wenn mehrere auf eine Seite passen. */
+.hc-entry {
+  border: 1px solid var(--hp-line);
+  border-inline-start: 5px solid var(--hp-acc);
+  border-radius: 12px;
+  padding: clamp(12px, 3vw, 22px);
+  margin: 16px 0;
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+}
+.hc-entry h3,
+.hc-entry h4,
+.hc-entry p {
+  margin: 0;
+}
+.hc-entry h3 {
+  color: var(--hp-acc);
+  font: italic 850 clamp(1.35rem, 5vw, 2rem)/1.15 system-ui;
+  letter-spacing: -0.035em;
+}
+.hc-entry dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 8px;
+  margin: 18px 0;
+}
+.hc-entry dl div {
+  background: var(--hp-acc-soft);
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+.hc-entry dt,
+.hc-label {
+  color: var(--hp-acc);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.hc-entry dd {
+  margin: 0;
+  font-weight: 750;
+}
+.hc-entry .hc-label {
+  margin: 4px 0 10px;
+}
+@media print {
+  body:has(.hc),
+  .hp:has(.hc) {
+    --hp-fg: black;
+    --hp-card: white;
+    --hp-mut: #333;
+    --hp-acc: #321873;
+    --hp-line: #aaa;
+    background: white;
+    color: black;
+  }
+  .hp:has(.hc) .hp-stage,
+  .hp:has(.hc) .hp-top,
+  .hp-panel:has(.hc) > :not(.hc),
+  .hc button {
+    display: none;
+  }
+  .hp .hc {
+    border: 0;
+    padding: 0;
+    animation: none;
+  }
+  .hp .hc h2:focus-visible {
+    outline: none;
+  }
+}
