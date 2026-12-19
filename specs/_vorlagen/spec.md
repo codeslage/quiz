@@ -3,7 +3,7 @@
 > Status: **Entwurf** | Geklärt | Freigegeben | Umgesetzt
 > Stand: JJJJ-MM-TT
 > Bezug: `CONSTITUTION.md` (vX.Y.Z), weitere Specs …
-> SDD-Stufe: 1 Specify · 2 Clarify
+> SDD-Stufe: 1 Specify
 
 <!-- Nur WAS und WARUM. Keine Technik – die gehört in plan.md. -->
 
@@ -25,26 +25,11 @@ Was soll erreicht werden und warum?
 
 ## Constitution-Check
 
-| Artikel                          | Bewertung | Anmerkung |
-| -------------------------------- | --------- | --------- |
-| I Spec zuerst                    |           |           |
-| II Tests beweisen die Spec       |           |           |
-| III Kleine Schritte              |           |           |
-| IV Fragen statt raten            |           |           |
-| V Keine zerstörerischen Aktionen |           |           |
-| VI Secrets nie ins Repo          |           |           |
-| VII Sicher als Standard          |           |           |
-| VIII Datenschutz & EU            |           |           |
-| IX Mensch im Loop                |           |           |
-| X Reproduzierbar                 |           |           |
-| XI Einfach vor vollständig       |           |           |
-| XII Offen dokumentieren          |           |           |
-| XIII Wiederverwendbar            |           |           |
-| XIV Messen statt schätzen        |           |           |
-| XV Kein unnötiger Code           |           |           |
-| XVI Fehler sind sichtbar         |           |           |
+Nur die Artikel nennen, die das Vorhaben berührt; nicht genannte gelten als nicht berührt. ⚠️ nur mit Begründung.
 
-Bewertung: ✅ erfüllt · ⚠️ Abweichung (mit Begründung) · – nicht relevant
+| Artikel       | Bewertung | Anmerkung |
+| ------------- | --------- | --------- |
+| I Spec zuerst | ✅        |           |
 
 ## Risiken
 
