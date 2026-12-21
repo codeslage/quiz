@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatLogLine } from './log.ts';
+import { errorKind, formatLogLine } from './log.ts';
+
+it('gibt nur den Postgres-Code oder die Fehlerklasse ohne Abfrageparameter aus', () => {
+  const cause = Object.assign(new Error('admin@example.org'), { code: '23505' });
+  expect(errorKind(new Error('params: admin@example.org', { cause }))).toBe('23505');
+  expect(errorKind(new TypeError('admin@example.org'))).toBe('TypeError');
+  expect(errorKind({ code: 'admin@example.org' })).toBe('unknown');
+});
 
 describe('formatLogLine', () => {
   it('schreibt eine JSON-Zeile mit Stufe, Nachricht und Feldern', () => {

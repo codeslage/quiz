@@ -93,4 +93,7 @@ jobs:
 
       - name: E2E gegen die mit Compose gestartete Plattform
         run: pnpm test:e2e
+
+      - name: Beide Anmeldeformulare mit lokalem Testpasswort prüfen
+        run: E2E_LOCAL_LOGIN_PASSWORD=$(openssl rand -hex 16) pnpm exec playwright test local-login
       # cwk:project:end

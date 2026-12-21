@@ -1,0 +1,189 @@
+---
+import Heroes from '../../../../layouts/Heroes.astro';
+import { roleNames } from '../../../../client/heroes/role-names.ts';
+import { wishNames } from '../../../../client/heroes/wish-names.ts';
+import type { Role } from '../../../../domain/heroes/ruleset.ts';
+import type { Wish } from '../../../../domain/heroes/requests.ts';
+import { applyContactAction, getContact } from '../../../../server/heroes/contacts.ts';
+import { getDb } from '../../../../server/runtime.ts';
+
+// Detail einer Kontaktanfrage für das Beratungsteam (AK-19, AK-20, AK-26, AK-34; ADR 0008): Weitergabe erfassen nur
+// mit Zustimmung und ohne Widerruf, Widerruf, „Empfänger informiert“ je früherer Weitergabe, Löschen auf Wunsch mit
+// Bestätigung. Formulare gehen an diese Seite; der Server prüft sie (contacts.ts) und leitet bei Erfolg weiter.
+const id = Astro.params.id ?? '';
+const db = getDb();
+let error: string | undefined;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData().catch(() => new FormData());
+  const result = await applyContactAction(db, id, Object.fromEntries(form));
+  if (result.ok) return Astro.redirect(result.deleted ? '/heroes/admin/contacts' : Astro.url.pathname, 303);
+  error = result.error;
+  Astro.response.status = result.status;
+}
+const contact = await getContact(db, id);
+if (!contact) Astro.response.status = 404;
+const confirmDelete = Astro.url.searchParams.get('confirm') === 'delete';
+const canShare = contact?.consentShare === true && contact.shareRevokedAt === null;
+const date = (value: Date) => value.toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' });
+const list = (values: string[], names: Record<string, string>) =>
+  values.length === 0 ? 'keine Angabe' : values.map((v) => names[v] ?? v).join(', ');
+const wishText = contact ? list(contact.wishes, wishNames satisfies Record<Wish, string>) : '';
+const roleText = contact ? list(contact.roles, roleNames satisfies Record<Role, string>) : '';
+---
+
+<Heroes>
+  <p>
+    <a href="/heroes/admin/contacts">Zu den Kontaktanfragen</a>
+  </p>
+  {error && (
+    <p class="card notice warn" role="alert">
+      {error}
+    </p>
+  )}
+  {!contact ? (
+    <>
+      <h1>Kontakt nicht gefunden</h1>
+      <p>Diesen Kontakt gibt es nicht oder nicht mehr.</p>
+    </>
+  ) : (
+    <>
+      <h1>{contact.name}</h1>
+      <dl>
+        <dt>E-Mail</dt>
+        <dd>{contact.email}</dd>
+        <dt>Kunde</dt>
+        <dd>{contact.customer}</dd>
+        <dt>Eingang</dt>
+        <dd>{date(contact.createdAt)}</dd>
+        <dt>Wünsche</dt>
+        <dd>{wishText}</dd>
+        <dt>Selbst gewählte Rollen</dt>
+        <dd>{roleText}</dd>
+      </dl>
+
+      <h2>Weitergabe</h2>
+      {!contact.consentShare && <p>Keine Zustimmung zur Weitergabe. Die Anfrage bleibt beim Beratungsteam.</p>}
+      {contact.shareRevokedAt && (
+        <p>
+          Zustimmung widerrufen am {date(contact.shareRevokedAt)}. Keine weitere Weitergabe; frühere Empfänger
+          informieren und hier vermerken.
+        </p>
+      )}
+      {contact.shares.length > 0 && (
+        <ul class="shares">
+          {contact.shares.map((share) => (
+            <li>
+              <strong>{share.recipient}</strong>
+              <span class="mut"> · weitergegeben am {date(share.sharedAt)}</span>
+              {share.revocationNotifiedAt && (
+                <span class="mut"> · über den Widerruf informiert am {date(share.revocationNotifiedAt)}</span>
+              )}
+              {share.noticeDue && (
+                <form method="post">
+                  <input type="hidden" name="intent" value="informed" />
+                  <input type="hidden" name="shareId" value={share.id} />
+                  <button class="btn ghost" type="submit">
+                    Empfänger informiert
+                  </button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {canShare && (
+        <>
+          <form method="post">
+            <input type="hidden" name="intent" value="share" />
+            <p>
+              <label for="recipient">Empfänger</label>
+              <input id="recipient" name="recipient" required maxlength="120" aria-describedby="recipient-hint" />
+            </p>
+            <p class="mut" id="recipient-hint">
+              Als Funktion, z. B. Teamleitung oder Bereichsleitung.
+            </p>
+            <button class="btn" type="submit">
+              Weitergabe erfassen
+            </button>
+          </form>
+          <form method="post">
+            <input type="hidden" name="intent" value="revoke" />
+            <button class="btn ghost" type="submit">
+              Zustimmung widerrufen
+            </button>
+          </form>
+        </>
+      )}
+
+      <h2>Löschen auf Wunsch</h2>
+      {confirmDelete ? (
+        contact.deleteBlock ? (
+          <section class="card notice warn" aria-labelledby="confirm-delete">
+            <h3 id="confirm-delete">Löschen noch nicht möglich</h3>
+            <p>
+              {contact.deleteBlock === 'revoke'
+                ? 'Die Zustimmung zur Weitergabe besteht noch. Zuerst den Widerruf erfassen und danach die Empfänger informieren.'
+                : 'Zuerst alle Empfänger über den Widerruf informieren und das hier vermerken.'}
+            </p>
+            <ul>
+              {contact.shares
+                .filter((share) => share.revocationNotifiedAt === null)
+                .map((share) => (
+                  <li>{share.recipient}</li>
+                ))}
+            </ul>
+            <a href={Astro.url.pathname}>Zurück</a>
+          </section>
+        ) : (
+          <section class="card notice warn" aria-labelledby="confirm-delete">
+            <h3 id="confirm-delete">Kontakt endgültig löschen?</h3>
+            <p>
+              Gelöscht werden die Kontaktanfrage und {contact.shares.length} erfasste Weitergabe(n). Das lässt sich
+              nicht rückgängig machen.
+            </p>
+            <form method="post">
+              <input type="hidden" name="intent" value="delete" />
+              <button class="btn" type="submit">
+                Endgültig löschen
+              </button>
+              <a href={Astro.url.pathname}>Abbrechen</a>
+            </form>
+          </section>
+        )
+      ) : (
+        <form method="get">
+          <input type="hidden" name="confirm" value="delete" />
+          <button class="btn ghost" type="submit">
+            Kontakt löschen
+          </button>
+        </form>
+      )}
+    </>
+  )}
+</Heroes>
+
+<style>
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    margin: 0;
+  }
+  .shares li {
+    margin-bottom: 8px;
+  }
+  label {
+    display: block;
+    font-weight: 700;
+  }
+  input:not([type='hidden']) {
+    font: inherit;
+    padding: 8px 10px;
+    width: min(100%, 28rem);
+  }
+</style>

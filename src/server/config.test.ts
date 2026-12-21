@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadAuthConfig, loadConfig, loadHeroesConfig, loadPublicConfig } from './config.ts';
+import { loadAuthConfig, loadBurstLimit, loadConfig, loadHeroesConfig, loadPublicConfig } from './config.ts';
 
 describe('loadConfig', () => {
   it('liest eine gültige Umgebung', () => {
@@ -55,6 +55,15 @@ describe('loadPublicConfig: Rate-Limit', () => {
   });
 });
 
+const rejectedLoginUrls = [
+  'https://quiz.example.org',
+  'http://localhost.example.org',
+  'http://127.0.0.1@example.org',
+  'http://127.0.0.2',
+  'http://[::1]',
+  'http://localhost.',
+];
+
 describe('loadAuthConfig', () => {
   const env = {
     BETTER_AUTH_SECRET: 'x'.repeat(32),
@@ -74,6 +83,30 @@ describe('loadAuthConfig', () => {
     });
   });
 
+  it.each(['localhost', '127.0.0.1'])('erlaubt zwölf Zeichen auf %s', (host) => {
+    const password = 'x'.repeat(12);
+    expect(
+      loadAuthConfig({ ...env, BETTER_AUTH_URL: `http://${host}:3100`, LOCAL_LOGIN_PASSWORD: password })
+        .localLoginPassword,
+    ).toBe(password);
+  });
+
+  it.each(rejectedLoginUrls)('bricht den Start mit lokalem Passwort auf %s ohne Preisgabe des Passworts ab', (url) => {
+    const load = () => loadAuthConfig({ ...env, BETTER_AUTH_URL: url, LOCAL_LOGIN_PASSWORD: 'nur-zum-testen' });
+    expect(load).toThrow(/LOCAL_LOGIN_PASSWORD/);
+    expect(load).toThrow(expect.objectContaining({ message: expect.not.stringContaining('nur-zum-testen') }));
+  });
+
+  it('lehnt elf Zeichen ab', () => {
+    expect(() => loadAuthConfig({ ...env, LOCAL_LOGIN_PASSWORD: 'x'.repeat(11) })).toThrow(/LOCAL_LOGIN_PASSWORD/);
+  });
+
+  it('lässt den Passwort-Login bei leerer oder fehlender Einstellung auch außerhalb von localhost aus', () => {
+    const remote = { ...env, BETTER_AUTH_URL: 'https://quiz.example.org' };
+    expect(loadAuthConfig(remote).localLoginPassword).toBeUndefined();
+    expect(loadAuthConfig({ ...remote, LOCAL_LOGIN_PASSWORD: '' }).localLoginPassword).toBeUndefined();
+  });
+
   it('nennt fehlende oder ungültige Werte mit Namen, ohne Werte', () => {
     expect(() => loadAuthConfig({ ...env, BETTER_AUTH_SECRET: 'kurz' })).toThrow(/BETTER_AUTH_SECRET/);
     expect(() => loadAuthConfig({ ...env, ADMIN_EMAILS: 'keine-adresse' })).toThrow(/ADMIN_EMAILS/);
@@ -91,6 +124,18 @@ describe('loadHeroesConfig', () => {
       teamEmails: ['team@example.com', 'zweite@example.org'],
       demo: false,
     });
+  });
+
+  it('liest die Meldeschwelle für Abschlüsse je Fenster', () => {
+    expect(loadBurstLimit({})).toBe(50);
+    expect(loadBurstLimit({ HEROES_BURST_LIMIT: '20' })).toBe(20);
+    expect(loadBurstLimit({ HEROES_BURST_LIMIT: '1' })).toBe(1);
+  });
+
+  it('lehnt eine ungültige Meldeschwelle ab, statt sie zu reparieren', () => {
+    for (const value of ['0', '-5', '2.5', 'viele', '', '100001']) {
+      expect(() => loadBurstLimit({ HEROES_BURST_LIMIT: value })).toThrow(/HEROES_BURST_LIMIT/);
+    }
   });
 
   it('liest HEROES_DEMO nur als true oder false', () => {

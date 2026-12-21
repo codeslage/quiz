@@ -10,12 +10,12 @@ import {
 } from './config.ts';
 import { createRateLimiter } from './rate-limit.ts';
 
-// Eine Datenbankverbindung je Prozess (ADR 0004: eine Instanz), erst beim ersten Bedarf angelegt.
-let db: Db | undefined;
+// Startskript und Astro-Bundle laden dieses Modul getrennt und teilen sich so einen Pool je Prozess.
+const runtime = globalThis as typeof globalThis & { quizDb?: Db };
 
 export function getDb(): Db {
-  db ??= createDb(loadConfig(process.env).databaseUrl);
-  return db;
+  runtime.quizDb ??= createDb(loadConfig(process.env).databaseUrl);
+  return runtime.quizDb;
 }
 
 export function getPublicConfig(): PublicConfig {
@@ -23,17 +23,17 @@ export function getPublicConfig(): PublicConfig {
 }
 
 const HOUR_MS = 60 * 60 * 1000;
-type LinkKind = 'public' | 'group';
+type LinkKind = 'public' | 'group' | 'heroes' | 'save' | 'resume';
 const limiters = new Map<LinkKind, ReturnType<typeof createRateLimiter>>();
 
-// Je Prozess ein Rate-Limit für öffentliche Links und eines mit höherer Grenze für Gruppen-Links, damit ein
+// Getrennte Zähler für öffentliche Links, Quiz-Gruppen und AI Heroes (auch Speichern und Fortsetzen je separat), damit ein
 // Workshop hinter einer gemeinsamen Firmen-IP nicht abgewiesen wird (AK-20, ADR 0004).
 export function getRateLimiter(kind: LinkKind) {
   let limiter = limiters.get(kind);
   if (!limiter) {
     const config = getPublicConfig();
     limiter = createRateLimiter({
-      limit: kind === 'group' ? config.rateLimitGroup : config.rateLimitPublic,
+      limit: kind === 'public' ? config.rateLimitPublic : config.rateLimitGroup,
       windowMs: HOUR_MS,
     });
     limiters.set(kind, limiter);
@@ -45,6 +45,11 @@ let auth: Auth | undefined;
 
 function getAuthConfig(): AuthConfig {
   return loadAuthConfig(process.env);
+}
+
+// Feste Adresse für Einladungslinks, unabhängig vom Host-Header der Anfrage.
+export function getAppOrigin() {
+  return new URL(getAuthConfig().baseUrl).origin;
 }
 
 // Better Auth je Prozess einmal (ADR 0002); legt Konten aus ADMIN_EMAILS und HEROES_TEAM_EMAILS an (ADR 0005).

@@ -1,0 +1,92 @@
+---
+import Heroes from '../../layouts/Heroes.astro';
+import { playStory } from '../../server/heroes/play.ts';
+import { getDb, getPublicConfig } from '../../server/runtime.ts';
+import '../../styles/heroes.css';
+
+// Start und Spiel über den Einladungslink (AK-1, AK-24): Story, Hinweis, Erstspiel-Frage; das Spiel selbst läuft in
+// client/heroes/play.ts. Unbekannt, ungültig oder geschlossen → dieselbe 404, ohne Anmeldung in jedem Fall.
+const code = Astro.params.code ?? '';
+const story = await playStory(getDb(), code);
+const { privacyUrl } = getPublicConfig();
+if (!story) Astro.response.status = 404;
+---
+
+<Heroes>
+  <div class="hp" data-heroes-play={story ? code : undefined}>
+    <header class="hp-top">
+      <span class="hp-brand">AI Heroes</span>
+      <small>Orientierung, keine Beurteilung</small>
+    </header>
+    <section class="hp-stage" data-stage>
+      <div aria-live="polite">
+        <p class="hp-tag" data-tag>
+          {story ? 'Deine Einladung' : 'Hoppla'}
+        </p>
+        <h1 data-title>{story ? story.title : 'Spiel-Link nicht gefunden'}</h1>
+        <p data-intro>{story ? story.intro : 'Diesen Spiel-Link gibt es nicht oder nicht mehr.'}</p>
+      </div>
+      <svg viewBox="0 0 260 240" aria-hidden="true" focusable="false">
+        <path
+          fill="#fcb7e1"
+          d="M22 30l68 34L116 2l23 58 87-48-33 74 66 8-47 41 38 63-75-18-39 59-24-54-97 42 39-77L0 123l58-24z"
+        ></path>
+        <g stroke="#191332" stroke-width="6" stroke-linejoin="round">
+          <path fill="#ff603a" d="M95 147Q66 139 15 205l42-4 4 22 70-35z"></path>
+          <rect x="91" y="136" width="93" height="77" rx="33" fill="#faf6ff"></rect>
+          <path fill="#e2fc58" d="M115 154h46l-31 45 4-25h-17l17-20z"></path>
+          <path d="M130 67V37"></path>
+          <circle cx="130" cy="33" r="11" fill="#e2fc58"></circle>
+          <rect x="49" y="60" width="163" height="90" rx="39" fill="#faf6ff"></rect>
+          <rect x="64" y="78" width="134" height="57" rx="27" fill="#211538"></rect>
+          <path
+            stroke="#e2fc58"
+            stroke-linecap="round"
+            stroke-width="9"
+            fill="none"
+            d="M89 110l10-12 10 12m41 0 10-12 10 12"
+          ></path>
+          <path fill="#fff" d="M180 169q0-22 19-17l6-18q7-13 15 0l-1 16q24-2 14 25l-8 12q-23 13-45-18z"></path>
+        </g>
+      </svg>
+    </section>
+    {story && (
+      <div class="hp-panel" data-panel>
+        <div class="hp-box" data-privacy>
+          <p>{story.notice}</p>
+          <p>
+            <b>Was gespeichert wird:</b> Deine einzelnen Antworten und deine Hero Card speichern wir nicht – außer du
+            wählst „Stand speichern“; dann nur bis zum Abschluss, höchstens 7 Tage, ohne Bezug zu dir oder deiner
+            Gruppe. Spielst du zum ersten Mal, zählt dein Abschluss nur in den Gesamtzahlen deiner Gruppe. Kein Name,
+            keine E-Mail-Adresse, keine IP-Adresse, keine Cookies.
+          </p>
+          <p>
+            <b>Wer was sieht:</b> Deine Hero Card siehst nur du. Das Management erhält nach Prüfung durch das
+            Beratungsteam nur zusammengefasste Zahlen der ganzen Gruppe, erst ab zehn Teilnahmen.
+          </p>
+          <p>
+            <b>Wie lange:</b> Zum Teilnahmeschluss werden die Gesamtzahlen zu einem Bericht zusammengefasst; er wird mit
+            dem Ende der Beratung gelöscht.
+          </p>
+          <p>
+            Mehr dazu in der <a href={privacyUrl}>Datenschutzerklärung</a>.
+          </p>
+        </div>
+        <div class="hp-first" role="group" aria-labelledby="hp-first-question">
+          <h2 id="hp-first-question">Spielst du zum ersten Mal?</h2>
+          <p class="hp-mut">Nur erste Spiele zählen in die Gesamtzahlen. Wiederholen kannst du, so oft du möchtest.</p>
+          <button class="hp-btn" type="button" data-first-play="true">
+            Ich spiele zum ersten Mal
+          </button>
+          <button class="hp-btn hp-ghost" type="button" data-first-play="false">
+            Ich habe schon einmal gespielt
+          </button>
+        </div>
+      </div>
+    )}
+  </div>
+</Heroes>
+
+<script>
+  import '../../client/heroes/play.ts';
+</script>

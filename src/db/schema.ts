@@ -126,7 +126,7 @@ export const authVerification = pgTable('auth_verification', {
 });
 
 // AI Heroes (Spec 02, Plan „Tabellen“, ADR 0007 und 0008). Gespeichert werden nur Kunden, Inhaltsstände, Gruppen,
-// Zähler und Berichte, getrennt davon Kontaktanfragen. Einzelspiele, Antworten und Hero Cards nie (AK-33).
+// Zähler und Berichte, getrennt davon Kontaktanfragen. Keine dauerhaften Einzelspiele oder Hero Cards (AK-33).
 // Gelöscht wird über die Gruppe per Kaskade (Zähler, Gesamtzahl, Bericht; AK-31) und über den Kontakt (Weitergaben).
 // Kunden und Inhaltsstände löschen nichts mit: Was beim Kunden mitgeht, entscheidet der Löschlauf (AK-34).
 export const heroCustomers = pgTable('hero_customers', {
@@ -150,6 +150,18 @@ export const heroContentVersions = pgTable(
     publishedAt: timestamp('published_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [unique('hero_content_versions_customer_number').on(table.customerId, table.number)],
+);
+
+// Einzige Ausnahme für Einzelantworten: freiwillig und befristet, ohne Gruppenbezug (ADR 0010).
+export const heroSavedGames = pgTable(
+  'hero_saved_games',
+  {
+    codeHash: text('code_hash').primaryKey(),
+    rotation: integer('rotation').notNull(),
+    answers: jsonb('answers').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [check('hero_saved_games_rotation', sql`${table.rotation} between 0 and 7`)],
 );
 
 export const heroGroups = pgTable('hero_groups', {

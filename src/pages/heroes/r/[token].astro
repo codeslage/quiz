@@ -1,0 +1,14 @@
+---
+import { roleNames } from '../../../client/heroes/role-names.ts';
+import Report from '../../../components/heroes/Report.astro';
+import Heroes from '../../../layouts/Heroes.astro';
+import { managementReport } from '../../../server/heroes/reports.ts';
+import { getDb } from '../../../server/runtime.ts';
+
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+Astro.response.headers.set('Cache-Control', 'no-store');
+const report = await managementReport(getDb(), Astro);
+if (!report) Astro.response.status = 404;
+---
+
+<Heroes>{report ? <Report {...report} roleNames={roleNames} /> : <h1>Bericht nicht gefunden</h1>}</Heroes>

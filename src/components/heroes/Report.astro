@@ -1,0 +1,99 @@
+---
+import type { buildReport } from '../../domain/heroes/report.ts';
+import { roles, type Role } from '../../domain/heroes/ruleset.ts';
+
+interface Props {
+  label: string;
+  content: ReturnType<typeof buildReport>;
+  roleNames: Record<Role, string>;
+}
+const { label, content, roleNames } = Astro.props;
+const headings = { interest: 'Interesse', experience: 'Erfahrung', competence: 'Kompetenz' };
+---
+
+<h1>Abschlussbericht für {label}</h1>
+<p>Selbstauskünfte schließen Mehrfachzählungen nicht aus.</p>
+{content.kind === 'too-few' ? (
+  <p>noch zu wenige Teilnahmen</p>
+) : (
+  <p>
+    <strong>{content.firstPlays} gewertete Erstspiele</strong>
+  </p>
+)}
+<slot />
+{content.kind === 'report' && (
+  <>
+    <p class="mut">
+      Die Anteile sind auf fünf Prozentpunkte gerundet. Ein Strich (–) schützt vor Rückschlüssen auf Einzelne.
+    </p>
+    {roles.map((role) => (
+      <div class="card">
+        <table>
+          <caption>{roleNames[role]}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Bereich</th>
+              {[0, 1, 2, 3].map((level) => (
+                <th scope="col">Stufe {level}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {content.rows
+              .filter((row) => row.role === role)
+              .map((row) => (
+                <tr>
+                  <th scope="row">{headings[row.dimension]}</th>
+                  {row.shares.map((share) => (
+                    <td>{share === null ? '–' : share + ' %'}</td>
+                  ))}
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+  </>
+)}
+<style>
+  h1 {
+    overflow-wrap: anywhere;
+  }
+  .card {
+    margin-bottom: 16px;
+    overflow-x: auto;
+    padding: 14px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  caption {
+    text-align: left;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  th,
+  td {
+    padding: 8px 4px;
+    text-align: right;
+  }
+  tbody tr {
+    border-top: 1px solid var(--line);
+  }
+  th:first-child {
+    text-align: left;
+  }
+  td {
+    white-space: nowrap;
+  }
+  @media (max-width: 480px) {
+    table {
+      font-size: 0.875rem;
+    }
+    .card {
+      padding: 8px;
+    }
+  }
+</style>

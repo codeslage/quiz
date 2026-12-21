@@ -1,4 +1,6 @@
 ---
+import LocalLogin from '../../../components/LocalLogin.astro';
+import { getAuth } from '../../../server/runtime.ts';
 import Heroes from '../../../layouts/Heroes.astro';
 
 // Anmeldung für die Redaktion von AI Heroes (AK-26, ADR 0005). `unable_to_create_user` heißt, das Konto steht in
@@ -25,6 +27,7 @@ const message =
       Mit Google anmelden
     </button>
   </p>
+  {getAuth().options.emailAndPassword.enabled && <LocalLogin />}
 </Heroes>
 
 <script>

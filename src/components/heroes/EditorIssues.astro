@@ -1,0 +1,16 @@
+---
+interface Props {
+  errors: Map<string, string[]>;
+  path: string;
+}
+const { errors, path } = Astro.props;
+const messages = errors.get(path);
+---
+
+{messages && (
+  <ul class="card notice warn" role="alert">
+    {messages.map((message) => (
+      <li>{message}</li>
+    ))}
+  </ul>
+)}

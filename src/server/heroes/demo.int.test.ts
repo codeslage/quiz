@@ -6,6 +6,7 @@ import { heroContentVersions, heroCustomers, heroGroups } from '../../db/schema.
 import { HeroDraft, HeroPublishable, type HeroContent } from '../../domain/heroes/content.ts';
 import { ruleset } from '../../domain/heroes/ruleset.ts';
 import { loadConfig } from '../config.ts';
+import { changeGroup } from './groups.ts';
 import { DEMO_LABEL, DEMO_PLAY_CODE, ensureHeroesDemo } from './demo.ts';
 
 // T-13, AK-36: HEROES_DEMO legt beim Start Demo-Kunde, Inhaltsstand und Gruppe an, auch bei mehreren Starts genau
@@ -111,4 +112,13 @@ describe('Demo-Modus', () => {
     const seedPositions = seed.tasks.map((t) => t.options.findIndex((o) => o.level === 3));
     expect(content.tasks.map((t) => t.options.findIndex((o) => o.level === 3))).not.toEqual(seedPositions);
   });
+});
+
+it('AK-30, AK-36: nach Linkwechsel erzeugt der nächste Start keinen zweiten Demo-Zugang', async () => {
+  await ensureHeroesDemo(db);
+  const [demo] = await db.orm.select().from(heroGroups).where(eq(heroGroups.playCode, DEMO_PLAY_CODE));
+  expect(await changeGroup(db, demo!.customerId, { groupId: demo!.id })).toMatchObject({ ok: true });
+  await ensureHeroesDemo(db);
+  expect(await db.orm.select().from(heroGroups).where(eq(heroGroups.playCode, DEMO_PLAY_CODE))).toEqual([]);
+  expect(await db.orm.select().from(heroCustomers).where(eq(heroCustomers.label, DEMO_LABEL))).toHaveLength(1);
 });

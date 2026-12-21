@@ -6,6 +6,7 @@ import { authUser } from '../../db/schema.ts';
 import { checkAccess, type Access } from '../access.ts';
 import { createAuth } from '../auth.ts';
 import { loadConfig } from '../config.ts';
+import { archivedGroup, release } from './test-report.ts';
 
 // AK-26, ADR 0005: Redaktion und Aktionen von AI Heroes nur mit Sitzung des Beratungsteams; die Quiz-Admin-Wege
 // prüfen weiter nur ADMIN_EMAILS (AK-35). Konten und Sitzungen entstehen direkt über Better Auth bzw. in der DB.
@@ -68,7 +69,13 @@ describe('Anlegen von Konten', () => {
   });
 });
 
-const heroesPages = ['/heroes/admin', '/heroes/admin/customers'];
+// Kontaktwege (T-26, AK-20): Liste und Detail einer Kontaktanfrage nur für das Beratungsteam.
+const contactPages = ['/heroes/admin/contacts', '/heroes/admin/contacts/00000000-0000-4000-8000-000000000000'];
+const customerPages = ['/heroes/admin/customers', '/heroes/admin/customers/00000000-0000-4000-8000-000000000000'];
+const groupPages = ['archive', 'report', 'delete'].map(
+  (action) => '/heroes/admin/groups/00000000-0000-4000-8000-000000000000/' + action,
+);
+const heroesPages = ['/heroes/admin', ...customerPages, ...contactPages, ...groupPages];
 const heroesApi = ['/api/heroes/admin', '/api/heroes/admin/customers'];
 const quizPages = ['/admin', '/admin/quizzes'];
 const quizApi = ['/api/admin/quizzes'];
@@ -149,7 +156,7 @@ describe('Zugang je Weg mit Quiz-Admin- bzw. Team-Sitzung', () => {
 });
 
 describe('Offene Wege', () => {
-  it.each(['/heroes/admin/login', '/admin/login', '/heroes/demo', '/api/heroes/step'])(
+  it.each(['/heroes/admin/login', '/admin/login', '/heroes/demo', '/api/heroes/step', '/api/heroes/contact'])(
     'braucht für %s keine Sitzung und lädt nichts',
     async (path) => {
       const load = () => {
@@ -158,4 +165,17 @@ describe('Offene Wege', () => {
       expect(await checkAccess(path, new Headers(), load)).toEqual({ kind: 'open' });
     },
   );
+});
+
+it('AK-20: ein gültiger Berichts-Token öffnet weder Kontaktliste noch Detailseite', async () => {
+  const token = await release(db, await archivedGroup(db));
+  const headers = new Headers({ authorization: 'Bearer ' + token, cookie: 'better-auth.session_token=' + token });
+  for (const path of contactPages) {
+    expect(await check(path, headers)).toEqual({
+      kind: 'denied',
+      area: 'heroes',
+      status: 302,
+      location: '/heroes/admin/login',
+    });
+  }
 });

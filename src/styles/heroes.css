@@ -1,0 +1,506 @@
+/* Spielseite von AI Heroes nach dem Entwurf docs/ai-heroes.html: lila Bühne mit Rasterpunkten, Limetten-Akzent,
+   kräftige kursive Überschrift, Optionen mit Buchstaben. Nur Systemschriften, keine externen Ressourcen.
+   Gilt nur innerhalb von .hp, damit die Redaktion beim Grundstil aus quiz.css bleibt. */
+.hp {
+  --hp-bg: #f6f3ff;
+  --hp-fg: #20193b;
+  --hp-mut: #574e70;
+  --hp-card: #fff;
+  --hp-line: #c9c0e4;
+  --hp-ink: #211538;
+  --hp-acc: #4524a9;
+  --hp-acc-soft: #ece6ff;
+  --hp-lime: #e2fc58;
+  --hp-bad: #a1302a;
+  --hp-bad-soft: #fbe4e1;
+  --hp-focus: #4524a9;
+  color: var(--hp-fg);
+}
+@media (prefers-color-scheme: dark) {
+  .hp {
+    --hp-bg: #130e24;
+    --hp-fg: #f1edff;
+    --hp-mut: #bdb3dd;
+    --hp-card: #1e1736;
+    --hp-line: #4a3f70;
+    --hp-ink: #0b0717;
+    --hp-acc: #c9b8ff;
+    --hp-acc-soft: #2f2556;
+    --hp-bad: #ff9d92;
+    --hp-bad-soft: #3d2124;
+    /* Nicht Limette: die Farbe bleibt allein der Auswahl vorbehalten (Review Sol). */
+    --hp-focus: #7fe3ff;
+  }
+}
+body:has(.hp) {
+  background: var(--hp-bg, #f6f3ff);
+}
+@media (prefers-color-scheme: dark) {
+  body:has(.hp) {
+    background: #130e24;
+  }
+}
+main:has(.hp) {
+  max-width: 740px;
+  padding: 16px 16px 64px;
+}
+.hp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hp-brand {
+  font-weight: 900;
+  font-style: italic;
+  font-size: 1.3rem;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+.hp small,
+.hp-tag {
+  font:
+    700 0.72rem ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hp small {
+  color: var(--hp-mut);
+}
+
+/* Bühne: Mission bzw. Story */
+.hp-stage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(#ffffff25 1px, transparent 1.5px) 0 0 / 7px 7px,
+    linear-gradient(115deg, #4920b9, #7444ee);
+  color: #fff;
+  border: 2px solid var(--hp-ink);
+  border-radius: 20px;
+  margin: 14px 0 22px;
+  padding: 24px;
+  box-shadow: 0 5px 0 var(--hp-ink);
+}
+.hp-tag {
+  display: inline-block;
+  background: var(--hp-lime);
+  color: #211538;
+  padding: 6px 9px;
+  margin: 0;
+  transform: rotate(-3deg);
+}
+.hp-stage h1 {
+  font:
+    italic 900 clamp(1.6rem, 6vw, 2.7rem) / 1 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  max-width: 66%;
+  margin: 18px 0 12px;
+  overflow-wrap: anywhere;
+}
+.hp-stage p[data-intro] {
+  max-width: 61%;
+  margin: 0;
+  font-size: 0.95rem;
+}
+.hp-stage svg {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 34%;
+  max-width: none;
+  margin: 0;
+  transform: translateY(-50%) rotate(9deg);
+}
+
+/* Panel: Hinweis, Aufgabe, Rückmeldung */
+.hp-box,
+.hp-task,
+.hp-first {
+  background: var(--hp-card);
+  border: 1.5px solid var(--hp-line);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.hp-box p:last-child,
+.hp-first p:last-child {
+  margin-bottom: 0;
+}
+.hp a {
+  color: var(--hp-acc);
+}
+.hp h2 {
+  font:
+    700 1.3rem/1.25 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  letter-spacing: -0.01em;
+  margin: 0 0 14px;
+}
+.hp h2[tabindex='-1']:focus {
+  outline: none;
+}
+.hp h2[tabindex='-1']:focus-visible {
+  outline: 3px dashed var(--hp-focus);
+  outline-offset: 4px;
+}
+.hp-mut {
+  color: var(--hp-mut);
+}
+.hp-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 6px 0;
+  padding: 11px;
+  text-align: left;
+  font-weight: 550;
+  background: var(--hp-card);
+  color: var(--hp-fg);
+  border: 1.5px solid var(--hp-line);
+  border-radius: 13px;
+}
+.hp-key {
+  flex: none;
+  min-width: 2em;
+  text-align: center;
+  font-weight: 700;
+  background: var(--hp-acc-soft);
+  color: var(--hp-acc);
+  padding: 5px 8px;
+  border-radius: 8px;
+}
+/* Zustände klar getrennt: Hover nur ein kräftigerer Rahmen, Fokus die Outline unten, gewählt Limette mit Häkchen.
+   So sieht keine Option unter dem Mauszeiger oder mit Fokus wie gewählt aus. */
+@media (hover: hover) {
+  .hp-opt[aria-checked='false']:not(:disabled):hover {
+    border-color: var(--hp-acc);
+    box-shadow: inset 0 0 0 1px var(--hp-acc);
+  }
+}
+.hp-opt[aria-checked='true'] {
+  background: var(--hp-lime);
+  color: #211538;
+  border-color: #211538;
+  box-shadow: 0 3px 0 #211538;
+}
+.hp-opt[aria-checked='true'] .hp-key {
+  background: #211538;
+  color: var(--hp-lime);
+}
+.hp-check {
+  margin-left: auto;
+  font-weight: 900;
+  visibility: hidden;
+}
+.hp-opt[aria-checked='true'] .hp-check {
+  visibility: visible;
+}
+.hp-opt:disabled {
+  cursor: default;
+}
+.hp-opt:disabled:not([aria-checked='true']) {
+  border-style: dashed;
+}
+.hp-btn {
+  font-weight: 700;
+  background: var(--hp-acc);
+  color: var(--hp-card);
+  border: 2px solid var(--hp-ink);
+  border-radius: 12px;
+  padding: 11px 20px;
+  margin: 6px 8px 0 0;
+  box-shadow: 0 3px 0 var(--hp-ink);
+}
+.hp-btn.hp-ghost {
+  background: var(--hp-card);
+  color: var(--hp-fg);
+  border-color: var(--hp-line);
+  box-shadow: none;
+}
+/* Limette ist allein „ausgewählt“ vorbehalten; Hauptknöpfe werden beim Hover nur heller, damit nach einem Klick
+   der Knopf unter dem Mauszeiger nicht wie eine Auswahl wirkt. */
+@media (hover: hover) {
+  .hp-btn:not(:disabled):hover {
+    filter: brightness(1.15);
+    box-shadow: 0 4px 0 var(--hp-ink);
+  }
+  .hp-btn.hp-ghost:not(:disabled, [aria-pressed='true']):hover {
+    background: var(--hp-card);
+    color: var(--hp-fg);
+    border-color: var(--hp-acc);
+    box-shadow: inset 0 0 0 1px var(--hp-acc);
+  }
+}
+.hp-btn:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+/* Vor einer Wahl deutlich inaktiv; nach dem Bestätigen weicht der Knopf der Rückmeldung. */
+.hp-confirm:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none;
+}
+.hp-opt:focus-visible,
+.hp-btn:focus-visible,
+.hp a:focus-visible {
+  outline: 3px solid var(--hp-focus);
+  outline-offset: 3px;
+}
+.hp-feedback:focus {
+  outline: none;
+}
+.hp-feedback:focus-visible {
+  outline: 3px dashed var(--hp-focus);
+  outline-offset: 3px;
+}
+.hp-feedback {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-left: 5px solid var(--hp-acc);
+  border-radius: 10px;
+  background: var(--hp-acc-soft);
+}
+.hp-feedback h3,
+.hp-feedback p {
+  margin: 0 0 8px;
+}
+.hp-feedback p:last-child {
+  margin-bottom: 0;
+}
+.hp-feedback b {
+  color: var(--hp-acc);
+}
+.hp-nav {
+  display: flex;
+  justify-content: flex-end;
+}
+.hp-error {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--hp-bad-soft);
+  color: var(--hp-bad);
+  font-weight: 600;
+}
+.hp [aria-busy='true'] .hp-status::after {
+  content: 'Einen Moment …';
+  display: block;
+  margin-top: 10px;
+  color: var(--hp-mut);
+}
+
+/* Bewegung: kurzes Einblenden neuer Inhalte, abgeschaltet bei reduzierter Bewegung (AK-37). */
+.hp-in {
+  animation: hp-in 0.28s ease-out;
+}
+@keyframes hp-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp-in {
+    animation: none;
+  }
+}
+
+@media (max-width: 500px) {
+  .hp-stage {
+    padding: 16px;
+  }
+  .hp-stage h1 {
+    max-width: 70%;
+  }
+  .hp-stage p[data-intro] {
+    max-width: 100%;
+    font-size: 0.9rem;
+  }
+  .hp-stage svg {
+    top: 18%;
+    width: 30%;
+  }
+  .hp-box,
+  .hp-task,
+  .hp-first {
+    padding: 16px;
+  }
+  .hp-btn {
+    width: 100%;
+    margin-right: 0;
+  }
+}
+
+/* Hero Card: gleichwertige Rollen, auch wenn mehrere auf eine Seite passen. */
+.hc-entry {
+  border: 1px solid var(--hp-line);
+  border-inline-start: 5px solid var(--hp-acc);
+  border-radius: 12px;
+  padding: clamp(12px, 3vw, 22px);
+  margin: 16px 0;
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+}
+.hc-entry h3,
+.hc-entry h4,
+.hc-entry p {
+  margin: 0;
+}
+.hc-entry h3 {
+  color: var(--hp-acc);
+  font: italic 850 clamp(1.35rem, 5vw, 2rem)/1.15 system-ui;
+  letter-spacing: -0.035em;
+}
+.hc-entry dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 8px;
+  margin: 18px 0;
+}
+.hc-entry dl div {
+  background: var(--hp-acc-soft);
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+.hc-entry dt,
+.hc-label {
+  color: var(--hp-acc);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.hc-entry dd {
+  margin: 0;
+  font-weight: 750;
+}
+.hc-entry .hc-label {
+  margin: 4px 0 10px;
+}
+@media print {
+  body:has(.hc),
+  .hp:has(.hc) {
+    --hp-fg: black;
+    --hp-card: white;
+    --hp-mut: #333;
+    --hp-acc: #321873;
+    --hp-line: #aaa;
+    background: white;
+    color: black;
+  }
+  .hp:has(.hc) .hp-stage,
+  .hp:has(.hc) .hp-top,
+  .hp-panel:has(.hc) > :not(.hc),
+  .hc button {
+    display: none;
+  }
+  .hp .hc {
+    border: 0;
+    padding: 0;
+    animation: none;
+  }
+  .hp .hc h2:focus-visible {
+    outline: none;
+  }
+}
+.hc-invite h3 {
+  margin: 1.5rem 0 0.5rem;
+  line-height: 1.35;
+}
+.hc-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 10px;
+}
+.hc-choice .hp-btn {
+  margin: 0;
+}
+/* Gewählt sieht aus wie eine gewählte Antwort im Spiel; das Häkchen hat leeren Alternativtext. */
+.hc-choice .hp-btn[aria-pressed='true'] {
+  background: var(--hp-lime);
+  color: #211538;
+  border-color: #211538;
+  box-shadow: 0 3px 0 #211538;
+}
+.hc-choice .hp-btn[aria-pressed='true']::before {
+  content: '✓ ' / '';
+  font-weight: 900;
+}
+.hc-invite [role='status']:not(:empty) {
+  margin-top: 16px;
+}
+.hc-mentor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  cursor: pointer;
+}
+.hc-mentor input {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: none;
+  accent-color: var(--hp-acc);
+}
+.hc-mentor input:focus-visible {
+  outline: 3px solid var(--hp-focus);
+  outline-offset: 3px;
+}
+
+/* Kontaktanfrage nach der Einladung (ADR 0008): Felder, Gruppen und Einwilligungen mit Erklärung. */
+.hc-form {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1.5px solid var(--hp-line);
+}
+.hc-field label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.hc-field input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--hp-fg);
+  background: var(--hp-card);
+  border: 1.5px solid var(--hp-line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.hc-field input:focus-visible {
+  outline: 3px solid var(--hp-focus);
+  outline-offset: 2px;
+}
+.hc-group {
+  border: 0;
+  margin: 16px 0 0;
+  padding: 0;
+}
+.hc-group legend {
+  font-weight: 700;
+  padding: 0;
+}
+.hc-group .hc-mentor {
+  padding: 8px 0;
+}
+.hc-hint {
+  margin: 0 0 8px;
+  color: var(--hp-mut);
+  font-size: 0.95rem;
+}

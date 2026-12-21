@@ -49,6 +49,7 @@ describe('heroCard: Felder (AK-10, AK-14)', () => {
             experience: 'ab und zu',
             interest: 'sehr gern',
             nextStep: 'Nächster Schritt coding',
+            offer: 'Angebot coding',
           },
         ],
       },

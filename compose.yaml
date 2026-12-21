@@ -33,10 +33,12 @@ services:
       # Admin-Login (Runbook admin-login.md); Werte kommen aus .env.
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET fehlt, siehe .env.example}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://127.0.0.1:3100}
+      LOCAL_LOGIN_PASSWORD: ${LOCAL_LOGIN_PASSWORD:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID fehlt, siehe .env.example}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?GOOGLE_CLIENT_SECRET fehlt, siehe .env.example}
       # AI Heroes (Spec 02); Werte kommen aus .env.
       HEROES_TEAM_EMAILS: ${HEROES_TEAM_EMAILS:?HEROES_TEAM_EMAILS fehlt, siehe .env.example}
+      HEROES_BURST_LIMIT: ${HEROES_BURST_LIMIT:-50}
       HEROES_DEMO: ${HEROES_DEMO:-false}
       ADMIN_EMAILS: ${ADMIN_EMAILS:?ADMIN_EMAILS fehlt, siehe .env.example}
       HOST: 0.0.0.0

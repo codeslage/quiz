@@ -1,0 +1,36 @@
+---
+interface Props {
+  word: string;
+  submit: string;
+  cancelUrl: string;
+  error: string | undefined;
+}
+const { word, submit, cancelUrl, error } = Astro.props;
+---
+
+<form method="post" class="card">
+  <p id="instruction">Gib zur Bestätigung genau „{word}“ ein.</p>
+  <label for="confirmation">Bestätigung</label>
+  <input id="confirmation" name="confirmation" aria-describedby="instruction" autocomplete="off" />
+  {error && (
+    <p role="alert" class="notice warn">
+      {error}
+    </p>
+  )}
+  <button type="submit" class="btn">
+    {submit}
+  </button>
+  <a href={cancelUrl}>Abbrechen</a>
+</form>
+<style>
+  input {
+    display: block;
+    font: inherit;
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 16px;
+  }
+  button {
+    margin: 0 12px 8px 0;
+  }
+</style>

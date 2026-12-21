@@ -1,0 +1,58 @@
+---
+import Heroes from '../../../../layouts/Heroes.astro';
+import { listContacts } from '../../../../server/heroes/contacts.ts';
+import { getDb } from '../../../../server/runtime.ts';
+
+// Kontaktanfragen für das Beratungsteam (AK-20, AK-26; ADR 0008). Erreichbar nur über die Prüfung in
+// src/middleware.ts; Spielseiten und Berichte haben keinen Weg hierher.
+const contacts = await listContacts(getDb());
+const date = (value: Date) => value.toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' });
+const shareState = (c: (typeof contacts)[number]) =>
+  !c.consentShare ? 'keine Zustimmung' : c.shareRevokedAt ? 'widerrufen' : 'erlaubt';
+---
+
+<Heroes>
+  <p>
+    <a href="/heroes/admin">Zur Redaktion</a>
+  </p>
+  <h1>Kontaktanfragen</h1>
+  {contacts.length === 0 ? (
+    <p class="mut">Noch keine Kontaktanfragen.</p>
+  ) : (
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Kunde</th>
+          <th scope="col">Eingang</th>
+          <th scope="col">Weitergabe</th>
+        </tr>
+      </thead>
+      <tbody>
+        {contacts.map((c) => (
+          <tr>
+            <td>
+              <a href={`/heroes/admin/contacts/${c.id}`}>{c.name}</a>
+            </td>
+            <td>{c.customer}</td>
+            <td>{date(c.createdAt)}</td>
+            <td>{shareState(c)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )}
+</Heroes>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 8px 6px;
+    border-bottom: 1px solid currentColor;
+  }
+</style>

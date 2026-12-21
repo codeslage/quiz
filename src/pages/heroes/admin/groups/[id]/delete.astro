@@ -1,0 +1,53 @@
+---
+import GroupConfirmation from '../../../../../components/heroes/GroupConfirmation.astro';
+import Heroes from '../../../../../layouts/Heroes.astro';
+import { readFlatForm } from '../../../../../server/heroes/editor-form.ts';
+import { deleteGroup, groupToDelete } from '../../../../../server/heroes/groups.ts';
+import { getDb } from '../../../../../server/runtime.ts';
+
+const id = Astro.params.id ?? '';
+const db = getDb();
+const customerUrl = (customerId: string) => `/heroes/admin/customers/${customerId}`;
+let error: string | undefined;
+if (Astro.request.method === 'POST') {
+  const fields = await readFlatForm(Astro.request);
+  const result = await deleteGroup(db, id, fields);
+  if (result.ok) return Astro.redirect(customerUrl(result.customerId) + '?deleted=1#groups', 303);
+  Astro.response.status = result.status;
+  error = result.message;
+}
+const group = await groupToDelete(db, id);
+if (!group) Astro.response.status = 404;
+---
+
+<Heroes>
+  {!group ? (
+    <h1 role="alert">Gruppe nicht gefunden</h1>
+  ) : (
+    <>
+      <h1>Gruppe löschen</h1>
+      <p>
+        Du löschst die Gruppe <strong>{group.label}</strong> und alle zugehörigen Daten endgültig.
+      </p>
+      <ul>
+        <li>
+          Zähler und Gesamtzahl der Erstspiele{' '}
+          {group.reportId ? 'wurden bereits beim Archivieren gelöscht.' : 'werden gelöscht.'}
+        </li>
+        <li>Bericht {group.reportId ? 'vorhanden – wird gelöscht.' : 'nicht vorhanden.'}</li>
+      </ul>
+      <p>Alle Links zu dieser Gruppe verlieren ihre Gültigkeit. Das Löschen lässt sich nicht rückgängig machen.</p>
+      <GroupConfirmation
+        word="Löschen"
+        submit="Endgültig löschen"
+        cancelUrl={customerUrl(group.customerId) + '#groups'}
+        error={error}
+      />
+    </>
+  )}
+</Heroes>
+<style>
+  strong {
+    overflow-wrap: anywhere;
+  }
+</style>
