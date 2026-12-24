@@ -12,7 +12,6 @@ import {
 
 const SAVE_CODE_TEXT = /Dein Spielcode: [A-Z2-7]{5}-[A-Z2-7]{5}/;
 const NOT_FOUND = 'Spielcode nicht gefunden oder abgelaufen.';
-const RESUMED = 'Du setzt ein gespeichertes Spiel fort.';
 const HINT = 'Mit diesem Code kannst du 7 Tage lang über den Spiel-Link deiner Gruppe weiterspielen.';
 const SAVE_AT = 3;
 
@@ -47,9 +46,8 @@ async function withFreshPage(browser: Browser, run: (page: Page) => Promise<void
 
 async function resumeAsReturning(page: Page, code: string) {
   await enterCode(page, code);
-  await expect(page.getByText(RESUMED)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Ich spiele zum ersten Mal' })).toBeVisible();
-  await page.getByRole('button', { name: 'Ich habe schon einmal gespielt' }).click();
+  await expect(page.locator('[data-task] h2')).toBeVisible();
+  await expect(page.locator('[data-first-play]')).toHaveCount(0);
 }
 
 async function expectRejected(page: Page) {

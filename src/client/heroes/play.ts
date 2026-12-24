@@ -7,7 +7,7 @@ import { el } from '../dom.ts';
 import { StepResponse } from '../../domain/heroes/step-response.ts';
 import type { StepRequest } from '../../domain/heroes/requests.ts';
 import { postGame, type RequestError } from './post-game.ts';
-import { resumeControl, saveButton, type ResumedGame } from './game-code.ts';
+import { resumeControl, saveButton } from './game-code.ts';
 
 type Answer = StepRequest['answers'][number];
 type TaskStep = Extract<StepResponse, { kind: 'task' }>;
@@ -154,52 +154,24 @@ function startError(panel: HTMLElement, message: string): void {
   panel.prepend(el('p', { class: 'hp-error', attrs: { role: 'alert', 'data-start-error': '' } }, [message]));
 }
 
-function showResume(view: View) {
-  const { tag, title, intro } = view.stage;
-  const story = title.parentElement!;
-  const privacy = view.panel.querySelector<HTMLElement>('[data-privacy]')!;
-  const heading = el('h1', { attrs: { tabindex: '-1' } }, ['Du setzt ein gespeichertes Spiel fort.']);
-  story.replaceChildren(heading);
-  privacy.hidden = true;
-  focusHeading(heading);
-  return () => {
-    story.replaceChildren(tag, title, intro);
-    privacy.hidden = false;
-  };
+async function startGame(game: Game): Promise<void> {
+  game.panel.inert = true;
+  const result = await requestStep(game, game.answers);
+  game.panel.inert = false;
+  if (result.ok && result.body.kind === 'task') {
+    showTask(game, result.body);
+    return;
+  }
+  const invalid = result.ok || (game.saveCode && (result.status === 400 || result.status === 409));
+  startError(game.panel, invalid ? INVALID_GAME : result.message);
 }
 
 function initialize(view: View): void {
-  let saved: ResumedGame | undefined;
-  let restore: (() => void) | undefined;
-  const resume = resumeControl(view, (progress) => {
-    saved = progress;
-    resume.hidden = true;
-    view.panel.querySelector('[data-start-error]')?.remove();
-    restore = showResume(view);
-  });
-  view.panel.append(resume);
-  const buttons = view.panel.querySelectorAll<HTMLButtonElement>('[data-first-play]');
-  for (const button of buttons) {
-    button.addEventListener('click', async () => {
-      view.panel.inert = true;
-      const progress = saved ?? { rotation: randomRotation(), answers: [] };
-      const game = { ...view, ...progress, firstPlay: button.dataset.firstPlay === 'true' };
-      const result = await requestStep(game, game.answers);
-      view.panel.inert = false;
-      if (!result.ok && (!saved || (result.status !== 400 && result.status !== 409))) {
-        startError(view.panel, result.message);
-        return;
-      }
-      restore?.();
-      if (result.ok && result.body.kind === 'task') {
-        showTask(game, result.body);
-        return;
-      }
-      saved = undefined;
-      restore = undefined;
-      resume.hidden = false;
-      startError(view.panel, INVALID_GAME);
-    });
+  view.panel.append(resumeControl(view, (progress) => startGame({ ...view, ...progress, firstPlay: false })));
+  for (const button of view.panel.querySelectorAll<HTMLButtonElement>('[data-first-play]')) {
+    button.addEventListener('click', () =>
+      startGame({ ...view, rotation: randomRotation(), answers: [], firstPlay: button.dataset.firstPlay === 'true' }),
+    );
   }
 }
 

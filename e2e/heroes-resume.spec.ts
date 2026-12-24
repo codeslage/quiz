@@ -3,9 +3,7 @@ import { hashCode } from '../src/server/heroes/codes.ts';
 import { withSql } from './db.ts';
 import { chooseAnswer, DEMO, playToCard } from './heroes.ts';
 import {
-  RESUME_NOTICE,
   RETURNING,
-  START,
   currentHeading,
   expectFirstPlaySent,
   expectInvalidStart,
@@ -43,7 +41,6 @@ test('AK-39: nach Löschung des Spielstands liefert ein Klick auf Speichern eine
   expect(await saveCode(page)).toBe(newCode);
 
   const { page: resumed } = await resumeWithCode(context, newCode);
-  await resumed.getByRole('button', { name: START }).click();
   await expectResumedAt(resumed, heading, 2);
 });
 
@@ -63,21 +60,17 @@ test('AK-39: während einer Rückmeldung in Mission 2 speichern und nach der bes
   await expect(page.locator('[data-progress]')).toHaveText('Frage 26 · Mission 2 von 3');
   const nextHeading = await currentHeading(page);
   const { page: resumed, stepBodies } = await resumeWithCode(context, `  ${code.toLowerCase()}  `);
-  await expect(resumed.getByText(RESUME_NOTICE)).toBeFocused();
   await expect(resumed.locator('[data-privacy]')).toBeHidden();
-  await expect(resumed.locator('[data-intro]')).toBeHidden();
-  expect(stepBodies).toHaveLength(0);
-  await resumed.getByRole('button', { name: START }).click();
+  expect(stepBodies).toHaveLength(1);
   // AK-39: Wer während einer Rückmeldung speichert, setzt an der nächsten offenen Frage fort.
   await expectResumedAt(resumed, nextHeading, 26);
-  expectFirstPlaySent(stepBodies, true);
+  expectFirstPlaySent(stepBodies, false);
   expect(stepBodies[0]).toMatchObject({ answers: (await confirmation).postDataJSON().answers });
   await expect(resumed.locator('[data-tag]')).toHaveText('Mission 02');
   await expect(resumed.locator('[data-task] h2')).toBeFocused();
   await expect(resumed.locator('[data-feedback]')).toHaveCount(0);
   expect(await saveCode(resumed)).toBe(code);
   const { page: next } = await resumeWithCode(context, code.replace('-', ''));
-  await next.getByRole('button', { name: RETURNING }).click();
   await expectResumedAt(next, await currentHeading(resumed), 26);
   await expect(next.locator('[data-task] h2')).toBeFocused();
   await expect(next.locator('[data-feedback]')).toHaveCount(0);
@@ -87,9 +80,7 @@ for (const status of [400, 409]) {
   test(`AK-39: bei Ablehnung mit ${status} zurück zur Startseite`, async ({ page, context }) => {
     await startFirstGame(page);
     await playUntil(page, roleRule, { stopAt: 2 });
-    const { page: resumed } = await resumeWithCode(context, await saveCode(page));
-    await resumed.route('/api/heroes/step', (route) => route.fulfill({ status }));
-    await resumed.getByRole('button', { name: START }).click();
+    const { page: resumed } = await resumeWithCode(context, await saveCode(page), status);
     await expectInvalidStart(resumed);
     await expect(resumed.locator('[data-privacy]')).toBeVisible();
     await expect(resumed.locator('[data-intro]')).toBeVisible();
