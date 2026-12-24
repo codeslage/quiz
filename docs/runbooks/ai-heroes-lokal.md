@@ -42,7 +42,7 @@ Nur mit fiktiven Daten arbeiten. Die **Demo-Gruppe** bleibt offen. Für den Beri
 
    Den Spiel-Link der Gruppe in einem privaten Fenster öffnen. „Spielstand fortsetzen“ wählen, den Spielcode eingeben und „Fortsetzen“ drücken. Auch Kleinbuchstaben und die Schreibweise ohne Bindestrich ausprobieren.
 
-   **Erwartung** – Anstelle der Story und der Datenschutzhinweise erscheint „Du setzt ein gespeichertes Spiel fort.“ Der Fokus liegt auf diesem Text. Die Seite fragt erneut „Spielst du zum ersten Mal?“. Erst nach der Wahl erscheint dieselbe offene Frage mit derselben Nummer und Mission. Wer während einer Rückmeldung speichert, hat die Wahl bereits bestätigt und macht mit der nächsten Frage weiter. Für die Wertung gilt die neue Erstspiel-Angabe.
+   **Erwartung** – Der Fokus springt ohne Erstspiel-Frage direkt zur gespeicherten Frage mit derselben Nummer und Mission. Wer während einer Rückmeldung speichert, macht mit der nächsten offenen Frage weiter. Der Abschluss zählt als Wiederholung.
 
 4. Nur im privaten Fenster zu Ende spielen. Anschließend über den Spiel-Link denselben Code erneut eingeben.
 
