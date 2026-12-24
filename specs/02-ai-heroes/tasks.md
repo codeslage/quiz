@@ -241,7 +241,7 @@ Festgelegt am 2026-12-19 von Opus 5.5 nach der Entscheidung des Inhabers vom sel
 
 **Abnahmetests Schritt 12:** Testautor Claude Sonnet 5.5 (nur Vertrag und AKs, kein Code), Commit `e786603`; Dateien `src/server/heroes/saved-games.int.test.ts` (AK-33, AK-39; Aufruf `pnpm test:integration saved-games`) und `e2e/heroes-spielcode-acceptance.spec.ts` (AK-33, AK-39). Vor der Umsetzung rot: `saved-games.ts` und `heroSavedGames` fehlen; die 8 E2E-Tests scheitern an fehlender Spielcode-Anzeige, fehlendem Fortsetzen, der Meldung beim alten `#s=`-Link und dem alten Hinweistext. Umsetzung: GPT-6.3 Astra; Ausweichen Opus 5.5.
 
-**Nachtrag Fortsetzen ohne Erstspiel-Frage (Klasse K, 2026-12-19/24):** Wunsch des Inhabers nach dem Anspielen. Umsetzung und Anpassung der betroffenen E2E-Tests durch GPT-6.3 Astra (Abweichung von der Modelltrennung: Testautor und Umsetzung aus einer Hand, weil nur bestehende Erwartungen an die neue Entscheidung angepasst wurden); Review Claude Opus 5.5 (`code-reviewer`).
+**Nachtrag Fortsetzen ohne Erstspiel-Frage (Klasse K, 2026-12-19/24):** Wunsch des Inhabers nach dem Anspielen; Change `changes/2026-12-24-heroes-fortsetzen-ohne-erstspiel.md`. Umsetzung und Anpassung der betroffenen E2E-Tests durch GPT-6.3 Astra (Abweichung von der Modelltrennung: Testautor und Umsetzung aus einer Hand, weil nur bestehende Erwartungen an die neue Entscheidung angepasst wurden); Review Claude Opus 5.5 (`code-reviewer`).
 
 ### Schritt 12 – Spielcode statt Weiterspiel-Link
 

@@ -1,7 +1,7 @@
 # 02 – AI Heroes: Plan
 
 > Status: **Freigegeben** am 2026-12-18 durch den Inhaber
-> Stand: 2026-12-18 (Stufe 3)
+> Stand: 2026-12-24 (Fortsetzen ohne Erstspiel-Frage, Change `2026-12-24-heroes-fortsetzen-ohne-erstspiel`); 2026-12-18 (Stufe 3)
 > Bezug: `spec.md` (Status: Geklärt, freigegeben am 2026-12-18), `CONSTITUTION.md` (v1.1.0), ADR 0005–0008 (neu) sowie ADR 0001–0004 in `docs/adr/`; `specs/01-quiz/plan.md` (Stand `main` nach PR-6)
 > SDD-Stufe: 3 Plan
 

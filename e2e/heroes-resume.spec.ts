@@ -82,6 +82,7 @@ for (const status of [400, 409]) {
     await playUntil(page, roleRule, { stopAt: 2 });
     const { page: resumed } = await resumeWithCode(context, await saveCode(page), status);
     await expectInvalidStart(resumed);
+    await expect(resumed.locator('#hp-code')).toBeFocused();
     await expect(resumed.locator('[data-privacy]')).toBeVisible();
     await expect(resumed.locator('[data-intro]')).toBeVisible();
     await resumed.unroute('/api/heroes/step');

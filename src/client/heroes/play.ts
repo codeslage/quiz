@@ -164,6 +164,8 @@ async function startGame(game: Game): Promise<void> {
   }
   const invalid = result.ok || (game.saveCode && (result.status === 400 || result.status === 409));
   startError(game.panel, invalid ? INVALID_GAME : result.message);
+  // Beim Fortsetzen bleibt das Formular stehen; der Fokus gehört zurück ins Feld.
+  if (game.saveCode) game.panel.querySelector<HTMLInputElement>('#hp-code')?.focus();
 }
 
 function initialize(view: View): void {

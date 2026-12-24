@@ -1,6 +1,6 @@
 # ADR 0010 – AI Heroes: Spielstand mit Code auf dem Server
 
-> Status: **Angenommen** am 2026-12-19 (Entscheidung des Inhabers) · Stand: 2026-12-19
+> Status: **Angenommen** am 2026-12-19 (Entscheidung des Inhabers) · Stand: 2026-12-24 (Fortsetzen ohne Erstspiel-Frage, Change `2026-12-24-heroes-fortsetzen-ohne-erstspiel`)
 > Bezug: Spec 02 AK-33, AK-39; ersetzt den Weiterspiel-Link aus dem Nachtrag zu ADR 0006; ergänzt ADR 0006 und ADR 0007; Constitution VII, VIII, XV
 
 ## Kontext

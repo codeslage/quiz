@@ -1,7 +1,7 @@
 # 02 – AI Heroes: Spec
 
 > Status: **Geklärt** · Freigegeben am 2026-12-18 durch den Inhaber
-> Stand: 2026-12-19 (Änderung nach dem Anspielen durch den Inhaber: AK-8, AK-17, neu AK-38 bis AK-40; Spielcode statt Weiterspiel-Link: AK-33, AK-39; Entscheidungen des Inhabers am 2026-12-19)
+> Stand: 2026-12-19 (Änderung nach dem Anspielen durch den Inhaber: AK-8, AK-17, neu AK-38 bis AK-40; Spielcode statt Weiterspiel-Link: AK-33, AK-39; Entscheidungen des Inhabers am 2026-12-19); 2026-12-24 (AK-39: Fortsetzen ohne Erstspiel-Frage, Change `2026-12-24-heroes-fortsetzen-ohne-erstspiel`)
 > Bezug: `CONSTITUTION.md` (v1.1.0); `specs/01-quiz/spec.md` (Quiz-Plattform, KI-Kompetenz-Quest; offen, Stufe 6); `docs/ai-heroes.html` (Demo „Der Montagsloop“, nicht eingecheckt, nur Anschauung)
 > SDD-Stufe: 2 Clarify abgeschlossen
 
