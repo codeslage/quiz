@@ -4,7 +4,7 @@ import { el } from '../dom.ts';
 import { postGame } from './post-game.ts';
 
 type View = { panel: HTMLElement; code: string };
-export type ResumedGame = GameProgress & { saveCode: string };
+type ResumedGame = GameProgress & { saveCode: string };
 const SaveResponse = z.strictObject({ saveCode: SaveCode });
 
 function codePanel(code: string) {

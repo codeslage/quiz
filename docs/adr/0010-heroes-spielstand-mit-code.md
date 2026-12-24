@@ -1,6 +1,6 @@
 # ADR 0010 – AI Heroes: Spielstand mit Code auf dem Server
 
-> Status: **Angenommen** am 2026-12-19 (Entscheidung des Inhabers) · Stand: 2026-12-19
+> Status: **Angenommen** am 2026-12-19 (Entscheidung des Inhabers) · Stand: 2026-12-24 (Fortsetzen ohne Erstspiel-Frage, Change `2026-12-24-heroes-fortsetzen-ohne-erstspiel`)
 > Bezug: Spec 02 AK-33, AK-39; ersetzt den Weiterspiel-Link aus dem Nachtrag zu ADR 0006; ergänzt ADR 0006 und ADR 0007; Constitution VII, VIII, XV
 
 ## Kontext
@@ -22,7 +22,7 @@ Spielcode mit Stand auf dem Server, nur auf ausdrücklichen Wunsch der spielende
 
 - Gespeichert werden der SHA-256-Hash des Codes, die Rotation, die bisherigen Antworten (Aufgaben- und Options-IDs) und das Ablaufdatum. Nicht gespeichert werden Gruppe, Kunde, Inhaltsstand, Erstspiel-Angabe, Name, IP-Adresse, Gerätekennung oder ein Zeitpunkt außer dem Ablaufdatum.
 - Der Code hat 10 Zeichen aus `A–Z` und `2–7` (50 Bit Zufall) und wird nur einmal angezeigt. Erneutes Speichern im selben Spiel überschreibt den Stand unter demselben Code.
-- Beim Fortsetzen nennt die Person den Code auf der Seite ihrer Gruppe. Der Server rechnet die Antworten gegen den Inhalt dieser Gruppe nach; passt der Stand nicht, ergibt sich dieselbe Ablehnung wie für einen unbekannten Code. Danach fragt die Seite erneut nach dem Erstspiel.
+- Beim Fortsetzen nennt die Person den Code auf der Seite ihrer Gruppe. Der Server rechnet die Antworten gegen den Inhalt dieser Gruppe nach; passt der Stand nicht, ergibt sich dieselbe Ablehnung wie für einen unbekannten Code. Die nächste offene Frage erscheint direkt. Fortsetzungen zählen als Wiederholung, auch wenn das ursprüngliche Spiel ein Erstspiel war.
 - Gelöscht wird der Stand, sobald das Spiel mit diesem Code abgeschlossen ist, sonst durch den täglichen Löschlauf nach 7 Tagen. Das Beratungsteam hat keine Ansicht dafür.
 - Der Weiterspiel-Link aus Schritt 11 entfällt.
 
