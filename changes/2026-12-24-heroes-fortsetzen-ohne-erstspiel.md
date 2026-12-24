@@ -42,5 +42,5 @@ Claude Opus 5.5 (`code-reviewer`), Head `5c3635d`: 2 🔴 (fehlende Change-Seite
 | Was                              | Modell        | Start | Ende  | Dauer |
 | -------------------------------- | ------------- | ----- | ----- | ----- |
 | Umsetzung und Tests (2026-12-19) | GPT-6.3 Astra | 15:56 | 15:58 | 0:02  |
-| Prüfen, Commit, Review-Befunde   | Opus 5.5      | 08:00 | 08:25 | 0:25  |
+| Prüfen, Commit, Review-Befunde   | Opus 5.5      | 08:05 | 08:16 | 0:11  |
 | Review                           | Opus 5.5      | 08:08 | 08:12 | 0:04  |
