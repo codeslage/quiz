@@ -56,7 +56,7 @@ Methode:
 | T-41–43        | Arbeit    | 2026-12-19 13:00 | 2026-12-19 14:20 | 1:20  | Anspielen, Entscheidungen, Spec-Änderung, Tests (Sonnet), Umsetzung (Astra), zwei Reviews (Opus), Befunde  |
 | Passwort-Login | Arbeit    | 2026-12-19 14:24 | 2026-12-19 15:06 | 0:42  | Change K: Change-Seite, Umsetzung (Astra), Review (Opus), Befunde                                          |
 | T-44/45        | Arbeit    | 2026-12-19 15:06 | 2026-12-19 15:42 | 0:36  | Entscheidung, Spec, ADR 0010, Tests (Sonnet), Umsetzung (Astra), Review (Opus), Befunde                    |
-| Fortsetzen     | Arbeit    | 2026-12-19 15:56 | 2026-12-19 15:58 | 0:02  | Change K nach dem Anspielen: Umsetzung und Testanpassung (Astra), nicht committet                          |
+| Fortsetzen     | Arbeit    | 2026-12-19 15:56 | 2026-12-19 15:58 | 0:02  | Change K nach dem Anspielen: Umsetzung und Testanpassung (Astra), nicht eingecheckt                        |
 | Fortsetzen     | Arbeit    | 2026-12-24 08:05 | 2026-12-24 08:17 | 0:12  | Prüfen, Commit, Review (Opus), Befunde, Change-Seite, PR #48                                               |
 | Verify         | Arbeit    | 2026-12-24 08:24 | 2026-12-24 08:31 | 0:07  | Opus 5.5: Tasks, AK-Nachweise, Läufe auf main, Reviews, retro.md Abnahme                                   |
 
