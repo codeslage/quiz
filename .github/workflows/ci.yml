@@ -17,12 +17,12 @@ concurrency:
 jobs:
   rules:
     name: Regeln
-    uses: codeslage/werkstatt/.github/workflows/cwk-rules.yml@8396b77c3a44f9a7b963069e34b4cfe1ade8770b
+    uses: codeslage/werkstatt/.github/workflows/cwk-rules.yml@3df1d3f66bef57b53ed9937383596ae46ddc98a7
     secrets: inherit
 
   code:
     name: Code
-    uses: codeslage/werkstatt/.github/workflows/cwk-code.yml@8396b77c3a44f9a7b963069e34b4cfe1ade8770b
+    uses: codeslage/werkstatt/.github/workflows/cwk-code.yml@3df1d3f66bef57b53ed9937383596ae46ddc98a7
 
   ci-ok:
     name: ci-ok

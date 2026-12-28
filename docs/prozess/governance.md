@@ -1,6 +1,6 @@
 # Governance
 
-> Status: **Freigegeben** am 2026-11-05 · Stand: 2026-12-18 (Review nach Klasse und Merge im Auftrag, Constitution-Check nur in Specs, nur betroffene Artikel); 2026-11-27 (CWK-Sync automatisch nur in öffentliche Repos; Scan in privaten Repos nur auf Secrets, Plan 05); 2026-11-18 (lokaler Pfad zu `codeslage/internal` für den Mac)
+> Status: **Freigegeben** am 2026-11-05 · Stand: 2026-12-27 (Übergang für private Repos ohne Git-Hook); 2026-12-18 (Review nach Klasse und Merge im Auftrag, Constitution-Check nur in Specs, nur betroffene Artikel); 2026-11-27 (CWK-Sync automatisch nur in öffentliche Repos; Scan in privaten Repos nur auf Secrets, Plan 05); 2026-11-18 (lokaler Pfad zu `codeslage/internal` für den Mac)
 > Verbindlich über `CONSTITUTION.md`, Abschnitt „Verbindliche Prozesse“.
 
 ## Rangfolge
@@ -34,6 +34,7 @@ Nach einer Änderung werden die Constitution-Bezüge (`vX.Y.Z`) in offenen Specs
 - Gilt für alle Repos der Organisation `codeslage` (auch `codeslage/internal`) und für alle KI-Sitzungen darin.
 - Projekt-Repos übernehmen Constitution und Prozessdokumente aus der Projekt-Vorlage. Öffentliche Repos werden bei Änderungen automatisch per Sync-PR aktualisiert. In private Repos rollt der Inhaber selbst aus (`cwk sync --private`, Runbook `cwk-sync.md`), weil GitHub Free sie nicht schützen kann (Plan 05, P1).
 - Projektspezifische Ergänzungen sind erlaubt, Abschwächungen nicht.
+- **Übergang bis 2027-01-31:** In privaten Repos, die es am 2026-12-27 schon gab, darf der Git-Hook nach Artikel III noch fehlen. Änderungen an `main` kommen auch dort nur per PR (Change `2026-12-27-main-in-privaten-repos`).
 
 ## Öffentlich vs. intern
 

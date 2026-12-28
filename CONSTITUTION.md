@@ -1,6 +1,6 @@
 # codeslage – Constitution
 
-> Version: **1.2.1** · Status: **Freigegeben** am 2026-11-05 · Stand: 2026-12-18 (Stufenzahl im Prozessverweis aktualisiert)
+> Version: **1.5.0** · Status: **Freigegeben** am 2026-11-05 · Stand: 2026-12-27 (Artikel III: private Repos ohne Branch-Schutz; Artikel VIII: Dienstleister außerhalb der EU, freigegebene Inhalte, eigene Daten des Inhabers)
 > Diese Constitution gilt für **alle** codeslage-Repos, Specs, Pläne, PRs und KI-Sitzungen.
 > Rangfolge bei Widersprüchen: **Constitution > Prozesse > Spec > Plan > Tasks > Code** (siehe `docs/prozess/governance.md`).
 
@@ -20,7 +20,7 @@ Jedes Akzeptanzkriterium wird durch einen Test abgedeckt, automatisiert wo mögl
 
 ## III. Kleine, überprüfbare Schritte
 
-Ein PR = eine oder wenige Tasks = ein überprüfbares Ergebnis. `main` ist geschützt und wird nur per PR geändert.
+Ein PR = eine oder wenige Tasks = ein überprüfbares Ergebnis. `main` ist geschützt und wird nur per PR geändert. Kann der Tarif `main` in einem privaten Repo nicht schützen, sperrt ein Git-Hook direkte Pushes; gemergt wird nur per PR mit grüner CI. In privaten Repos, die es am 2026-12-27 schon gab, ist der Git-Hook ab 2027-02-01 Pflicht.
 
 ## IV. Fragen statt raten
 
@@ -42,7 +42,7 @@ Least Privilege für jeden Token und Dienst. Admin-Oberflächen und SSH sind nie
 
 ## VIII. Datenschutz & EU
 
-Personenbezogene Daten liegen in der EU. Jeder Dienstleister, der Daten verarbeitet, ist in `docs/dsgvo.md` erfasst. Daten werden nur zweckgebunden erhoben und haben eine definierte Löschfrist.
+Personenbezogene Daten liegen in der EU. Ausnahme: Inhalte, die öffentlich sind oder die der Kunde zur Veröffentlichung freigegeben hat, dürfen außerhalb der EU verarbeitet werden, wenn der Kunde diesem Weg dokumentiert zugestimmt hat. Ein Weg ohne diese Verarbeitung wird immer angeboten. Dienstleister dürfen personenbezogene Daten auch außerhalb der EU verarbeiten, wenn ein AVV und eine gültige Grundlage für die Übermittlung bestehen und beides in `docs/dsgvo.md` steht. Dienste in der EU werden bevorzugt. Über die Verarbeitung seiner eigenen Daten entscheidet der Inhaber selbst. Jeder Dienstleister, der Daten verarbeitet, ist in `docs/dsgvo.md` erfasst. Daten werden nur zweckgebunden erhoben und haben eine definierte Löschfrist.
 
 ## IX. Mensch im Loop
 
